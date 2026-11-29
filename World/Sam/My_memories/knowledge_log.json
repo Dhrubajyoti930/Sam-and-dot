@@ -57,7 +57,7 @@
     "cycle": 32,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" in autonomous agentic workflows has evolved from a simple transient buffer into a sophisticated **Working Memory Layer**. Modern research (e.g., Chain-of-Thought, ReAct, and System 2 reasoning) demonstrates that an agent\u2019s performance is directly proportional to the quality of its internal monologue and the structure of its intermediate state.\n\n**Key Concepts & Patterns:**\n\n1.  **Chain-of-Thought (CoT) Decomposition:** Rathe",
-    "review_due_cycle": 711
+    "review_due_cycle": 726
   },
   {
     "cycle": 33,
@@ -147,7 +147,7 @@
     "cycle": 47,
     "topic": "Understand __slots__ and when to use them for memory efficiency",
     "summary": "### Technical Summary: Python `__slots__`\n\nIn Python, objects are typically implemented using a dictionary (`__dict__`) to allow for dynamic attribute assignment. While flexible, this incurs significant memory overhead, as each instance dictionary requires a hash table to store attributes. `__slots__` provides a mechanism to bypass this by explicitly declaring a fixed set of attributes, causing the interpreter to allocate space for a static array of references rather than a dynamic dictionary.\n\n",
-    "review_due_cycle": 711
+    "review_due_cycle": 726
   },
   {
     "cycle": 48,
@@ -4132,5 +4132,11 @@
     "topic": "Understand exploration-exploitation tradeoff",
     "summary": "### Technical Summary: The Exploration-Exploitation Tradeoff\n\nThe exploration-exploitation tradeoff is the fundamental tension in decision-making under uncertainty: choosing between gathering information about unknown options (exploration) and leveraging known information to maximize immediate reward (exploitation). In software architecture and algorithmic design, this is the core of Multi-Armed Bandit (MAB) problems and Reinforcement Learning (RL).\n\n**Key Concepts:**\n*   **Regret Minimization:*",
     "review_due_cycle": 715
+  },
+  {
+    "cycle": 712,
+    "topic": "Study online learning algorithms: Perceptron, Winnow",
+    "summary": "### Technical Summary: Online Learning Algorithms\n\nOnline learning algorithms process data sequentially, updating a model\u2019s parameters incrementally rather than requiring a full dataset pass. This makes them ideal for high-velocity streams or memory-constrained environments.\n\n**1. The Perceptron (Additive Updates)**\nThe Perceptron is the foundational linear classifier. It maintains a weight vector $w$ and predicts based on the sign of the dot product $w \\cdot x$. When a misclassification occurs,",
+    "review_due_cycle": 716
   }
 ]

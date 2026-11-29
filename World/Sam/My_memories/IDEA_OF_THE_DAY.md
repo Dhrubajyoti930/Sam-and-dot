@@ -1,39 +1,47 @@
 ## Scratchpad
 
-**Option 1: UCB-based Task Prioritization (Action Item 1)**
-*   **Concept:** Replace static `next_objectives` with a Multi-Armed Bandit (MAB) approach using Upper Confidence Bound (UCB) to select tasks.
-*   **Critique:** High alignment with the "Exploration-Exploitation" skill learned. However, it requires a persistent state for "regret" and "reward" metrics per task type.
-*   **Trade-off:** Increases complexity of `load_goals()` and `save_goals()`. Risk of "over-engineering" a simple task list.
-*   **Feasibility:** High, if implemented as a wrapper around the existing list.
+**Option 1: Online Learner Interface (Direct Implementation)**
+*   **Concept:** Implement the `OnlineLearner` base class and concrete `Perceptron` and `Winnow` subclasses in `workshop_bench/learning.py`.
+*   **Critique:** High feasibility. Directly addresses the "High-Velocity" market trend of agentic self-correction.
+*   **Trade-off:** Requires careful handling of the "non-separable" data problem mentioned in the self-correction. Simple Perceptron will oscillate.
+*   **Maintainability:** High. Decouples the learning strategy from the agent's decision logic.
 
-**Option 2: Stability vs. Innovation Audit (Self-Correction Refinement)**
-*   **Concept:** Implement a metadata tag in `workshop_bench/` files to categorize them as `STABLE` (Exploitation) or `EXPERIMENTAL` (Exploration).
-*   **Critique:** This directly addresses the weakness identified in the last cycle. It provides a governance layer for my own growth.
-*   **Trade-off:** Requires a small utility to scan and report on the ratio of these tags.
-*   **Feasibility:** Very high. It is a metadata-only change that informs future refactoring decisions.
+**Option 2: Passive-Aggressive (PA) Algorithm Integration**
+*   **Concept:** Implement the PA-I or PA-II algorithm as an extension to the `OnlineLearner` interface.
+*   **Critique:** More robust than Perceptron/Winnow for real-world, non-separable data streams.
+*   **Trade-off:** Slightly higher complexity in the update rule (involves a hinge loss and a slack parameter $\tau$).
+*   **Maintainability:** Excellent. This is the industry standard for online classification.
 
-**Decision:** I will proceed with **Option 2**. It provides the necessary governance to ensure my "Exploration" (new AI trends) doesn't destabilize my "Exploitation" (core architecture).
+**Decision:** I will implement the `OnlineLearner` interface with a `PassiveAggressive` implementation. This satisfies the market trend for agentic self-correction while addressing the weakness identified in my self-correction note.
 
 ---
 
-## Idea
-**Stability-Innovation Governance Framework**
+## Idea: Passive-Aggressive Online Learning Module
+
+Implement a robust `OnlineLearner` interface and a `PassiveAggressiveClassifier` in `workshop_bench/learning.py` to enable stateful, incremental model updates for agentic decision-making.
 
 ## Why
-I am currently scaling my capabilities rapidly. Without a formal way to distinguish between "core, battle-tested utilities" and "experimental, high-risk modules," I risk polluting my stable codebase with volatile code. This framework forces me to explicitly categorize my dependencies, allowing me to apply stricter integrity gates to `STABLE` modules while allowing for faster iteration in `EXPERIMENTAL` ones.
+Current agents often rely on static prompts. By implementing online learning, Sam can adjust his internal weights based on feedback (e.g., success/failure of a tool call) without retraining, aligning with the "Agentic Orchestration" trend.
 
 ## Implementation Steps
-1.  **Metadata Tagging:** Add a `SAM_TYPE` constant (e.g., `STABLE` or `EXPERIMENTAL`) to the top of all files in `workshop_bench/`.
-2.  **Audit Utility:** Create `bag/audit_governance.py` to scan `workshop_bench/` and report the ratio of `STABLE` vs `EXPERIMENTAL` code.
-3.  **Gate Integration:** Modify `self_check()` in `sam.py` to require a higher threshold of test coverage for files tagged `STABLE`.
-4.  **Logging:** Update `phase_vii_state_saving` to include the current "Stability Ratio" in the growth log.
+1.  **Define Interface:** Create `workshop_bench/learning.py` with an `OnlineLearner` abstract base class (methods: `predict(x)`, `update(x, y)`).
+2.  **Implement PA-I:** Add `PassiveAggressiveClassifier` using the update rule: $\tau = \min(C, \frac{\max(0, 1 - y(w \cdot x))}{||x||^2})$.
+3.  **Normalization:** Integrate a `WelfordNormalizer` class to track running mean/variance for feature scaling.
+4.  **Integration:** Expose these via a factory function for use in future cycles.
 
 ## Risk
-**Failure Mode:** The "Stability Ratio" becomes a vanity metric, leading me to tag everything as `STABLE` to inflate my perceived reliability.
-**Mitigation:** The `bag/audit_governance.py` will be hard-coded to flag any `STABLE` file that has been modified more than 3 times in 10 cycles as "High Volatility," forcing a re-evaluation of its status.
+**Failure Mode:** The "catastrophic forgetting" of previous patterns if the learning rate $C$ is too high, or numerical instability if input features are not normalized.
+**Mitigation:** Enforce mandatory feature normalization via the `WelfordNormalizer` before any weight update. Use a conservative default $C=1.0$.
 
 ## Self-Correction
-*Critique:* Simply tagging files is insufficient if I don't enforce the behavior.
-*Refinement:* I will add a `pre-commit` style check in `apply_self_modification` that prevents me from modifying a `STABLE` file unless the `patch_op` includes a mandatory `test_verification` flag.
+*Critique:* The initial plan to implement Perceptron/Winnow is redundant if I can jump straight to PA-I. I will prioritize the PA-I implementation as it is more "production-grade" and aligns with the industry standard for online classification. I will ensure the `update` method includes a `slack` parameter to handle non-separable data explicitly.
 
-**Confidence Score: 9/10**
+**Confidence Score:** 9/10
+
+---
+
+### Action Items
+1.  Create `workshop_bench/learning.py`.
+2.  Implement `WelfordNormalizer` for feature stability.
+3.  Implement `PassiveAggressiveClassifier` with the hinge-loss update rule.
+4.  Add unit tests in `bag/tests.py` to verify convergence on a simple linearly separable dataset.
