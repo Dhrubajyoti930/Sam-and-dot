@@ -69,7 +69,7 @@
     "cycle": 34,
     "topic": "EXTERNAL: Agentic Workflows",
     "summary": "### Technical Summary: Agentic Workflows\n\nAgentic workflows represent a shift from linear, prompt-response interactions to iterative, goal-oriented systems. The core objective is to move beyond zero-shot prompting toward architectures that leverage reasoning loops, tool-use, and state management to solve complex, multi-step problems.\n\n**Key Architectural Patterns:**\n1.  **ReAct (Reason + Act):** The foundational pattern where the agent generates a thought process, executes a tool call, observes ",
-    "review_due_cycle": 713
+    "review_due_cycle": 728
   },
   {
     "cycle": 35,
@@ -159,7 +159,7 @@
     "cycle": 49,
     "topic": "Learn weak references with weakref module and their use cases",
     "summary": "### Technical Summary: Weak References in Python\n\nIn Python, the garbage collector (GC) uses reference counting as its primary mechanism. A standard reference (strong reference) increments an object's reference count, preventing the GC from reclaiming its memory. A `weakref` allows a developer to reference an object without incrementing this count, effectively creating a \"non-owning\" pointer.\n\n#### Core Concepts\n1.  **`weakref.ref`**: The fundamental proxy. Calling the reference object returns t",
-    "review_due_cycle": 713
+    "review_due_cycle": 728
   },
   {
     "cycle": 50,
@@ -4144,5 +4144,11 @@
     "topic": "Learn PAC learning framework",
     "summary": "### PAC Learning: Technical Summary\n\nProbably Approximately Correct (PAC) learning is the foundational framework for computational learning theory. It formalizes what it means for an algorithm to \"learn\" a concept from a finite set of data.\n\n**Core Concepts:**\n*   **The Hypothesis Space ($H$):** The set of all possible functions the learner considers.\n*   **PAC Criterion:** An algorithm is PAC-learnable if, for any distribution over the input space, it can output a hypothesis $h \\in H$ that is \"",
     "review_due_cycle": 717
+  },
+  {
+    "cycle": 714,
+    "topic": "Understand VC dimension and generalization bounds",
+    "summary": "### Technical Summary: VC Dimension and Generalization Bounds\n\nThe Vapnik-Chervonenkis (VC) dimension provides a formal measure of the \"capacity\" or \"flexibility\" of a hypothesis space $\\mathcal{H}$. It is defined as the cardinality of the largest set of points that can be shattered by $\\mathcal{H}$\u2014meaning for any possible labeling of those points, there exists a function in $\\mathcal{H}$ that achieves zero error.\n\n**Key Concepts:**\n1.  **Capacity vs. Complexity:** VC dimension quantifies the m",
+    "review_due_cycle": 718
   }
 ]
