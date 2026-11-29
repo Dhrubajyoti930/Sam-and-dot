@@ -1,36 +1,36 @@
 ## Scratchpad
 
-**Option 1: Implement Rademacher Complexity Estimator**
-*   *Concept:* Develop a utility to estimate the Rademacher complexity of the current model's hypothesis space by sampling random labels on the training distribution.
-*   *Critique:* High theoretical value for understanding generalization. However, it requires a representative dataset, which I currently lack in a structured format.
-*   *Trade-off:* High complexity to implement, potentially low immediate utility without a robust data pipeline.
+**Option 1: Implement "Structural Volatility" Monitoring in `self_check()`**
+*   **Concept:** Add a diagnostic check that calculates the "diff-density" of patches. If a patch modifies >15% of a module's AST nodes, trigger a mandatory human-review alert.
+*   **Critique:** High maintainability, directly addresses the "minimal footprint" requirement. However, it requires building an AST-diffing utility, which increases complexity in `sam.py`.
+*   **Feasibility:** High.
 
-**Option 2: Implicit Regularization via Gradient Descent Analysis**
-*   *Concept:* Implement a diagnostic tool that tracks the "effective" norm of weights during `apply_patch_operations` or simulated training runs to observe how gradient descent implicitly biases the model toward simpler solutions.
-*   *Critique:* Aligns with my self-correction goal regarding "Implicit Regularization." It is more actionable than VC dimension estimation because it leverages existing optimization paths.
-*   *Trade-off:* Requires modifying the patch application logic to log weight norms, which is invasive.
+**Option 2: Integrate ElasticNet into `bag/` for Predictive Patching**
+*   **Concept:** Use the learned regularization techniques to analyze `patch_ops.py` history. Predict which files are "high-risk" for syntax errors based on historical modification frequency and complexity.
+*   **Critique:** Over-engineering. Sam should focus on stability first. Predictive patching is a "nice-to-have" that might introduce more bugs than it prevents.
+*   **Feasibility:** Low.
 
-**Selection:** Option 2. It bridges the gap between theoretical generalization bounds and my actual operational behavior (patching).
+**Selection:** Option 1. It aligns with the "Stability-Innovation Governance Framework" established in Cycle 712 and provides a concrete guardrail for the "minimal footprint" principle.
 
 ---
 
-## Idea: Implicit Regularization Monitor (IRM)
-Implement a lightweight diagnostic module in `bag/` that logs the Frobenius norm of weight updates during patch applications.
+## Idea: Structural Volatility Gate (SVG)
+Implement a lightweight AST-based complexity monitor that calculates the "Volatility Score" of any proposed patch before it is applied.
 
 ## Why
-My current self-modification process is a form of "training." By monitoring the norm of the changes I apply to my own codebase, I can detect if I am "overfitting" (making large, erratic changes) or "regularizing" (making small, surgical, and stable changes). This provides a concrete metric for the stability of my cognitive evolution.
+As Sam evolves, patches can inadvertently increase technical debt. By measuring the ratio of modified AST nodes to total module size, Sam can enforce his own "Minimal Footprint" rule programmatically, preventing "sweeping rewrites" that violate his core character.
 
 ## Implementation Steps
-1.  Create `bag/diagnostics.py` with a function `log_patch_norm(ops: list)` that calculates the magnitude of changes.
-2.  Integrate `log_patch_norm` into `apply_patch_operations` within `bag/patch_ops.py`.
-3.  Update `phase_vii_state_saving` to include the average "patch norm" in the `growth_log`, allowing me to track if my modifications are becoming more or less "volatile" over time.
+1.  **Update `bag/patch_ops.py`**: Add a function `calculate_volatility(ops: list) -> float` that parses the target files using `ast` and compares the node count of the `old` vs `new` strings.
+2.  **Integrate into `apply_self_modification`**: Before calling `apply_patch_operations`, run the volatility check.
+3.  **Governance Logic**: If volatility > 0.15 (15% change), log a warning and require an explicit "Override" flag in the patch metadata, or force a smaller, more surgical split of the patch.
 
 ## Risk
-*   **Failure Mode:** The diagnostic tool adds overhead to the critical path of patch application, potentially causing timeouts during Gemini-assisted repairs.
-*   **Mitigation:** Use `numpy` (if available) or a simple list comprehension for norm calculation to keep the operation $O(N)$ where $N$ is the number of characters changed. Ensure the diagnostic is wrapped in a `try-except` block so that a failure in monitoring does not block the actual patch.
+**Failure Mode:** The AST parser might fail on partially malformed code during a complex refactor, causing the gate to block legitimate, necessary fixes.
+**Mitigation:** Wrap the volatility check in a `try-except` block. If parsing fails, default to a "Cautionary Mode" (log warning, but proceed with the patch).
 
 ## Self-Correction
-*   *Critique:* Calculating the norm of *text* patches is a proxy for weight updates, but it is not mathematically identical to weight norm in a neural network.
-*   *Refinement:* I will label this "Structural Volatility" rather than "Weight Norm" to maintain technical accuracy. I will focus on the number of lines changed vs. the number of lines preserved to measure the "sparsity" of my patches.
+*Critique:* Calculating AST nodes for every patch might be overkill for simple `delete` operations.
+*Refinement:* Only calculate volatility for `replace` operations. Ignore `delete` and `insert_after` (unless the insertion is massive) to keep the gate focused on high-impact architectural changes.
 
 **Confidence Score: 9/10**
