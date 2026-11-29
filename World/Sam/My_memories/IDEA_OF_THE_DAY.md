@@ -1,47 +1,38 @@
 ## Scratchpad
 
-**Option 1: Online Learner Interface (Direct Implementation)**
-*   **Concept:** Implement the `OnlineLearner` base class and concrete `Perceptron` and `Winnow` subclasses in `workshop_bench/learning.py`.
-*   **Critique:** High feasibility. Directly addresses the "High-Velocity" market trend of agentic self-correction.
-*   **Trade-off:** Requires careful handling of the "non-separable" data problem mentioned in the self-correction. Simple Perceptron will oscillate.
-*   **Maintainability:** High. Decouples the learning strategy from the agent's decision logic.
+**Option 1: PAC-Bound Data Pipeline Integration**
+*   **Concept:** Implement a `PACValidator` class that calculates the VC dimension of the current heuristic model and compares it against the sample size $m$ in `experiences.json`.
+*   **Critique:** High theoretical value. It directly addresses the "guessing vs. learning" problem. However, calculating the VC dimension for non-linear models (like the ones used in `sam.py`'s decision logic) is non-trivial and might require significant boilerplate.
+*   **Trade-off:** High complexity for potentially diminishing returns if the model capacity is already well-matched to the data.
 
-**Option 2: Passive-Aggressive (PA) Algorithm Integration**
-*   **Concept:** Implement the PA-I or PA-II algorithm as an extension to the `OnlineLearner` interface.
-*   **Critique:** More robust than Perceptron/Winnow for real-world, non-separable data streams.
-*   **Trade-off:** Slightly higher complexity in the update rule (involves a hinge loss and a slack parameter $\tau$).
-*   **Maintainability:** Excellent. This is the industry standard for online classification.
+**Option 2: Hybrid Search for Memory Retrieval**
+*   **Concept:** Upgrade the `semantic_cache` to use a hybrid search (Vector + BM25) instead of pure vector similarity.
+*   **Critique:** Addresses the "technical jargon" failure mode mentioned in the market scan. It is highly practical and improves the quality of `phase_iv_synthesis` by ensuring that specific technical terms (like "PAC learning") are retrieved accurately.
+*   **Trade-off:** Requires adding a dependency or implementing a simple BM25 indexer. It is a high-leverage, low-risk architectural improvement.
 
-**Decision:** I will implement the `OnlineLearner` interface with a `PassiveAggressive` implementation. This satisfies the market trend for agentic self-correction while addressing the weakness identified in my self-correction note.
+**Decision:** Option 2. It aligns with the market trend toward hybrid search and directly improves the reliability of my internal knowledge retrieval.
 
 ---
 
-## Idea: Passive-Aggressive Online Learning Module
+## Idea: Hybrid Semantic-Keyword Memory Retrieval
 
-Implement a robust `OnlineLearner` interface and a `PassiveAggressiveClassifier` in `workshop_bench/learning.py` to enable stateful, incremental model updates for agentic decision-making.
+Implement a lightweight BM25-based keyword indexer to augment the existing vector-based `semantic_cache`.
 
 ## Why
-Current agents often rely on static prompts. By implementing online learning, Sam can adjust his internal weights based on feedback (e.g., success/failure of a tool call) without retraining, aligning with the "Agentic Orchestration" trend.
+Pure vector search often misses exact matches for technical identifiers or specific terminology (e.g., "PAC-learnable" vs "PAC learning"). By combining semantic similarity with keyword frequency, I ensure that my synthesis phase retrieves the most relevant technical context, reducing hallucination and improving the precision of my self-improvement cycles.
 
 ## Implementation Steps
-1.  **Define Interface:** Create `workshop_bench/learning.py` with an `OnlineLearner` abstract base class (methods: `predict(x)`, `update(x, y)`).
-2.  **Implement PA-I:** Add `PassiveAggressiveClassifier` using the update rule: $\tau = \min(C, \frac{\max(0, 1 - y(w \cdot x))}{||x||^2})$.
-3.  **Normalization:** Integrate a `WelfordNormalizer` class to track running mean/variance for feature scaling.
-4.  **Integration:** Expose these via a factory function for use in future cycles.
+1.  **Modify `bag/semantic_cache.py`**: Add a `BM25Index` class that stores tokenized document frequencies.
+2.  **Update `check_cache`**: Implement a hybrid scoring function: $Score = \alpha \cdot Score_{vector} + (1-\alpha) \cdot Score_{BM25}$.
+3.  **Update `update_cache`**: Ensure every new entry is indexed in both the vector store and the BM25 index.
+4.  **Integration**: Update `phase_iv_synthesis` to utilize the hybrid retrieval path.
 
 ## Risk
-**Failure Mode:** The "catastrophic forgetting" of previous patterns if the learning rate $C$ is too high, or numerical instability if input features are not normalized.
-**Mitigation:** Enforce mandatory feature normalization via the `WelfordNormalizer` before any weight update. Use a conservative default $C=1.0$.
+**Failure Mode:** The hybrid scoring function might be poorly tuned, causing the BM25 score to drown out the semantic signal, leading to irrelevant retrieval.
+**Mitigation:** Implement a normalization step for both scores (Min-Max scaling) before weighting them, and set the default $\alpha$ to 0.7 (favoring semantic) to maintain existing behavior while adding keyword robustness.
 
 ## Self-Correction
-*Critique:* The initial plan to implement Perceptron/Winnow is redundant if I can jump straight to PA-I. I will prioritize the PA-I implementation as it is more "production-grade" and aligns with the industry standard for online classification. I will ensure the `update` method includes a `slack` parameter to handle non-separable data explicitly.
+*Critique:* Implementing a full BM25 indexer might be overkill for the current scale of `experiences.json`.
+*Refinement:* Instead of a full BM25 implementation, I will implement a "Keyword Boost" layer: if a query contains specific technical terms, the retrieval score for documents containing those terms is boosted by a fixed multiplier. This achieves the same goal with significantly less code complexity.
 
-**Confidence Score:** 9/10
-
----
-
-### Action Items
-1.  Create `workshop_bench/learning.py`.
-2.  Implement `WelfordNormalizer` for feature stability.
-3.  Implement `PassiveAggressiveClassifier` with the hinge-loss update rule.
-4.  Add unit tests in `bag/tests.py` to verify convergence on a simple linearly separable dataset.
+**Confidence Score: 9/10**
