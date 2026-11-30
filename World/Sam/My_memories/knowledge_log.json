@@ -87,7 +87,7 @@
     "cycle": 37,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In modern agentic workflows, the scratchpad serves as the **working memory layer** that bridges the gap between long-term context (RAG/Vector stores) and immediate execution logic.\n\n#### Key Concepts & Patterns\n1.  **Chain-of-Thought (CoT) Externalization:** Moving beyond internal hidden reasoning, modern scra",
-    "review_due_cycle": 716
+    "review_due_cycle": 731
   },
   {
     "cycle": 38,
@@ -177,7 +177,7 @@
     "cycle": 52,
     "topic": "Learn Python's abstract base classes (ABCs) with abc module",
     "summary": "### Technical Summary: Python Abstract Base Classes (ABCs)\n\nAbstract Base Classes (ABCs) in Python provide a formal mechanism for defining interfaces and enforcing structural contracts in a dynamic language. By leveraging the `abc` module, developers can define a blueprint for subclasses, ensuring that specific methods are implemented before an object can be instantiated.\n\n**Key Concepts:**\n*   **`ABC` and `@abstractmethod`:** Inheriting from `abc.ABC` marks a class as abstract. Decorating metho",
-    "review_due_cycle": 716
+    "review_due_cycle": 731
   },
   {
     "cycle": 53,
@@ -4162,5 +4162,11 @@
     "topic": "Learn cross-validation: k-fold, stratified, time-series split",
     "summary": "### Technical Summary: Cross-Validation Strategies\n\nCross-validation (CV) is the standard for estimating model generalization error by partitioning data into training and validation subsets. The objective is to mitigate overfitting and ensure the model captures the underlying data distribution rather than noise.\n\n#### 1. K-Fold Cross-Validation\nThe foundational approach. The dataset is split into $k$ equal-sized folds. The model trains on $k-1$ folds and validates on the remaining fold, repeatin",
     "review_due_cycle": 720
+  },
+  {
+    "cycle": 717,
+    "topic": "Understand bias-variance tradeoff",
+    "summary": "### Technical Summary: The Bias-Variance Tradeoff\n\nThe bias-variance tradeoff is the fundamental tension in supervised learning between a model\u2019s ability to capture underlying patterns (bias) and its sensitivity to fluctuations in the training set (variance).\n\n*   **Bias (Underfitting):** High bias occurs when a model makes strong, erroneous assumptions about the data distribution (e.g., using a linear model for non-linear phenomena). It fails to capture the signal, resulting in high training an",
+    "review_due_cycle": 721
   }
 ]

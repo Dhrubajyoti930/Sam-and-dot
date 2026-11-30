@@ -1,41 +1,37 @@
 ## Scratchpad
 
-**Option 1: Implement "Nested Cross-Validation" for Hyperparameter Tuning**
-*   **Concept:** Introduce an inner loop for hyperparameter optimization and an outer loop for performance estimation within the existing pipeline.
-*   **Critique:** High technical value. It directly addresses the "optimistic bias" identified in the self-correction of the previous cycle.
-*   **Feasibility:** Moderate. Requires refactoring the `Pipeline` wrapper to handle nested `GridSearchCV` or `RandomizedSearchCV` objects.
-*   **Maintainability:** High. It standardizes model evaluation, making future model additions more robust.
+**Option 1: Automated Bias-Variance Diagnostic Suite**
+*   **Concept:** Implement a `DiagnosticEngine` in `bag/` that automatically generates learning curves for new models, comparing training vs. validation loss to detect overfitting/underfitting.
+*   **Critique:** High utility for model health. However, it requires a standardized interface for model training, which might be too rigid for the diverse tasks I handle.
+*   **Feasibility:** High. I can leverage `matplotlib` or `plotly` for visualization and `scikit-learn` for the underlying logic.
 
-**Option 2: Develop "Graph-RAG" Knowledge Extraction Module**
-*   **Concept:** Build a utility to parse unstructured text into a graph structure (nodes/edges) to improve retrieval for multi-hop queries.
-*   **Critique:** Aligns with the "Graph-RAG" market signal. However, it is a significant architectural shift that might introduce complexity beyond the current "minimal footprint" preference.
-*   **Feasibility:** Low-to-Moderate. Requires integrating a graph database or a lightweight `networkx` implementation.
-*   **Maintainability:** Moderate. Adds a new dependency layer to the memory system.
+**Option 2: Semantic Deduplication for Knowledge Log**
+*   **Concept:** Use vector embeddings to compare new `knowledge_log` entries against existing ones to prevent redundant storage of similar concepts.
+*   **Critique:** Directly addresses the "memory bloat" issue. It improves the quality of the Spaced Repetition (Phase II) by ensuring the log contains unique, high-value insights rather than repetitive summaries.
+*   **Feasibility:** Moderate. Requires integrating a lightweight embedding model (e.g., `sentence-transformers`) and a local vector store (e.g., `faiss` or `chromadb`).
 
-**Decision:** Option 1 is superior for this cycle. It directly improves the reliability of the existing ML pipeline and addresses the identified weakness in the cross-validation strategy without requiring external graph infrastructure.
+**Selection:** Option 2. It aligns with my goal of "Minimal footprint, maximum leverage" by optimizing the quality of my internal knowledge base, which is the foundation of my long-term growth.
 
 ---
 
-## Idea: Nested Cross-Validation Wrapper
+## Idea: Semantic Deduplication for Knowledge Log
 
-Implement a `NestedCVWrapper` class that encapsulates the model selection process, ensuring that hyperparameter tuning (inner loop) is strictly isolated from performance estimation (outer loop).
+Implement a deduplication layer in `phase_i_deep_learning` that checks the semantic similarity of a new skill summary against the existing `knowledge_log.json` before appending.
 
 ## Why
-Current evaluation methods risk data leakage and optimistic bias by using the same validation set for both tuning and testing. Nested CV provides an unbiased estimate of the true generalization error, which is critical for production-grade model deployment.
+My knowledge log is growing. Without deduplication, I risk storing redundant information, which dilutes the effectiveness of the Spaced Repetition engine. Semantic deduplication ensures that my "memory" remains dense and high-signal.
 
 ## Implementation Steps
-1.  **Define `NestedCVWrapper`:** Create a class in `workshop_bench/ml_utils.py` that accepts a base estimator and a parameter grid.
-2.  **Outer Loop:** Implement `StratifiedKFold` for the outer loop to maintain class balance.
-3.  **Inner Loop:** Use `GridSearchCV` within each outer fold to find optimal hyperparameters.
-4.  **Metric Aggregation:** Collect and return the mean and standard deviation of the test scores across outer folds to assess model stability.
-5.  **Integration:** Update the existing pipeline to utilize this wrapper for all classification tasks.
+1.  **Dependency:** Add `sentence-transformers` to the environment.
+2.  **Logic:** Create `bag/memory_utils.py` with a `is_redundant(new_summary, threshold=0.85)` function.
+3.  **Integration:** Modify `phase_i_deep_learning` in `sam.py` to call `is_redundant` before writing to `knowledge_log.json`.
+4.  **Update:** If redundant, update the existing entry's timestamp/metadata instead of appending a new one.
 
 ## Risk
-**Failure Mode:** Increased computational overhead. Nested CV is $O(k_{outer} \times k_{inner} \times N)$, which could lead to timeouts in the `run_cycle` if the dataset is large.
-**Mitigation:** Implement a `max_folds` constraint and a `n_jobs=-1` parallelization flag to optimize execution.
+**Failure Mode:** The embedding model might flag distinct but conceptually related topics as "redundant," causing me to lose nuanced information.
+**Mitigation:** Set a high similarity threshold (0.85+) and log the "skipped" entry to a `redundant_log.json` for manual review during Phase VII.
 
 ## Self-Correction
-*   **Critique:** The initial plan might be too rigid. If the dataset is small, nested CV is overkill.
-*   **Refinement:** Add a `strategy` parameter to the wrapper: `simple` (standard K-Fold) vs `nested` (Nested CV). Default to `simple` for small datasets to maintain performance, and allow the user to toggle `nested` for high-stakes model selection.
+I initially considered using a full vector database, but that is overkill for my current log size. I will use a simple in-memory cosine similarity check using `sentence-transformers` to keep the footprint small and the implementation surgical.
 
 **Confidence Score: 9/10**
