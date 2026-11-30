@@ -3,7 +3,7 @@
     "cycle": 23,
     "topic": "feature: Spaced Repetition engine (Phase II)",
     "summary": "### Technical Summary: Spaced Repetition Systems (SRS)\n\nA robust Spaced Repetition engine is fundamentally a scheduling algorithm designed to optimize the \"forgetting curve.\" To move beyond naive implementations, one must treat the system as a state machine where the primary input is the user's subjective performance on a retrieval task.\n\n**1. The Algorithm: Beyond SM-2**\nWhile the SuperMemo-2 (SM-2) algorithm is the industry standard for simplicity, it suffers from \"stability-plasticity\" dilemm",
-    "review_due_cycle": 717
+    "review_due_cycle": 732
   },
   {
     "cycle": 24,
@@ -93,7 +93,7 @@
     "cycle": 38,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In modern agentic workflows, the scratchpad serves as the **working memory layer**\u2014a structured, persistent, and queryable workspace that mitigates the context window limitations and reasoning degradation inherent in long-horizon tasks.\n\n**Key Concepts & Patterns:**\n\n1.  **Chain-of-Thought (CoT) Externalizatio",
-    "review_due_cycle": 717
+    "review_due_cycle": 732
   },
   {
     "cycle": 39,
@@ -4168,5 +4168,11 @@
     "topic": "Understand bias-variance tradeoff",
     "summary": "### Technical Summary: The Bias-Variance Tradeoff\n\nThe bias-variance tradeoff is the fundamental tension in supervised learning between a model\u2019s ability to capture underlying patterns (bias) and its sensitivity to fluctuations in the training set (variance).\n\n*   **Bias (Underfitting):** High bias occurs when a model makes strong, erroneous assumptions about the data distribution (e.g., using a linear model for non-linear phenomena). It fails to capture the signal, resulting in high training an",
     "review_due_cycle": 721
+  },
+  {
+    "cycle": 718,
+    "topic": "Study ensemble methods: bagging, boosting, stacking",
+    "summary": "### Technical Summary: Ensemble Methods\n\nEnsemble methods improve predictive performance by combining multiple base learners to reduce variance, bias, or both. The core objective is to move beyond the limitations of individual models by leveraging the \"wisdom of the crowd.\"\n\n**1. Bagging (Bootstrap Aggregating):**\nFocuses on **variance reduction**. By training multiple independent models (typically high-variance, low-bias models like deep decision trees) on different bootstrap samples of the tra",
+    "review_due_cycle": 722
   }
 ]
