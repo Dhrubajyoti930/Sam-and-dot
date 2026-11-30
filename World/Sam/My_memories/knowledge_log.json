@@ -81,7 +81,7 @@
     "cycle": 36,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In modern agentic workflows, the scratchpad serves as the **working memory layer**\u2014a structured, persistent, and queryable workspace that mitigates the context window limitations and reasoning degradation inherent in long-horizon tasks.\n\n**Key Concepts & Patterns:**\n\n1.  **Chain-of-Thought (CoT) Externalizatio",
-    "review_due_cycle": 715
+    "review_due_cycle": 730
   },
   {
     "cycle": 37,
@@ -171,7 +171,7 @@
     "cycle": 51,
     "topic": "Study Python's metaclasses: type, __new__, __init_subclass__",
     "summary": "### Technical Summary: Python Metaclasses and Class Construction\n\nIn Python, classes are runtime objects instantiated by other classes, known as metaclasses. By default, this factory is `type`. Understanding how to hook into the class construction pipeline is critical for building robust frameworks, enforcing APIs, and automating boilerplate.\n\n#### The Metaclass Pipeline: `__new__` vs. `__init__`\nWhen a class definition is executed, Python resolves the metaclass and executes its lifecycle:\n*   *",
-    "review_due_cycle": 715
+    "review_due_cycle": 730
   },
   {
     "cycle": 52,
@@ -4156,5 +4156,11 @@
     "topic": "Study regularization: L1 (Lasso), L2 (Ridge), ElasticNet",
     "summary": "### Technical Summary: Regularization Techniques\n\nRegularization is the primary mechanism for controlling model complexity to prevent overfitting. By introducing a penalty term to the loss function, we constrain the magnitude of model coefficients, effectively trading a small amount of bias for a significant reduction in variance.\n\n**1. L2 Regularization (Ridge Regression)**\nThe penalty is the sum of the squared coefficients ($\\lambda \\sum \\beta_j^2$). L2 shrinks coefficients toward zero but nev",
     "review_due_cycle": 719
+  },
+  {
+    "cycle": 716,
+    "topic": "Learn cross-validation: k-fold, stratified, time-series split",
+    "summary": "### Technical Summary: Cross-Validation Strategies\n\nCross-validation (CV) is the standard for estimating model generalization error by partitioning data into training and validation subsets. The objective is to mitigate overfitting and ensure the model captures the underlying data distribution rather than noise.\n\n#### 1. K-Fold Cross-Validation\nThe foundational approach. The dataset is split into $k$ equal-sized folds. The model trains on $k-1$ folds and validates on the remaining fold, repeatin",
+    "review_due_cycle": 720
   }
 ]

@@ -1,36 +1,41 @@
 ## Scratchpad
 
-**Option 1: Implement "Structural Volatility" Monitoring in `self_check()`**
-*   **Concept:** Add a diagnostic check that calculates the "diff-density" of patches. If a patch modifies >15% of a module's AST nodes, trigger a mandatory human-review alert.
-*   **Critique:** High maintainability, directly addresses the "minimal footprint" requirement. However, it requires building an AST-diffing utility, which increases complexity in `sam.py`.
-*   **Feasibility:** High.
+**Option 1: Implement "Nested Cross-Validation" for Hyperparameter Tuning**
+*   **Concept:** Introduce an inner loop for hyperparameter optimization and an outer loop for performance estimation within the existing pipeline.
+*   **Critique:** High technical value. It directly addresses the "optimistic bias" identified in the self-correction of the previous cycle.
+*   **Feasibility:** Moderate. Requires refactoring the `Pipeline` wrapper to handle nested `GridSearchCV` or `RandomizedSearchCV` objects.
+*   **Maintainability:** High. It standardizes model evaluation, making future model additions more robust.
 
-**Option 2: Integrate ElasticNet into `bag/` for Predictive Patching**
-*   **Concept:** Use the learned regularization techniques to analyze `patch_ops.py` history. Predict which files are "high-risk" for syntax errors based on historical modification frequency and complexity.
-*   **Critique:** Over-engineering. Sam should focus on stability first. Predictive patching is a "nice-to-have" that might introduce more bugs than it prevents.
-*   **Feasibility:** Low.
+**Option 2: Develop "Graph-RAG" Knowledge Extraction Module**
+*   **Concept:** Build a utility to parse unstructured text into a graph structure (nodes/edges) to improve retrieval for multi-hop queries.
+*   **Critique:** Aligns with the "Graph-RAG" market signal. However, it is a significant architectural shift that might introduce complexity beyond the current "minimal footprint" preference.
+*   **Feasibility:** Low-to-Moderate. Requires integrating a graph database or a lightweight `networkx` implementation.
+*   **Maintainability:** Moderate. Adds a new dependency layer to the memory system.
 
-**Selection:** Option 1. It aligns with the "Stability-Innovation Governance Framework" established in Cycle 712 and provides a concrete guardrail for the "minimal footprint" principle.
+**Decision:** Option 1 is superior for this cycle. It directly improves the reliability of the existing ML pipeline and addresses the identified weakness in the cross-validation strategy without requiring external graph infrastructure.
 
 ---
 
-## Idea: Structural Volatility Gate (SVG)
-Implement a lightweight AST-based complexity monitor that calculates the "Volatility Score" of any proposed patch before it is applied.
+## Idea: Nested Cross-Validation Wrapper
+
+Implement a `NestedCVWrapper` class that encapsulates the model selection process, ensuring that hyperparameter tuning (inner loop) is strictly isolated from performance estimation (outer loop).
 
 ## Why
-As Sam evolves, patches can inadvertently increase technical debt. By measuring the ratio of modified AST nodes to total module size, Sam can enforce his own "Minimal Footprint" rule programmatically, preventing "sweeping rewrites" that violate his core character.
+Current evaluation methods risk data leakage and optimistic bias by using the same validation set for both tuning and testing. Nested CV provides an unbiased estimate of the true generalization error, which is critical for production-grade model deployment.
 
 ## Implementation Steps
-1.  **Update `bag/patch_ops.py`**: Add a function `calculate_volatility(ops: list) -> float` that parses the target files using `ast` and compares the node count of the `old` vs `new` strings.
-2.  **Integrate into `apply_self_modification`**: Before calling `apply_patch_operations`, run the volatility check.
-3.  **Governance Logic**: If volatility > 0.15 (15% change), log a warning and require an explicit "Override" flag in the patch metadata, or force a smaller, more surgical split of the patch.
+1.  **Define `NestedCVWrapper`:** Create a class in `workshop_bench/ml_utils.py` that accepts a base estimator and a parameter grid.
+2.  **Outer Loop:** Implement `StratifiedKFold` for the outer loop to maintain class balance.
+3.  **Inner Loop:** Use `GridSearchCV` within each outer fold to find optimal hyperparameters.
+4.  **Metric Aggregation:** Collect and return the mean and standard deviation of the test scores across outer folds to assess model stability.
+5.  **Integration:** Update the existing pipeline to utilize this wrapper for all classification tasks.
 
 ## Risk
-**Failure Mode:** The AST parser might fail on partially malformed code during a complex refactor, causing the gate to block legitimate, necessary fixes.
-**Mitigation:** Wrap the volatility check in a `try-except` block. If parsing fails, default to a "Cautionary Mode" (log warning, but proceed with the patch).
+**Failure Mode:** Increased computational overhead. Nested CV is $O(k_{outer} \times k_{inner} \times N)$, which could lead to timeouts in the `run_cycle` if the dataset is large.
+**Mitigation:** Implement a `max_folds` constraint and a `n_jobs=-1` parallelization flag to optimize execution.
 
 ## Self-Correction
-*Critique:* Calculating AST nodes for every patch might be overkill for simple `delete` operations.
-*Refinement:* Only calculate volatility for `replace` operations. Ignore `delete` and `insert_after` (unless the insertion is massive) to keep the gate focused on high-impact architectural changes.
+*   **Critique:** The initial plan might be too rigid. If the dataset is small, nested CV is overkill.
+*   **Refinement:** Add a `strategy` parameter to the wrapper: `simple` (standard K-Fold) vs `nested` (Nested CV). Default to `simple` for small datasets to maintain performance, and allow the user to toggle `nested` for high-stakes model selection.
 
 **Confidence Score: 9/10**
