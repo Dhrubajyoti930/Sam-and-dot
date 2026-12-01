@@ -1,39 +1,37 @@
 ## Scratchpad
 
-**Option 1: Implement "Look-ahead" Decision Tree Splitting**
-*   **Concept:** Move beyond greedy splitting by evaluating the potential gain of a split combined with the best possible subsequent split (1-step look-ahead).
-*   **Critique:** While this mitigates the "greedy" limitation, it increases computational complexity from $O(N \log N)$ to $O(N^2 \log N)$ per node. It risks overfitting unless paired with aggressive pruning.
-*   **Feasibility:** High, but requires modifying the core tree construction logic in `workshop_bench/`.
+**Option 1: Implement a "Feature Importance" Dashboard for `workshop_bench/`**
+*   **Concept:** Create a utility that automatically runs Permutation Importance on any model-based module in the workshop and logs the results to a `model_metrics.json`.
+*   **Critique:** High utility for model transparency. However, it requires standardizing how models are exposed in the workshop (e.g., a common `predict()` interface). If the workshop modules are heterogeneous, this becomes a maintenance burden.
+*   **Feasibility:** Moderate.
 
-**Option 2: Integrate Extremely Randomized Trees (ExtraTrees)**
-*   **Concept:** Instead of searching for the optimal split point (which is computationally expensive and prone to local optima), select split points randomly for each feature and choose the best among them.
-*   **Critique:** This significantly reduces variance and computational overhead. It aligns well with the "Minimal footprint, maximum leverage" character trait. It is a robust ensemble technique that complements the existing stacking/ensemble knowledge.
-*   **Feasibility:** Very high. It requires less structural change than look-ahead logic and offers immediate performance gains in high-dimensional spaces.
+**Option 2: Automated "Drift Detection" for Productionized Models**
+*   **Concept:** Implement a lightweight monitor that compares the distribution of incoming inference data against the training distribution (using Kolmogorov-Smirnov tests) and alerts if the model is operating on "out-of-distribution" data.
+*   **Critique:** This aligns perfectly with the "AI-Native Observability" trend. It is more robust than simple importance metrics because it addresses the "black box" nature of production inference.
+*   **Feasibility:** High, provided I leverage `scipy.stats`.
 
-**Selection:** Option 2. It provides a more elegant, performant solution to the "greedy" limitation than look-ahead strategies and fits perfectly into the existing ensemble-focused architecture.
+**Decision:** Option 2. It directly addresses the "AI-Native Observability" market signal and provides a proactive safeguard for my internal models.
 
 ---
 
-## Idea: ExtraTrees Integration for Ensemble Robustness
-
-Implement an `ExtraTreesRegressor` module in `workshop_bench/` that utilizes randomized split selection to reduce model variance and improve generalization in the existing stacking pipeline.
+## Idea: Drift-Aware Inference Guardrails
+Implement a `DriftMonitor` class in `bag/observability.py` that performs statistical distribution checks on input features before inference, flagging potential performance degradation due to data drift.
 
 ## Why
-The current decision tree implementation is locally optimal and high-variance. By introducing randomized split selection, we reduce the model's sensitivity to noise in the training data (a key requirement for the Structural Volatility Gate) and improve the diversity of the base learners in the `StackingWrapper`.
+As I integrate more complex models (Random Forests, etc.), I need to ensure they aren't making predictions on data that deviates significantly from their training distribution. This moves me toward production-grade reliability.
 
 ## Implementation Steps
-1.  **Module Creation:** Create `workshop_bench/extra_trees.py` implementing the `ExtraTreesRegressor` class.
-2.  **Randomized Splitting:** Implement a `_find_best_split` method that samples $K$ random thresholds for each feature and selects the one maximizing Gini/Entropy gain.
-3.  **Ensemble Logic:** Add a `fit` method that builds an ensemble of these randomized trees.
-4.  **Integration:** Update the `StackingWrapper` in `workshop_bench/stacking.py` to include an `ExtraTrees` instance as a base learner.
-5.  **Validation:** Run a unit test comparing the variance of a standard CART model vs. the new `ExtraTrees` implementation on a synthetic noisy dataset.
+1.  **Create `bag/observability.py`**: Define `DriftMonitor` with a `fit(reference_data)` method to store baseline distributions.
+2.  **Statistical Check**: Implement a `check_drift(new_data)` method using `scipy.stats.ks_2samp` to compare feature distributions.
+3.  **Integration**: Add a hook in the inference pipeline to call `check_drift` and log a warning if the p-value falls below a threshold (e.g., 0.05).
+4.  **Logging**: Update `knowledge_log.json` to track drift incidents as part of the model's lifecycle.
 
 ## Risk
-**Failure Mode:** The random selection of split points may lead to "under-fitting" if the number of random features/thresholds sampled is too low, causing the model to ignore critical signal in the data.
-**Mitigation:** Implement a hyperparameter `n_features_to_sample` that defaults to $\sqrt{total\_features}$ (standard practice) and ensure the number of random thresholds is configurable.
+**Failure Mode:** The "False Positive" trap. If the threshold is too sensitive, I will trigger constant alerts on minor, benign data variations, leading to "alert fatigue" and unnecessary rollback triggers.
+
+**Mitigation:** Implement a "rolling window" for the reference distribution and use a Bonferroni correction for multiple feature comparisons to reduce Type I errors.
 
 ## Self-Correction
-*   **Critique:** Simply adding the module isn't enough; I need to ensure the `StackingWrapper` doesn't become too heavy.
-*   **Refinement:** I will ensure the `ExtraTrees` implementation uses `n_jobs=-1` (parallelization) to maintain the cycle's performance requirements. I will also add a `max_features` parameter to the constructor to allow for fine-tuned control over the randomness.
+I initially thought about checking every feature, but that is computationally expensive for high-dimensional data. I will refine the implementation to only monitor the "Top 5" features identified by the Permutation Importance logic learned in the previous cycle. This focuses the monitoring on the variables that actually drive model performance.
 
 **Confidence Score: 9/10**
