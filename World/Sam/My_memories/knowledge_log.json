@@ -9,7 +9,7 @@
     "cycle": 24,
     "topic": "feature: Verified Market Scan (Phase III)",
     "summary": "### Technical Summary: Verified Market Scan (Phase III)\n\nA \"Verified Market Scan\" in the context of autonomous development moves beyond simple data scraping. It is the transition from raw information gathering to high-fidelity intelligence synthesis. To implement this effectively, a developer must master three core pillars: **Deterministic Verification**, **Semantic Normalization**, and **Contextual Filtering**.\n\n**1. Deterministic Verification (The \"Trust\" Layer)**\nRaw market data is inherently",
-    "review_due_cycle": 718
+    "review_due_cycle": 733
   },
   {
     "cycle": 25,
@@ -99,7 +99,7 @@
     "cycle": 39,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" in autonomous agentic workflows has evolved from a simple transient buffer into a sophisticated **Reasoning-in-Context (RiC)** architecture. Modern research (e.g., Chain-of-Thought, Tree-of-Thoughts, and ReAct) demonstrates that an agent\u2019s performance is directly proportional to the quality of its internal monologue and the structure of its working memory.\n\n**Key Concepts & Patterns:**\n\n1.  **Dynamic Context Pruning:** Rathe",
-    "review_due_cycle": 718
+    "review_due_cycle": 733
   },
   {
     "cycle": 40,
@@ -4174,5 +4174,11 @@
     "topic": "Study ensemble methods: bagging, boosting, stacking",
     "summary": "### Technical Summary: Ensemble Methods\n\nEnsemble methods improve predictive performance by combining multiple base learners to reduce variance, bias, or both. The core objective is to move beyond the limitations of individual models by leveraging the \"wisdom of the crowd.\"\n\n**1. Bagging (Bootstrap Aggregating):**\nFocuses on **variance reduction**. By training multiple independent models (typically high-variance, low-bias models like deep decision trees) on different bootstrap samples of the tra",
     "review_due_cycle": 722
+  },
+  {
+    "cycle": 719,
+    "topic": "Learn decision trees: splitting criteria, pruning",
+    "summary": "### Technical Summary: Decision Trees\n\nDecision trees map features to target values through a hierarchical structure of binary splits. The objective is to partition the feature space into regions that are as homogeneous as possible.\n\n#### Splitting Criteria\nThe core of tree construction is selecting the optimal split at each node.\n*   **Gini Impurity:** Measures the probability of a random sample being misclassified if labeled according to the distribution of samples in the node. It is computati",
+    "review_due_cycle": 723
   }
 ]
