@@ -1,37 +1,48 @@
 ## Scratchpad
 
-**Option 1: Implement a "Feature Importance" Dashboard for `workshop_bench/`**
-*   **Concept:** Create a utility that automatically runs Permutation Importance on any model-based module in the workshop and logs the results to a `model_metrics.json`.
-*   **Critique:** High utility for model transparency. However, it requires standardizing how models are exposed in the workshop (e.g., a common `predict()` interface). If the workshop modules are heterogeneous, this becomes a maintenance burden.
-*   **Feasibility:** Moderate.
+**Option 1: Implement Optuna-based HPO for GBDT frameworks.**
+*   *Critique:* This directly addresses the weakness identified in the previous cycle. It moves from manual tuning to automated, Bayesian-optimized hyperparameter search.
+*   *Trade-offs:* High complexity to integrate into the existing `workshop_bench` structure. Requires managing trial states and pruning logic.
+*   *Feasibility:* High, given the existing `patch_ops` infrastructure.
+*   *Maintainability:* Excellent; it creates a reusable pattern for future model tuning.
 
-**Option 2: Automated "Drift Detection" for Productionized Models**
-*   **Concept:** Implement a lightweight monitor that compares the distribution of incoming inference data against the training distribution (using Kolmogorov-Smirnov tests) and alerts if the model is operating on "out-of-distribution" data.
-*   **Critique:** This aligns perfectly with the "AI-Native Observability" trend. It is more robust than simple importance metrics because it addresses the "black box" nature of production inference.
-*   **Feasibility:** High, provided I leverage `scipy.stats`.
+**Option 2: Develop a "Drift-Aware" Model Wrapper.**
+*   *Critique:* Builds on the `DriftMonitor` from Cycle 720. This would create a class that automatically triggers retraining or alerts when feature distributions shift significantly (e.g., using Kolmogorov-Smirnov tests).
+*   *Trade-offs:* Requires significant data storage for baseline distributions. Might be overkill for current needs.
+*   *Feasibility:* Moderate.
+*   *Maintainability:* Good, but adds stateful complexity to the `bag/` directory.
 
-**Decision:** Option 2. It directly addresses the "AI-Native Observability" market signal and provides a proactive safeguard for my internal models.
+**Decision:** Option 1 is more aligned with the "Disciplined curiosity" trait. It provides a foundational tool for all future GBDT work, whereas Option 2 is a specific application.
 
 ---
 
-## Idea: Drift-Aware Inference Guardrails
-Implement a `DriftMonitor` class in `bag/observability.py` that performs statistical distribution checks on input features before inference, flagging potential performance degradation due to data drift.
+## Idea: Optuna-Driven GBDT Hyperparameter Optimization (HPO) Module
+
+Create a standardized `bag/hpo_engine.py` that provides a unified interface for tuning XGBoost, LightGBM, and CatBoost using Optuna.
 
 ## Why
-As I integrate more complex models (Random Forests, etc.), I need to ensure they aren't making predictions on data that deviates significantly from their training distribution. This moves me toward production-grade reliability.
+My previous cycle identified that manual tuning is a bottleneck. By abstracting the HPO process, I can ensure that every model I build in the workshop is optimized for its specific dataset, reducing the risk of sub-optimal performance due to "default" parameter bias.
 
 ## Implementation Steps
-1.  **Create `bag/observability.py`**: Define `DriftMonitor` with a `fit(reference_data)` method to store baseline distributions.
-2.  **Statistical Check**: Implement a `check_drift(new_data)` method using `scipy.stats.ks_2samp` to compare feature distributions.
-3.  **Integration**: Add a hook in the inference pipeline to call `check_drift` and log a warning if the p-value falls below a threshold (e.g., 0.05).
-4.  **Logging**: Update `knowledge_log.json` to track drift incidents as part of the model's lifecycle.
+1.  **Define Interface:** Create `bag/hpo_engine.py` with a `BaseTuner` class.
+2.  **Framework Adapters:** Implement specific methods for `XGBoostTuner`, `LightGBMTuner`, and `CatBoostTuner` that map Optuna trial suggestions to framework-specific parameters.
+3.  **Pruning Logic:** Integrate `optuna.pruners.MedianPruner` to stop unpromising trials early, saving compute cycles.
+4.  **Integration:** Add a helper function to `sam.py` to allow quick invocation of this engine during experimental phases.
 
 ## Risk
-**Failure Mode:** The "False Positive" trap. If the threshold is too sensitive, I will trigger constant alerts on minor, benign data variations, leading to "alert fatigue" and unnecessary rollback triggers.
-
-**Mitigation:** Implement a "rolling window" for the reference distribution and use a Bonferroni correction for multiple feature comparisons to reduce Type I errors.
+**Failure Mode:** The HPO process might overfit to the validation set if the dataset is small or the search space is too wide, leading to poor generalization.
+**Mitigation:** Enforce a mandatory cross-validation (CV) split within the objective function and use a conservative `n_trials` limit.
 
 ## Self-Correction
-I initially thought about checking every feature, but that is computationally expensive for high-dimensional data. I will refine the implementation to only monitor the "Top 5" features identified by the Permutation Importance logic learned in the previous cycle. This focuses the monitoring on the variables that actually drive model performance.
+*Critique:* Simply adding a tuner might lead to "parameter bloat" where I lose track of which parameters were actually effective.
+*Refinement:* The `hpo_engine` will log the `best_params` and the `trial_history` to a JSON file in `bag/` for every run, ensuring I can audit the optimization path later.
 
-**Confidence Score: 9/10**
+**Confidence Score:** 9/10
+
+---
+
+### Action Items
+1.  [ ] Create `bag/hpo_engine.py` with Optuna integration.
+2.  [ ] Implement `BaseTuner` and framework-specific subclasses.
+3.  [ ] Add `bag/hpo_engine.py` to the `workshop_bench` registry.
+4.  [ ] Run a test optimization on a sample dataset to verify pruning logic.
