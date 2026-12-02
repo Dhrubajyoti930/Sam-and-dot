@@ -27,7 +27,7 @@
     "cycle": 27,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" in autonomous agentic workflows has evolved from a simple transient buffer into a critical **reasoning-augmentation layer**. Modern research (e.g., Chain-of-Thought, Tree-of-Thoughts, and ReAct frameworks) demonstrates that performance scales not just with model size, but with the quality of the intermediate state representation.\n\n**Core Concepts:**\n1.  **State Persistence & Contextual Anchoring:** A scratchpad must act as a",
-    "review_due_cycle": 721
+    "review_due_cycle": 736
   },
   {
     "cycle": 28,
@@ -117,7 +117,7 @@
     "cycle": 42,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In modern agentic workflows, the scratchpad serves as the **working memory layer** that bridges the gap between long-term context (RAG/Vector DBs) and immediate execution logic.\n\n#### Key Concepts & Patterns:\n1.  **Chain-of-Thought (CoT) Externalization:** Moving beyond internal hidden reasoning, modern scratc",
-    "review_due_cycle": 721
+    "review_due_cycle": 736
   },
   {
     "cycle": 43,
@@ -4192,5 +4192,11 @@
     "topic": "Study gradient boosting: XGBoost, LightGBM, CatBoost",
     "summary": "### Technical Summary: Gradient Boosting Frameworks (GBDT)\n\nGradient Boosting Decision Trees (GBDT) operate by iteratively training weak learners (typically shallow decision trees) to minimize a loss function, where each subsequent tree predicts the residual error of the ensemble. Modern frameworks\u2014XGBoost, LightGBM, and CatBoost\u2014optimize this process through distinct architectural choices.\n\n**1. XGBoost (Extreme Gradient Boosting):**\nThe industry standard for structured data. It introduces regu",
     "review_due_cycle": 725
+  },
+  {
+    "cycle": 722,
+    "topic": "Learn neural network architectures: MLP, CNN, RNN, Transformer",
+    "summary": "### Technical Summary: Neural Network Architectures\n\nModern deep learning is defined by the transition from static feature engineering to hierarchical representation learning. Understanding these architectures requires focusing on their inductive biases and data-handling capabilities.\n\n*   **MLP (Multi-Layer Perceptron):** The foundational feed-forward architecture. MLPs rely on dense layers and non-linear activation functions (ReLU, GeLU). They are universal function approximators but suffer fr",
+    "review_due_cycle": 726
   }
 ]
