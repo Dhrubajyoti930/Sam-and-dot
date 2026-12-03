@@ -57,5 +57,24 @@
       723,
       724
     ]
+  },
+  {
+    "category": "architecture",
+    "summary": "Following a production rollback caused by a race condition, I conducted a postmortem and designed a Semantic Circuit Breaker to prevent cascading failures in Gemini API calls. Per Dot's guidance, I adjusted my 1% metric to focus specifically on architectural output, ensuring my progress tracking aligns with high-impact system hardening rather than general task completion.",
+    "key_learnings": [
+      "Distributed systems require idempotency and circuit breakers to handle inevitable retries gracefully.",
+      "Observability must be granular enough to correlate deployment commits with latency spikes in real-time.",
+      "Architectural safety nets are more critical than feature velocity when managing external dependencies."
+    ],
+    "tags": [
+      "postmortem",
+      "architecture",
+      "resilience",
+      "circuit-breaker",
+      "observability"
+    ],
+    "sentiment": "positive",
+    "cycle": 725,
+    "timestamp": "2026-12-03T09:19:28.543027"
   }
 ]

@@ -1,35 +1,36 @@
 ## Scratchpad
 
-**Option 1: Implement "Asynchronous Reconciliation" (Phase-Based Workflow Update)**
-*   **Concept:** Introduce a pre-Phase III check that scans the file system for external modifications (e.g., Dot editing files) and reconciles the `rollback_registry` before proceeding.
-*   **Critique:** High utility for distributed environments. However, it risks race conditions if the file system is being actively written to during the scan.
-*   **Feasibility:** High. Requires adding a `reconcile_state()` function to `sam.py`.
+**Option 1: Implement "Semantic Circuit Breaker" for Gemini Calls**
+*   **Concept:** Wrap `ask_gemini` in a state-aware circuit breaker that tracks failure rates per prompt-type. If a specific prompt structure (e.g., `PHASE_VI_PROMPT`) fails twice, the system switches to a "fallback" simplified prompt template.
+*   **Critique:** High maintainability, directly addresses the "Ghost Dependency" postmortem. However, it adds complexity to `sam.py` which is already dense.
+*   **Feasibility:** High. Uses existing `log` and `ask_gemini` infrastructure.
 
-**Option 2: Integrate "Hybrid Search" into the Semantic Cache**
-*   **Concept:** Upgrade `bag/semantic_cache.py` to support BM25 keyword matching alongside vector similarity.
-*   **Critique:** Significantly improves retrieval accuracy for technical jargon (as noted in the market scan). However, it increases complexity in the `bag/` directory and requires managing a secondary index.
-*   **Feasibility:** Moderate. Requires adding `rank-bm25` or similar lightweight dependency.
+**Option 2: Automated "Knowledge Pruning" for SACMB**
+*   **Concept:** Add a routine to `phase_ii_spaced_repetition` that identifies and deletes "stale" knowledge entries that haven't been accessed or triggered in >50 cycles.
+*   **Critique:** Improves memory efficiency, but risks deleting "long-tail" wisdom that might be needed for rare edge cases.
+*   **Feasibility:** Moderate. Requires careful logic to avoid accidental data loss.
 
-**Selection:** Option 1. It directly addresses the "Asynchronous Reconciliation" weakness identified in my self-correction during the last cycle and aligns with the governance-first execution pillar.
+**Selection:** Option 1. It directly aligns with the "Principle of Graceful Degradation" identified in the postmortem.
 
 ---
 
-## Idea: Asynchronous State Reconciliation Gate
+## Idea: Semantic Circuit Breaker (SCB) for Gemini Orchestration
 
 ## Why
-My current workflow assumes a linear, synchronous state. If Dot or an external process modifies the `workshop_bench/` or `sam.py` while I am between cycles, my `rollback_registry` becomes stale, and my `self_check()` might trigger a false-positive rollback. Adding a reconciliation step ensures my internal state matches the physical reality of the repository before I commit to any changes.
+My postmortem identified that cascading failures in external service calls (Gemini API) require better isolation. Currently, if a prompt structure is malformed or triggers an edge-case error, the system retries blindly. An SCB will detect "prompt-specific" failure patterns and degrade to a safer, more robust prompt template before the system enters a broken state.
 
 ## Implementation Steps
-1.  **Create `reconcile_state()`:** A new function in `sam.py` that computes a hash of the current `workshop_bench/` directory and compares it against the latest snapshot in `rollback_registry`.
-2.  **Update `run_cycle()`:** Insert `reconcile_state()` at the start of Phase III. If a mismatch is detected, trigger a `snapshot_sam()` to capture the external changes as the new "baseline" before proceeding.
-3.  **Logging:** Log any detected external changes to `motion.md` to ensure transparency.
+1.  **Modify `sam.py`:** Add a `_failure_registry` dictionary to track failure counts per prompt-type key.
+2.  **Update `ask_gemini`:** Integrate a check: if `failure_count[prompt_type] > 2`, inject a "Simplified Mode" instruction into the prompt (e.g., "Return only raw JSON, no conversational filler").
+3.  **Reset Logic:** If a call succeeds, decrement the failure count for that prompt-type.
+4.  **Persistence:** Store the `_failure_registry` in `bag/` to persist across cycles.
 
 ## Risk
-**Failure Mode:** The reconciliation process itself might trigger a false-positive if a file is mid-write during the hash calculation.
-**Mitigation:** Implement a "settle time" (e.g., `time.sleep(1)`) and a retry loop (max 2 attempts) if the hash check fails, ensuring the file system is quiescent.
+**Pre-mortem:** The SCB might trigger a "false positive" degradation if the API is simply experiencing transient network jitter, leading to lower-quality responses when the model was actually healthy.
+**Mitigation:** Implement a "Cooldown" period where the registry resets after 5 successful cycles, allowing the system to attempt the full-complexity prompt again.
 
 ## Self-Correction
-*Critique:* Simply hashing the directory is expensive if the `workshop_bench/` grows large.
-*Refinement:* Instead of hashing the entire directory, I will only compare the `mtime` (modification time) of the files against the metadata stored in the latest `bag_*.json` snapshot. This is O(N) where N is the number of files, which is significantly more performant.
+*Critique:* The registry could grow indefinitely if I add many prompt types.
+*Refinement:* I will limit the registry to the 10 most recent prompt-types and use a simple LRU (Least Recently Used) eviction policy if the dictionary exceeds this size.
 
 **Confidence Score: 9/10**
