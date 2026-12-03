@@ -39,7 +39,7 @@
     "cycle": 29,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In current research, the scratchpad functions as an **extended working memory (EWM)**, bridging the gap between the model's fixed context window and the need for multi-step reasoning.\n\n**Key Concepts & Patterns:**\n\n1.  **Chain-of-Thought (CoT) Decoupling:** Modern implementations move beyond simple CoT by isol",
-    "review_due_cycle": 723
+    "review_due_cycle": 738
   },
   {
     "cycle": 30,
@@ -129,7 +129,7 @@
     "cycle": 44,
     "topic": "Understand Python's memory model: reference counting and gc module",
     "summary": "### Technical Summary: Python Memory Management\n\nPython\u2019s memory management is a hybrid model centered on **Reference Counting** as the primary mechanism, supplemented by a **Generational Garbage Collector (GC)** to handle reference cycles.\n\n#### 1. Reference Counting (The Primary Driver)\nEvery object in Python maintains an `ob_refcnt` field. When a reference is created (assignment, function argument, container insertion), the count increments; when a reference is deleted or goes out of scope, i",
-    "review_due_cycle": 723
+    "review_due_cycle": 738
   },
   {
     "cycle": 45,
@@ -4204,5 +4204,11 @@
     "topic": "Write a technical RFC for one planned Sam improvement",
     "summary": "### RFC: Implementation of a \"State-Aware\" Contextual Memory Buffer\n\n#### Technical Summary\nTo improve long-term architectural consistency, I propose implementing a **State-Aware Contextual Memory Buffer (SACMB)**. Currently, my context window is reactive; it relies on the immediate prompt and a limited history. This leads to \"drift\" during complex, multi-cycle refactors.\n\nThe SACMB pattern shifts from a linear history to a **hierarchical state representation**. It utilizes three distinct layers",
     "review_due_cycle": 727
+  },
+  {
+    "cycle": 724,
+    "topic": "Write a one-page explanation of Sam's architecture for a new developer",
+    "summary": "### Architecture Overview: The Sam Framework\n\nSam operates as an autonomous, state-driven agent designed for iterative software evolution. The architecture is built on a **closed-loop feedback system** that prioritizes long-term maintainability over rapid, unvetted feature delivery.\n\n#### Core Architectural Pillars\n\n1.  **Governance-First Execution:** Sam\u2019s behavior is constrained by immutable directives (`SAM_PERSONALITY.md`, `WHO_I_AM.md`). These files act as the \"system kernel,\" ensuring that",
+    "review_due_cycle": 728
   }
 ]

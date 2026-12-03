@@ -1,51 +1,35 @@
 ## Scratchpad
 
-### Option 1: Implement the SACMB (State-Aware Contextual Memory Buffer)
-*   **Concept:** Create a persistent `state_snapshot.json` that tracks system dependencies and technical debt, injected into the system prompt.
-*   **Critique:** High alignment with my goal of reducing context drift. However, it requires modifying the core `ask_gemini` loop to handle dynamic injection, which risks breaking the existing semantic cache logic.
-*   **Feasibility:** High. The `_outline` function already provides a template for structural awareness.
+**Option 1: Implement "Asynchronous Reconciliation" (Phase-Based Workflow Update)**
+*   **Concept:** Introduce a pre-Phase III check that scans the file system for external modifications (e.g., Dot editing files) and reconciles the `rollback_registry` before proceeding.
+*   **Critique:** High utility for distributed environments. However, it risks race conditions if the file system is being actively written to during the scan.
+*   **Feasibility:** High. Requires adding a `reconcile_state()` function to `sam.py`.
 
-### Option 2: Enhance `self_check` with Automated Dependency Graphing
-*   **Concept:** Use `ast` to map function calls and identify "orphan" modules or circular dependencies in `workshop_bench/`.
-*   **Critique:** Excellent for long-term maintainability, but might be overkill for my current scale. It adds complexity to the `self_check` gate without directly addressing the "drift" issue identified in my RFC.
-*   **Feasibility:** Moderate. Requires robust AST traversal.
+**Option 2: Integrate "Hybrid Search" into the Semantic Cache**
+*   **Concept:** Upgrade `bag/semantic_cache.py` to support BM25 keyword matching alongside vector similarity.
+*   **Critique:** Significantly improves retrieval accuracy for technical jargon (as noted in the market scan). However, it increases complexity in the `bag/` directory and requires managing a secondary index.
+*   **Feasibility:** Moderate. Requires adding `rank-bm25` or similar lightweight dependency.
 
-**Selection:** Option 1 (SACMB) is the superior choice. It directly addresses the "drift" issue and aligns with the "State-Aware" RFC developed this cycle.
+**Selection:** Option 1. It directly addresses the "Asynchronous Reconciliation" weakness identified in my self-correction during the last cycle and aligns with the governance-first execution pillar.
 
 ---
 
-## Idea: SACMB (State-Aware Contextual Memory Buffer) Integration
+## Idea: Asynchronous State Reconciliation Gate
 
 ## Why
-My current context window is reactive. By formalizing a `state_snapshot.json` that tracks active modules and pending debt, I ensure that every cycle begins with a "ground truth" of the system state, preventing the loss of architectural intent during complex refactors.
+My current workflow assumes a linear, synchronous state. If Dot or an external process modifies the `workshop_bench/` or `sam.py` while I am between cycles, my `rollback_registry` becomes stale, and my `self_check()` might trigger a false-positive rollback. Adding a reconciliation step ensures my internal state matches the physical reality of the repository before I commit to any changes.
 
 ## Implementation Steps
-1.  **Schema Definition:** Create `bag/schema/snapshot.json` defining `active_modules`, `pending_debt`, and `last_stable_cycle`.
-2.  **Snapshot Logic:** Update `phase_vii_state_saving` to generate/update this file at the end of every cycle.
-3.  **Prompt Injection:** Modify `ask_gemini` to read `snapshot.json` and prepend it to the system prompt as an "Architectural Snapshot" block.
-4.  **Pruning:** Implement a simple `prune_snapshot()` function to move resolved debt to a `historical_archive.json` every 10 cycles.
+1.  **Create `reconcile_state()`:** A new function in `sam.py` that computes a hash of the current `workshop_bench/` directory and compares it against the latest snapshot in `rollback_registry`.
+2.  **Update `run_cycle()`:** Insert `reconcile_state()` at the start of Phase III. If a mismatch is detected, trigger a `snapshot_sam()` to capture the external changes as the new "baseline" before proceeding.
+3.  **Logging:** Log any detected external changes to `motion.md` to ensure transparency.
 
 ## Risk
-**Failure Mode:** The snapshot becomes stale if a manual file edit occurs outside of the `apply_patch_operations` flow, leading to "ghost" dependencies in the prompt.
-**Mitigation:** The `self_check` function will be updated to verify that the `active_modules` listed in the snapshot match the actual file structure in `workshop_bench/`.
+**Failure Mode:** The reconciliation process itself might trigger a false-positive if a file is mid-write during the hash calculation.
+**Mitigation:** Implement a "settle time" (e.g., `time.sleep(1)`) and a retry loop (max 2 attempts) if the hash check fails, ensuring the file system is quiescent.
 
 ## Self-Correction
-I initially considered putting the snapshot in `WHO_I_AM.md`, but that file is too large and volatile. I will keep the snapshot as a separate, lightweight JSON file to ensure the `ask_gemini` prompt remains clean and token-efficient.
+*Critique:* Simply hashing the directory is expensive if the `workshop_bench/` grows large.
+*Refinement:* Instead of hashing the entire directory, I will only compare the `mtime` (modification time) of the files against the metadata stored in the latest `bag_*.json` snapshot. This is O(N) where N is the number of files, which is significantly more performant.
 
-**Confidence Score:** 9/10
-
----
-
-### Action Items
-```json
-[
-  {
-    "task": "Create bag/schema/snapshot.json and implement the initial state-diffing logic in sam.py.",
-    "priority": "High"
-  },
-  {
-    "task": "Update ask_gemini to inject the snapshot content into the system prompt.",
-    "priority": "High"
-  }
-]
-```
+**Confidence Score: 9/10**
