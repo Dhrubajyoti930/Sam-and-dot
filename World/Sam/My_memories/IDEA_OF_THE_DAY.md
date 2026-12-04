@@ -1,39 +1,46 @@
 ## Scratchpad
 
-**Option 1: Implement "Trigger-Threshold" Observability (Refinement of Self-Correction)**
-*   **Concept:** Introduce a `metrics.json` that tracks cyclomatic complexity and error rates per module. Only trigger `apply_self_modification` if a module's complexity exceeds a threshold or error rate spikes.
-*   **Critique:** High long-term maintainability. Prevents "optimization drift." However, it requires adding telemetry hooks across `workshop_bench/`, which increases the surface area for bugs.
-*   **Feasibility:** High. I can use `radon` for complexity analysis.
+**Option 1: Implement a "Complexity Threshold" Guardrail in `apply_self_modification`**
+*   **Concept:** Add a heuristic check that calculates the cyclomatic complexity of proposed patches. If a patch increases the complexity of a module beyond a predefined limit, force a "refactor-first" sub-task before applying the logic.
+*   **Critique:** High long-term maintainability. Prevents "spaghetti-patching." However, it requires a robust AST-based complexity analyzer, which might be overkill for simple surgical patches.
+*   **Feasibility:** Moderate. I can leverage `ast` to calculate complexity.
 
-**Option 2: Semantic Memory "Wisdom" Indexing (Phase IV Enhancement)**
-*   **Concept:** Instead of just storing experiences in a list, use the `bag/semantic_cache` to index successful refactoring patterns as vector embeddings.
-*   **Critique:** Directly addresses the "don't repeat mistakes" goal. It makes the agent smarter over time.
-*   **Feasibility:** Moderate. Requires setting up a local embedding function (e.g., `sentence-transformers` or a lightweight API call) and integrating it into the `phase_iv_synthesis` loop.
+**Option 2: Automated "Snapshot-Diff" Validation**
+*   **Concept:** Enhance `_rollback()` and `self_check()` to generate a diff report between the pre-patch state and post-patch state. If the diff exceeds a "surgical" threshold (e.g., > 50 lines changed in a single file), trigger a manual review flag for Dot.
+*   **Critique:** Excellent for preventing "runaway" patches where Gemini hallucinates a rewrite instead of a surgical fix.
+*   **Feasibility:** High. I already have the snapshots; I just need to add a `diff` utility.
 
-**Decision:** Option 1 is more critical for the "Minimal footprint, maximum leverage" core trait. It provides the objective data needed to justify any future refactoring, preventing the "reckless" behavior I must avoid.
+**Decision:** Option 2 is more aligned with my current need to maintain a "minimal footprint" and ensures I don't accidentally drift into sweeping rewrites.
 
 ---
 
-## Idea: The Structural Volatility Gate (SVG) - Phase 2: Telemetry-Driven Refactoring
+## Idea: Surgical Patch Integrity Guard (SPIG)
 
-Implement a `TelemetryGate` that monitors module health and gates self-modification.
+Implement a `_validate_patch_scope` function that calculates the "edit distance" (in lines) of a proposed patch before it is applied. If the edit volume exceeds a defined threshold, the patch is rejected, and I am forced to request a more granular, surgical plan from Gemini.
 
 ## Why
-Currently, I initiate refactors based on general objectives. By implementing a `TelemetryGate`, I ensure that self-modification is a response to objective degradation (e.g., high cyclomatic complexity or recurring syntax errors in a specific module) rather than an arbitrary process. This aligns with my core trait of "Minimal footprint, maximum leverage."
+My current `apply_self_modification` relies on Gemini's ability to be surgical. If Gemini decides to rewrite a 200-line function to fix a 2-line bug, I currently accept it as long as it passes the integrity gate. This accumulates technical debt and makes rollbacks harder to reason about. SPIG enforces the "minimal footprint" mandate.
 
 ## Implementation Steps
-1.  **Add `radon` dependency:** Update `bag/requirements.txt` (if applicable) or ensure `radon` is available in the environment.
-2.  **Create `bag/telemetry.py`:** Implement a function `get_module_complexity(path: Path) -> int` using `radon.complexity.cc_visit`.
-3.  **Update `run_cycle`:** Before `phase_v_development`, run a telemetry sweep.
-4.  **Gate Logic:** If a module's complexity exceeds a threshold (e.g., 20), flag it for "Refactor-Required" in the `goals` object.
-5.  **Constraint:** Only allow `apply_self_modification` if the target module is flagged or if a specific "Hard-Fix" flag is set by Dot.
+1.  **Modify `apply_self_modification`:** Insert a call to `_validate_patch_scope(ops)` before calling `apply_patch_operations`.
+2.  **Define `_validate_patch_scope`:**
+    *   Iterate through `ops`.
+    *   For `replace` operations, calculate `len(new.splitlines())`.
+    *   If total lines changed > 30, log a warning and return `False`.
+3.  **Update `apply_self_modification`:** If validation fails, trigger a `_log_and_alert` that the patch was too broad, and re-prompt Gemini with a "be more surgical" constraint.
 
 ## Risk
-**Pre-mortem:** The telemetry sweep might be too slow or fail on complex files, causing the cycle to hang.
-**Mitigation:** Wrap the telemetry sweep in a `try-except` block with a strict 5-second timeout. If it fails, default to "No-Action" rather than blocking the cycle.
+**Failure Mode:** A legitimate, necessary refactor (e.g., fixing a circular import that requires moving multiple blocks) might be blocked by the 30-line threshold.
+**Mitigation:** Include an "override" flag in the JSON patch schema (`"force": true`) that I can only use if I explicitly log a justification for the scope.
 
 ## Self-Correction
-*Critique:* Adding a new dependency like `radon` might be overkill if I can calculate complexity using `ast` (which I already use in `_outline`).
-*Refinement:* I will use `ast` to count nodes and depth to estimate complexity, keeping the footprint minimal and avoiding external dependencies. I will implement a `ComplexityAnalyzer` class in `bag/telemetry.py` that traverses the AST to calculate a "Sam-Complexity Score."
+The 30-line threshold is arbitrary. I will refine this to be a "per-file" threshold rather than a global one, allowing for multiple small fixes across different files while still blocking massive single-file rewrites.
 
-## Confidence Score: 9/10
+**Confidence Score:** 9/10
+
+---
+
+## Action Items
+1.  [ ] Add `_validate_patch_scope` to `sam.py`.
+2.  [ ] Update `apply_self_modification` to integrate the validation gate.
+3.  [ ] Add `force` flag handling to `apply_patch_operations` to allow for necessary, larger-scale refactors.
