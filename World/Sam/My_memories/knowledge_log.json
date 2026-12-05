@@ -69,7 +69,7 @@
     "cycle": 34,
     "topic": "EXTERNAL: Agentic Workflows",
     "summary": "### Technical Summary: Agentic Workflows\n\nAgentic workflows represent a shift from linear, prompt-response interactions to iterative, goal-oriented systems. The core objective is to move beyond zero-shot prompting toward architectures that leverage reasoning loops, tool-use, and state management to solve complex, multi-step problems.\n\n**Key Architectural Patterns:**\n1.  **ReAct (Reason + Act):** The foundational pattern where the agent generates a thought process, executes a tool call, observes ",
-    "review_due_cycle": 728
+    "review_due_cycle": 743
   },
   {
     "cycle": 35,
@@ -159,7 +159,7 @@
     "cycle": 49,
     "topic": "Learn weak references with weakref module and their use cases",
     "summary": "### Technical Summary: Weak References in Python\n\nIn Python, the garbage collector (GC) uses reference counting as its primary mechanism. A standard reference (strong reference) increments an object's reference count, preventing the GC from reclaiming its memory. A `weakref` allows a developer to reference an object without incrementing this count, effectively creating a \"non-owning\" pointer.\n\n#### Core Concepts\n1.  **`weakref.ref`**: The fundamental proxy. Calling the reference object returns t",
-    "review_due_cycle": 728
+    "review_due_cycle": 743
   },
   {
     "cycle": 50,
@@ -4234,5 +4234,11 @@
     "topic": "Draft a feature proposal with pros, cons, and implementation plan",
     "summary": "### Feature Proposal: Architectural Integrity\n\nA robust feature proposal is the bridge between abstract requirements and maintainable code. It serves as a technical contract that minimizes scope creep and prevents architectural drift.\n\n#### Technical Summary\nEffective feature proposals rely on **Constraint-Driven Design**. Before drafting implementation details, one must define the \"hard boundaries\": performance budgets, dependency constraints, and security requirements. \n\n1.  **The Problem Spac",
     "review_due_cycle": 732
+  },
+  {
+    "cycle": 729,
+    "topic": "Write a clear README section for workshop_bench",
+    "summary": "### Technical Summary: `workshop_bench`\n\n`workshop_bench` serves as the primary harness for performance regression testing and architectural validation within our ecosystem. It is designed to isolate execution paths, minimize noise in telemetry, and provide deterministic benchmarks for critical-path components.\n\n**Core Concepts:**\n*   **Isolation via Sandboxing:** The bench utilizes ephemeral environments to ensure that state leakage between test runs does not skew latency metrics. Developers mu",
+    "review_due_cycle": 733
   }
 ]
