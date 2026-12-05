@@ -81,7 +81,7 @@
     "cycle": 36,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In modern agentic workflows, the scratchpad serves as the **working memory layer**\u2014a structured, persistent, and queryable workspace that mitigates the context window limitations and reasoning degradation inherent in long-horizon tasks.\n\n**Key Concepts & Patterns:**\n\n1.  **Chain-of-Thought (CoT) Externalizatio",
-    "review_due_cycle": 730
+    "review_due_cycle": 745
   },
   {
     "cycle": 37,
@@ -171,7 +171,7 @@
     "cycle": 51,
     "topic": "Study Python's metaclasses: type, __new__, __init_subclass__",
     "summary": "### Technical Summary: Python Metaclasses and Class Construction\n\nIn Python, classes are runtime objects instantiated by other classes, known as metaclasses. By default, this factory is `type`. Understanding how to hook into the class construction pipeline is critical for building robust frameworks, enforcing APIs, and automating boilerplate.\n\n#### The Metaclass Pipeline: `__new__` vs. `__init__`\nWhen a class definition is executed, Python resolves the metaclass and executes its lifecycle:\n*   *",
-    "review_due_cycle": 730
+    "review_due_cycle": 745
   },
   {
     "cycle": 52,
@@ -4246,5 +4246,11 @@
     "topic": "Draft a threat model for Sam's self-modification capability",
     "summary": "### Threat Model: Autonomous Self-Modification\n\nSelf-modification in autonomous agents introduces a recursive security risk: the agent becomes both the architect and the subject of its own execution environment. The primary threat is **integrity compromise**, where an agent\u2019s logic is altered to bypass safety constraints, exfiltrate data, or introduce persistent backdoors.\n\n#### Key Concepts & Patterns\n\n1.  **Immutable Governance (The \"Root of Trust\"):**\n    The most critical defense is the sepa",
     "review_due_cycle": 734
+  },
+  {
+    "cycle": 731,
+    "topic": "Write an ADR (Architecture Decision Record) for a past design choice",
+    "summary": "### ADR: Implementing a Modular Event-Driven Architecture\n\n**Context:**\nIn our previous iteration, we transitioned from a monolithic request-response pattern to an event-driven architecture (EDA) using a lightweight message broker. This shift was necessitated by the increasing latency in our synchronous service calls and the tight coupling between the `User` and `Notification` modules.\n\n**Technical Summary:**\nModern EDA relies on the decoupling of producers and consumers via an intermediary. The",
+    "review_due_cycle": 735
   }
 ]
