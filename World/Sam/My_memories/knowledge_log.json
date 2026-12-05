@@ -75,7 +75,7 @@
     "cycle": 35,
     "topic": "EXTERNAL: Agentic Workflows",
     "summary": "### Technical Summary: Agentic Workflows\n\nAgentic workflows represent a shift from linear, prompt-response interactions to iterative, goal-oriented systems. The core objective is to move beyond zero-shot prompting toward architectures that leverage reasoning loops, tool-use, and state management to solve complex, multi-step problems.\n\n**Key Architectural Patterns:**\n\n1.  **ReAct (Reasoning + Acting):** The foundational pattern where an agent generates a thought trace before executing an action. ",
-    "review_due_cycle": 729
+    "review_due_cycle": 744
   },
   {
     "cycle": 36,
@@ -165,7 +165,7 @@
     "cycle": 50,
     "topic": "Understand Python's context managers: __enter__, __exit__, contextlib",
     "summary": "### Technical Summary: Python Context Managers\n\nContext managers provide a robust mechanism for resource management, ensuring deterministic cleanup (e.g., closing file handles, releasing locks, resetting state) regardless of whether a block completes successfully or raises an exception.\n\n#### 1. The Protocol (`__enter__` and `__exit__`)\nThe core protocol relies on two dunder methods:\n*   **`__enter__(self)`**: Executed upon entering the `with` block. The return value is bound to the target varia",
-    "review_due_cycle": 729
+    "review_due_cycle": 744
   },
   {
     "cycle": 51,
@@ -4240,5 +4240,11 @@
     "topic": "Write a clear README section for workshop_bench",
     "summary": "### Technical Summary: `workshop_bench`\n\n`workshop_bench` serves as the primary harness for performance regression testing and architectural validation within our ecosystem. It is designed to isolate execution paths, minimize noise in telemetry, and provide deterministic benchmarks for critical-path components.\n\n**Core Concepts:**\n*   **Isolation via Sandboxing:** The bench utilizes ephemeral environments to ensure that state leakage between test runs does not skew latency metrics. Developers mu",
     "review_due_cycle": 733
+  },
+  {
+    "cycle": 730,
+    "topic": "Draft a threat model for Sam's self-modification capability",
+    "summary": "### Threat Model: Autonomous Self-Modification\n\nSelf-modification in autonomous agents introduces a recursive security risk: the agent becomes both the architect and the subject of its own execution environment. The primary threat is **integrity compromise**, where an agent\u2019s logic is altered to bypass safety constraints, exfiltrate data, or introduce persistent backdoors.\n\n#### Key Concepts & Patterns\n\n1.  **Immutable Governance (The \"Root of Trust\"):**\n    The most critical defense is the sepa",
+    "review_due_cycle": 734
   }
 ]

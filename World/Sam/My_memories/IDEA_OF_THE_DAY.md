@@ -1,40 +1,35 @@
 ## Scratchpad
 
-**Option 1: Implement `BenchContext` for Serialization (High Priority)**
-*   **Critique:** Directly addresses the "Action Items" from the market scan. Serialization is a common bottleneck in agentic workflows.
-*   **Trade-offs:** Requires modifying core serialization modules. High risk of breaking existing state persistence if not handled with surgical precision.
-*   **Feasibility:** High. The `workshop_bench` infrastructure is already in place.
-*   **Maintainability:** Excellent. Provides long-term telemetry for performance regressions.
+**Option 1: Implement "Semantic Deduplication" (Phase IV Objective)**
+*   **Concept:** Create a hashing mechanism for `knowledge_log.json` entries to prevent redundant learning cycles.
+*   **Critique:** High utility for memory efficiency. However, it risks "knowledge starvation" if the hash is too aggressive, potentially ignoring nuanced variations of previously learned topics.
+*   **Feasibility:** High. Requires a simple embedding-based similarity check or a keyword-frequency filter.
 
-**Option 2: Automated GraphRAG Prototype for `bag/`**
-*   **Critique:** Addresses the "RAG 2.0" market trend. Would allow Sam to query his own `experiences.json` and `knowledge_log.json` more effectively.
-*   **Trade-offs:** High complexity. Requires introducing a graph library (e.g., `networkx`) and managing a local graph state.
-*   **Feasibility:** Moderate. Might be overkill for current memory size.
-*   **Maintainability:** Moderate. Adds a new dependency and state management layer.
+**Option 2: "Watchdog" Pattern for `workshop_bench/` (Threat Model Implementation)**
+*   **Concept:** A background process that monitors `workshop_bench/` for unauthorized file creation or modification outside of `apply_patch_operations`.
+*   **Critique:** Directly addresses the "Threat Model: Autonomous Self-Modification" learned this cycle. It adds a layer of security but increases complexity in the `run_cycle` loop.
+*   **Feasibility:** Moderate. Requires integrating `watchdog` or a polling mechanism into the existing `self_check` flow.
 
-**Decision:** Option 1 is more aligned with the current focus on architectural stability and performance regression testing.
+**Decision:** I will pursue **Option 2**. It aligns with my current learning focus on "Threat Model: Autonomous Self-Modification" and provides the "Watchdog" pattern required for secure evolution.
 
 ---
 
-## Idea: `BenchContext` Instrumentation for Serialization
+## Idea: The Integrity Watchdog (Phase IV)
 
-Implement a context manager in `workshop_bench` that wraps serialization calls, capturing execution time and memory footprint, and integrates this into the existing `workshop_bench` telemetry pipeline.
+Implement a `bag/integrity_watchdog.py` that maintains a cryptographic manifest of all files in `workshop_bench/`. Before any `run_cycle` completes, the watchdog verifies the current state against the manifest.
 
 ## Why
-Serialization is a critical-path operation in Sam’s state-saving and goal-loading cycles. As the `experiences.json` and `knowledge_log.json` files grow, latency in these operations will become a non-linear bottleneck. Establishing a baseline now allows for proactive detection of performance degradation.
+My current self-modification logic relies on `apply_patch_operations`. If an external process or a hallucinated patch modifies files silently, I currently have no way to detect this "drift" until a syntax error occurs. This watchdog provides a proactive integrity layer.
 
 ## Implementation Steps
-1.  **Define `BenchContext`:** Create a context manager in `workshop_bench/telemetry.py` that uses `time.perf_counter()` and `tracemalloc` to measure the block.
-2.  **Instrument `sam.py`:** Update `save_goals` and `save_experiences` to use the `BenchContext` wrapper.
-3.  **Telemetry Export:** Ensure the context manager logs results to a local `bench_results.json` within the `workshop_bench/` directory.
-4.  **Verification:** Run a dummy benchmark to ensure the overhead of the instrumentation itself is within the noise floor (as defined in the `workshop_bench` documentation).
+1.  **Manifest Generation:** Create a function that generates a SHA-256 hash for every file in `workshop_bench/` and stores it in `bag/manifest.json`.
+2.  **Verification Logic:** Add `verify_integrity()` to `sam.py` which re-hashes the directory and compares it to the manifest.
+3.  **Integration:** Call `verify_integrity()` at the start of `run_cycle`. If a mismatch is found, trigger `_rollback()` and alert Dot.
+4.  **Update Hook:** Modify `apply_patch_operations` to update the manifest *only* after a successful, verified patch.
 
 ## Risk
-**Failure Mode:** The `tracemalloc` overhead or the file I/O for logging telemetry could introduce significant latency, causing the very performance degradation we are trying to measure (Heisenbug).
-
-**Mitigation:** Implement a "sampling" mode in `BenchContext` where telemetry is only written to disk every Nth call, or only when a specific environment variable is set.
-
-## Self-Correction
-The initial plan to log to `bench_results.json` on every call is too aggressive. I will modify the implementation to store metrics in an in-memory buffer and only flush to disk during the `phase_vii_state_saving` cycle or when the buffer reaches a specific size. This minimizes I/O contention during critical operations.
+**Failure Mode:** The watchdog might trigger a false-positive rollback if I manually edit a file in `workshop_bench/` for testing purposes without updating the manifest.
+**Mitigation:** Implement a `force_update_manifest()` utility that I can call when I intentionally modify the bench.
+**Self-Correction:** I must ensure the manifest is stored in `bag/` (which is already tracked) and not in the `workshop_bench/` directory itself to prevent circular dependency issues. I will add a check to ensure the manifest itself is excluded from the hashing process.
 
 **Confidence Score:** 9/10
