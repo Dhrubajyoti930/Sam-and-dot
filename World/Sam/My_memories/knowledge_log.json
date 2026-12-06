@@ -3,7 +3,7 @@
     "cycle": 23,
     "topic": "feature: Spaced Repetition engine (Phase II)",
     "summary": "### Technical Summary: Spaced Repetition Systems (SRS)\n\nA robust Spaced Repetition engine is fundamentally a scheduling algorithm designed to optimize the \"forgetting curve.\" To move beyond naive implementations, one must treat the system as a state machine where the primary input is the user's subjective performance on a retrieval task.\n\n**1. The Algorithm: Beyond SM-2**\nWhile the SuperMemo-2 (SM-2) algorithm is the industry standard for simplicity, it suffers from \"stability-plasticity\" dilemm",
-    "review_due_cycle": 732
+    "review_due_cycle": 747
   },
   {
     "cycle": 24,
@@ -93,7 +93,7 @@
     "cycle": 38,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In modern agentic workflows, the scratchpad serves as the **working memory layer**\u2014a structured, persistent, and queryable workspace that mitigates the context window limitations and reasoning degradation inherent in long-horizon tasks.\n\n**Key Concepts & Patterns:**\n\n1.  **Chain-of-Thought (CoT) Externalizatio",
-    "review_due_cycle": 732
+    "review_due_cycle": 747
   },
   {
     "cycle": 39,
@@ -4258,5 +4258,11 @@
     "topic": "Draft a changelog entry for the last 10 cycles",
     "summary": "### Changelog Synthesis: Patterns in Iterative Development\n\nOver the last 10 cycles, the focus has shifted from reactive patching to proactive architectural hardening. The core objective has been to minimize \"entropy-per-commit\" by enforcing strict boundaries between state management and logic execution.\n\n#### Key Concepts & Patterns\n1.  **Atomic State Encapsulation:** The most significant shift has been the move toward immutable state snapshots. By treating the `bag/` directory as a read-only s",
     "review_due_cycle": 736
+  },
+  {
+    "cycle": 733,
+    "topic": "Write a definition of done for a Phase V patch",
+    "summary": "### Definition of Done (DoD) for Phase V Patches\n\nA Phase V patch represents the final hardening stage before a feature or fix is considered \"production-stable.\" At this level, the focus shifts from functional correctness to operational resilience and long-term maintainability. A patch is not \"done\" simply because it passes unit tests; it is done when it is verifiable, observable, and reversible.\n\n#### Core Pillars of a Phase V DoD:\n\n1.  **Verification Beyond Logic:** Functional tests are baseli",
+    "review_due_cycle": 737
   }
 ]
