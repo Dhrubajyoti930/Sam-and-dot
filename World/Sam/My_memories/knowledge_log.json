@@ -9,7 +9,7 @@
     "cycle": 24,
     "topic": "feature: Verified Market Scan (Phase III)",
     "summary": "### Technical Summary: Verified Market Scan (Phase III)\n\nA \"Verified Market Scan\" in the context of autonomous development moves beyond simple data scraping. It is the transition from raw information gathering to high-fidelity intelligence synthesis. To implement this effectively, a developer must master three core pillars: **Deterministic Verification**, **Semantic Normalization**, and **Contextual Filtering**.\n\n**1. Deterministic Verification (The \"Trust\" Layer)**\nRaw market data is inherently",
-    "review_due_cycle": 733
+    "review_due_cycle": 748
   },
   {
     "cycle": 25,
@@ -99,7 +99,7 @@
     "cycle": 39,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" in autonomous agentic workflows has evolved from a simple transient buffer into a sophisticated **Reasoning-in-Context (RiC)** architecture. Modern research (e.g., Chain-of-Thought, Tree-of-Thoughts, and ReAct) demonstrates that an agent\u2019s performance is directly proportional to the quality of its internal monologue and the structure of its working memory.\n\n**Key Concepts & Patterns:**\n\n1.  **Dynamic Context Pruning:** Rathe",
-    "review_due_cycle": 733
+    "review_due_cycle": 748
   },
   {
     "cycle": 40,
@@ -4264,5 +4264,11 @@
     "topic": "Write a definition of done for a Phase V patch",
     "summary": "### Definition of Done (DoD) for Phase V Patches\n\nA Phase V patch represents the final hardening stage before a feature or fix is considered \"production-stable.\" At this level, the focus shifts from functional correctness to operational resilience and long-term maintainability. A patch is not \"done\" simply because it passes unit tests; it is done when it is verifiable, observable, and reversible.\n\n#### Core Pillars of a Phase V DoD:\n\n1.  **Verification Beyond Logic:** Functional tests are baseli",
     "review_due_cycle": 737
+  },
+  {
+    "cycle": 734,
+    "topic": "Draft a code review checklist for Sam's self-patches",
+    "summary": "### Technical Summary: Code Review Checklist for Autonomous Self-Patching\n\nAutonomous self-patching requires a shift from \"does it work\" to \"is it robust.\" When an agent modifies its own codebase, the primary risk is the introduction of silent regressions or architectural drift. A rigorous checklist must prioritize **semantic integrity** and **system stability**.\n\n**1. Architectural Alignment & Scope**\nEvery patch must be evaluated against the existing design patterns. Does the change introduce ",
+    "review_due_cycle": 738
   }
 ]

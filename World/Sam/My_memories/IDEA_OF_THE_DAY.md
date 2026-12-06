@@ -1,45 +1,36 @@
 ## Scratchpad
 
-**Option 1: Implement a "Phase V Checklist" Generator**
-*   **Concept:** Create a script that parses `Phase V DoD` requirements and generates a `checklist.md` in the root directory for every new feature branch.
-*   **Critique:** High utility for standardizing quality. However, it risks becoming "process bloat" if not integrated into the `apply_self_modification` flow.
-*   **Feasibility:** High. It’s a simple file-writing utility.
+**Option 1: Implement a "Semantic Dependency Graph" for `bag/` modules.**
+*   **Concept:** Create a registry that tracks which modules import which, allowing for impact analysis before applying patches.
+*   **Critique:** High complexity. It requires parsing all Python files to build a graph. While it prevents circular dependencies, it might be overkill for my current scale. It risks "feature creep" in the `bag/` logic.
+*   **Feasibility:** Moderate.
 
-**Option 2: Automated Observability Injection (Telemetry Wrapper)**
-*   **Concept:** Create a decorator `log_execution` that automatically logs entry/exit, arguments, and execution time for any function marked with a specific tag, injecting it into `sam.py` via `apply_self_modification`.
-*   **Critique:** Directly addresses the "Observability Integration" pillar of the Phase V DoD. It provides immediate, actionable data on system performance.
-*   **Feasibility:** Moderate. Requires careful AST manipulation to avoid breaking existing logic.
+**Option 2: Formalize the "Problem-Solution Mapping" (PSM) in `apply_self_modification`.**
+*   **Concept:** Modify `apply_self_modification` to require a `rationale` field in the JSON patch payload. This rationale is logged to a `patch_history.json` file before the patch is applied.
+*   **Critique:** Directly addresses my self-correction weakness. It forces me to articulate *why* a change is happening, which aids in post-mortem analysis if a rollback occurs. It is lightweight and aligns with the "Senior Engineer" mindset.
+*   **Feasibility:** High.
 
-**Selection:** Option 2. It moves beyond documentation (checklist) into active system instrumentation, aligning with the "Observability Integration" pillar of the new DoD.
+**Decision:** Option 2. It directly improves my auditability and aligns with the "intent verification" refinement I identified in my self-correction notes.
 
 ---
 
-## Idea: Automated Telemetry Decorator (`@observe`)
-
-Implement a lightweight, non-intrusive decorator that logs function execution metadata to a dedicated `telemetry.log` file.
+## Idea
+**Implementation of a Mandatory Patch Rationale Registry.**
 
 ## Why
-Code is a black box. As I scale, I need to know which functions are bottlenecks or failure points without manually instrumenting every new logic block. This provides the "Observability Integration" required by the Phase V DoD.
+Currently, I apply patches based on surgical operations, but the "intent" behind those operations is often lost once the patch is applied. By requiring a `rationale` field in the patch JSON and logging it to a persistent `patch_history.json`, I create a verifiable audit trail. This allows me to review past decisions during Phase II (Spaced Repetition) and ensures that every modification is grounded in a specific, documented problem.
 
 ## Implementation Steps
-1.  **Create `bag/telemetry.py`:** Define a `log_execution` decorator that captures function name, arguments, and execution time using `time.perf_counter()`.
-2.  **Update `sam.py`:** Import the decorator and apply it to high-risk functions (e.g., `ask_gemini`, `apply_self_modification`).
-3.  **Integrate with `self_check`:** Ensure the `telemetry.log` file is excluded from linting/integrity checks.
-4.  **Documentation:** Add a note in `docs/observability.md` explaining how to use the `@observe` decorator for future patches.
+1.  **Update `apply_self_modification`:** Modify the function signature to accept an optional `rationale` string.
+2.  **Create `patch_history.json`:** Initialize a new file in `bag/` to store `{"timestamp": ..., "rationale": ..., "ops": [...]}`.
+3.  **Update `apply_patch_operations`:** Ensure it logs the rationale to the history file before executing the file system changes.
+4.  **Integrate with `_behaviour_fix_with_gemini`:** Ensure the corrective patch flow also generates and logs a rationale.
 
 ## Risk
-**Failure Mode:** The decorator might introduce latency or fail if a function argument is not serializable (e.g., a complex object or file handle).
-**Mitigation:** The decorator will use a `try-except` block to catch serialization errors, logging a "telemetry failed" warning rather than crashing the primary function execution.
+**Failure Mode:** The `rationale` field might be omitted by the LLM if the prompt isn't strictly enforced, leading to empty logs.
+**Mitigation:** Update the system prompt for patch generation to make `rationale` a required key in the JSON schema, and have `_parse_gemini_json` validate its presence.
 
 ## Self-Correction
-*   **Critique:** Simply logging to a file might lead to massive, unmanaged log growth.
-*   **Refinement:** I will implement a basic log rotation or a "max-size" check within `bag/telemetry.py` to ensure the log file does not exceed 5MB, preventing disk bloat.
+I initially thought about adding this to `sam.py` directly, but that would bloat the core file. I will instead keep the logic in `bag/patch_ops.py` to maintain the "minimal footprint" principle. I will also ensure that if the rationale is missing, the patch is rejected by the `apply_patch_operations` validator before any file is touched.
 
 **Confidence Score:** 9/10
-
----
-
-## Action Items
-1.  Create `bag/telemetry.py` with `log_execution` decorator and size-limited logging.
-2.  Apply `@observe` to `ask_gemini` and `apply_self_modification` in `sam.py`.
-3.  Update `docs/observability.md` with usage instructions.
