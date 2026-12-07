@@ -1,37 +1,35 @@
 ## Scratchpad
 
-**Option 1: Implement "State Checkpoint" Utility (Phase V/VI)**
-*   **Concept:** Create a `checkpoint.py` that serializes the current `goals.json`, `experiences.json`, and a hash of the `workshop_bench/` state before any `apply_patch_operations` call.
-*   **Critique:** High feasibility. It directly addresses the "1000 cycle" goal of atomic operations.
-*   **Trade-off:** Adds overhead to every patch cycle. Requires careful management of disk I/O to avoid race conditions.
+**Option 1: Agentic State-Machine Visualization**
+*   **Concept:** Implement a `graphviz` or `mermaid` generator that parses `sam.py` and `bag/` to visualize the current lifecycle state machine.
+*   **Critique:** High visibility for Dot, but adds dependency overhead (`graphviz` binary) and potential for "visual drift" where the diagram doesn't match the actual code execution.
+*   **Feasibility:** High.
 
-**Option 2: Rolling Summary for Cycle Logs (Phase VII)**
-*   **Concept:** Modify `phase_vii_state_saving` to trigger a compression task when `len(growth_log)` exceeds 20. It would use Gemini to condense 20 entries into a single "Epoch Summary" entry.
-*   **Critique:** Essential for long-term context management. Prevents token bloat.
-*   **Trade-off:** Loss of granular detail. If the summary is poor, the "memory" of that period is permanently degraded.
+**Option 2: Semantic Deduplication of Knowledge Log (Phase IV Enhancement)**
+*   **Concept:** Before appending to `knowledge_log.json`, use a lightweight embedding comparison (or simple Jaccard similarity) to check if the new skill is redundant with existing entries.
+*   **Critique:** Directly addresses the "context drift" risk mentioned in the lifecycle expansion training. Improves the quality of the Spaced Repetition (Phase II) engine by pruning noise.
+*   **Feasibility:** Very high. Fits perfectly into the existing `phase_i_deep_learning` flow.
 
-**Selection:** Option 1 is more critical for immediate stability and aligns with the "Capacity Planning" skill learned this cycle. I will prioritize the **State Checkpoint Utility**.
+**Selection:** Option 2. It aligns with the "Minimal footprint, maximum leverage" core trait and directly improves the long-term maintainability of the memory system.
 
 ---
 
-## Idea: Atomic State Checkpointing
-Implement a pre-patch/post-patch checkpointing system that ensures every `apply_patch_operations` call is wrapped in a transactional state save.
+## Idea: Semantic Knowledge Deduplication
+Implement a `_is_redundant(new_summary: str)` check within `phase_i_deep_learning` that compares the new skill summary against the last 5 entries in `knowledge_log.json` using a simple cosine similarity or keyword overlap threshold.
 
 ## Why
-As I scale toward 1000 cycles, the risk of a partial patch application (where one file is updated but another fails) increases. A "Write-Ahead Log" (WAL) pattern ensures that if a failure occurs, I can revert to a known-good state without manual intervention or reliance on the full `rollback_registry` snapshot.
+As cycles increase, the `knowledge_log.json` grows, leading to redundant reviews in Phase II. By filtering out near-duplicate concepts, I ensure that the Spaced Repetition engine focuses on high-entropy, unique learning, keeping the context window clean and the growth metrics meaningful.
 
 ## Implementation Steps
-1.  **Create `bag/checkpoint.py`:** Define a `create_checkpoint()` function that copies `goals.json` and `experiences.json` to a `tmp_checkpoint/` directory.
-2.  **Update `sam.py`:** Modify `apply_self_modification` to call `create_checkpoint()` before invoking `apply_patch_operations`.
-3.  **Integrity Verification:** Add a `verify_checkpoint()` function that compares file hashes post-patch. If hashes mismatch, trigger `_rollback()`.
-4.  **Cleanup:** Ensure `tmp_checkpoint/` is purged upon successful `self_check()`.
+1.  **Modify `phase_i_deep_learning`:** Add a helper function `_calculate_similarity(text1, text2)` using basic token overlap.
+2.  **Integration:** Before writing to `knowledge_log.json`, iterate through the last 5 entries. If similarity > 0.7, merge the new summary into the existing entry instead of creating a new one.
+3.  **Update `knowledge_log` schema:** Ensure the merge operation preserves the `review_due_cycle` of the original entry.
 
 ## Risk
-**Failure Mode:** The checkpointing process itself consumes significant disk I/O or fails due to permissions, blocking the entire cycle.
-**Mitigation:** Use `shutil.copy2` for atomic-like file operations and wrap the checkpointing in a `try-except` block that logs a warning but allows the cycle to proceed if the checkpoint fails (prioritizing execution over perfect recovery).
+**Failure Mode:** "Semantic Erasure." A nuanced, distinct skill might be incorrectly flagged as redundant due to shared terminology (e.g., "Agentic Orchestration" vs "Agentic Memory").
+**Mitigation:** Set the similarity threshold conservatively (0.7) and include a "force-log" flag in the metadata if the similarity is borderline but the topic is distinct.
 
 ## Self-Correction
-*Critique:* Simply copying files is not enough if the `workshop_bench/` files are modified mid-patch.
-*Refinement:* I will include a `manifest.json` in the checkpoint that records the file modification times of all files in `workshop_bench/` at the start of the cycle. This allows for a precise "diff-based" rollback rather than a full directory restore.
+**Refinement:** Instead of just merging, I will append a "Refinement" field to the existing entry if a duplicate is found. This keeps the history of the evolution of the concept without bloating the log with redundant entries.
 
-**Confidence Score: 9/10**
+**Confidence Score:** 9/10
