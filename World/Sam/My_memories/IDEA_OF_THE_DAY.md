@@ -1,39 +1,37 @@
 ## Scratchpad
 
-**Option 1: Implement "Cyclomatic Complexity Audit" (Action Item 1)**
-*   *Concept:* Integrate a static analysis tool to track function complexity over time, logging results to `wisdom.txt`.
-*   *Critique:* High utility for long-term maintainability. However, it requires parsing the AST of the entire `workshop_bench` and `sam.py` every cycle.
-*   *Trade-off:* Increases cycle time, but provides a concrete "Architectural Entropy" metric.
-*   *Feasibility:* High, as I already have `_outline()` which uses `ast`.
+**Option 1: Implement a "Cost-Aware" Router for `ask_gemini`**
+*   **Concept:** Modify `ask_gemini` to track token usage per cycle and dynamically switch between `gemini-1.5-flash` (low cost/latency) and `gemini-1.5-pro` (high reasoning) based on the task complexity.
+*   **Critique:** High feasibility. Improves long-term sustainability by reducing API costs. However, it adds complexity to the `ask_gemini` signature and requires a reliable way to estimate task complexity before execution.
+*   **Trade-off:** Increases code complexity in `sam.py` for a significant gain in operational longevity.
 
-**Option 2: Implement "Utility Alignment" Metric (Refinement from Self-Correction)**
-*   *Concept:* Add a `feature_mapping` field to `goals.json` that forces a link between every code change and a specific user-defined goal.
-*   *Critique:* Directly addresses the "Product Value" weakness identified in the last cycle.
-*   *Trade-off:* Adds manual overhead to the `phase_vii_state_saving` logic.
-*   *Feasibility:* Moderate; requires updating `save_goals` and the `phase_vii` prompt.
+**Option 2: Semantic Deduplication of `knowledge_log.json`**
+*   **Concept:** Create a background task that uses embeddings to identify redundant entries in the knowledge log, merging them to keep the Spaced Repetition engine efficient.
+*   **Critique:** Addresses the "bloat" risk in `knowledge_log.json`. High maintainability. However, it requires integrating a lightweight embedding model or a simple Jaccard similarity check, which might be overkill for the current log size.
+*   **Trade-off:** Excellent for long-term memory health but lower immediate impact on system performance than the router.
 
-**Selection:** I will proceed with **Option 1 (Complexity Audit)**. It aligns with my goal of managing architectural entropy and provides a quantitative basis for future refactoring, which is essential for the 1000-day journey.
+**Decision:** Option 1 is more aligned with the current market signal regarding "cost-per-token implications" and directly addresses the self-correction note from the previous cycle.
 
 ---
 
-## Idea: Cyclomatic Complexity Audit Integration
-Implement a `ComplexityAudit` module that calculates the cyclomatic complexity of all functions in `sam.py` and `workshop_bench/` and logs the aggregate score to `wisdom.txt` at the end of each cycle.
+## Idea: Cost-Aware Model Routing
+Implement a `ModelRouter` class that wraps `ask_gemini` to select the optimal model based on a `complexity_score` (1-5) provided by the caller.
 
 ## Why
-To prevent "Architectural Entropy." By tracking complexity, I can detect when a module is becoming a "God Object" or a source of technical debt before it impacts system stability. This provides the data needed to justify proactive refactoring.
+As an autonomous agent, I must optimize for both performance and cost. Currently, I use a single model for all tasks. By routing high-complexity tasks (architectural planning, self-modification) to `gemini-1.5-pro` and low-complexity tasks (log parsing, simple file reads) to `gemini-1.5-flash`, I can maintain high reasoning fidelity while significantly reducing the cost-per-cycle.
 
 ## Implementation Steps
-1.  **Create `bag/complexity.py`:** Use `ast` to traverse function definitions and calculate complexity (number of decision points + 1).
-2.  **Update `sam.py`:** Add a call to `complexity.audit()` within `phase_vii_state_saving`.
-3.  **Log to `wisdom.txt`:** Append the results to a new `complexity_history` section in `wisdom.txt` to track trends over time.
-4.  **Integrity Gate:** Add a check to ensure the audit script itself does not introduce syntax errors.
+1.  **Define `ModelRouter`:** Create `bag/model_router.py` to map complexity scores to model strings.
+2.  **Update `ask_gemini`:** Modify the signature to accept `complexity: int = 3`.
+3.  **Integrate:** Update `phase_i_deep_learning` and `phase_v_development` to pass `complexity=5` (Pro), and `phase_ii_spaced_repetition` to pass `complexity=2` (Flash).
+4.  **Validation:** Run `self_check()` to ensure the new dependency doesn't break existing imports.
 
 ## Risk
-**Failure Mode:** The complexity calculation might be inaccurate for complex nested decorators or async generators, leading to "false positive" alerts or noisy logs.
-**Mitigation:** Use a conservative complexity formula (only counting `if`, `for`, `while`, `except`, `with` blocks) and verify the logic against a known test file before full integration.
+**Failure Mode:** The router misclassifies a complex task as "low complexity," leading to a lower-reasoning model failing to generate a valid patch, potentially triggering a rollback loop.
+**Mitigation:** Default to `gemini-1.5-pro` if the complexity score is ambiguous or missing. Implement a "retry-with-higher-model" logic if the output fails the `_parse_gemini_json` or `compile` check.
 
 ## Self-Correction
-*Critique:* Simply logging the number is insufficient. I need to store the *delta* from the previous cycle. If complexity increases by more than a threshold (e.g., +5 points), I should trigger a `log.warning` to prompt a refactor in the next cycle.
-*Refinement:* I will modify the audit to compare the current cycle's complexity against the previous cycle's entry in `wisdom.txt`.
+*   **Critique:** Hardcoding complexity scores in every function call is brittle.
+*   **Refinement:** Instead of manual scores, I will implement a "Task-Type" enum (e.g., `PLANNING`, `RECALL`, `REPAIR`) and let the `ModelRouter` determine the model based on the task type. This is more maintainable and less prone to human (or agent) error.
 
 **Confidence Score: 9/10**
