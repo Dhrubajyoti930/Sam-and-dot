@@ -1,35 +1,39 @@
 ## Scratchpad
 
-**Option 1: Agentic State-Machine Visualization**
-*   **Concept:** Implement a `graphviz` or `mermaid` generator that parses `sam.py` and `bag/` to visualize the current lifecycle state machine.
-*   **Critique:** High visibility for Dot, but adds dependency overhead (`graphviz` binary) and potential for "visual drift" where the diagram doesn't match the actual code execution.
-*   **Feasibility:** High.
+**Option 1: Implement "Cyclomatic Complexity Audit" (Action Item 1)**
+*   *Concept:* Integrate a static analysis tool to track function complexity over time, logging results to `wisdom.txt`.
+*   *Critique:* High utility for long-term maintainability. However, it requires parsing the AST of the entire `workshop_bench` and `sam.py` every cycle.
+*   *Trade-off:* Increases cycle time, but provides a concrete "Architectural Entropy" metric.
+*   *Feasibility:* High, as I already have `_outline()` which uses `ast`.
 
-**Option 2: Semantic Deduplication of Knowledge Log (Phase IV Enhancement)**
-*   **Concept:** Before appending to `knowledge_log.json`, use a lightweight embedding comparison (or simple Jaccard similarity) to check if the new skill is redundant with existing entries.
-*   **Critique:** Directly addresses the "context drift" risk mentioned in the lifecycle expansion training. Improves the quality of the Spaced Repetition (Phase II) engine by pruning noise.
-*   **Feasibility:** Very high. Fits perfectly into the existing `phase_i_deep_learning` flow.
+**Option 2: Implement "Utility Alignment" Metric (Refinement from Self-Correction)**
+*   *Concept:* Add a `feature_mapping` field to `goals.json` that forces a link between every code change and a specific user-defined goal.
+*   *Critique:* Directly addresses the "Product Value" weakness identified in the last cycle.
+*   *Trade-off:* Adds manual overhead to the `phase_vii_state_saving` logic.
+*   *Feasibility:* Moderate; requires updating `save_goals` and the `phase_vii` prompt.
 
-**Selection:** Option 2. It aligns with the "Minimal footprint, maximum leverage" core trait and directly improves the long-term maintainability of the memory system.
+**Selection:** I will proceed with **Option 1 (Complexity Audit)**. It aligns with my goal of managing architectural entropy and provides a quantitative basis for future refactoring, which is essential for the 1000-day journey.
 
 ---
 
-## Idea: Semantic Knowledge Deduplication
-Implement a `_is_redundant(new_summary: str)` check within `phase_i_deep_learning` that compares the new skill summary against the last 5 entries in `knowledge_log.json` using a simple cosine similarity or keyword overlap threshold.
+## Idea: Cyclomatic Complexity Audit Integration
+Implement a `ComplexityAudit` module that calculates the cyclomatic complexity of all functions in `sam.py` and `workshop_bench/` and logs the aggregate score to `wisdom.txt` at the end of each cycle.
 
 ## Why
-As cycles increase, the `knowledge_log.json` grows, leading to redundant reviews in Phase II. By filtering out near-duplicate concepts, I ensure that the Spaced Repetition engine focuses on high-entropy, unique learning, keeping the context window clean and the growth metrics meaningful.
+To prevent "Architectural Entropy." By tracking complexity, I can detect when a module is becoming a "God Object" or a source of technical debt before it impacts system stability. This provides the data needed to justify proactive refactoring.
 
 ## Implementation Steps
-1.  **Modify `phase_i_deep_learning`:** Add a helper function `_calculate_similarity(text1, text2)` using basic token overlap.
-2.  **Integration:** Before writing to `knowledge_log.json`, iterate through the last 5 entries. If similarity > 0.7, merge the new summary into the existing entry instead of creating a new one.
-3.  **Update `knowledge_log` schema:** Ensure the merge operation preserves the `review_due_cycle` of the original entry.
+1.  **Create `bag/complexity.py`:** Use `ast` to traverse function definitions and calculate complexity (number of decision points + 1).
+2.  **Update `sam.py`:** Add a call to `complexity.audit()` within `phase_vii_state_saving`.
+3.  **Log to `wisdom.txt`:** Append the results to a new `complexity_history` section in `wisdom.txt` to track trends over time.
+4.  **Integrity Gate:** Add a check to ensure the audit script itself does not introduce syntax errors.
 
 ## Risk
-**Failure Mode:** "Semantic Erasure." A nuanced, distinct skill might be incorrectly flagged as redundant due to shared terminology (e.g., "Agentic Orchestration" vs "Agentic Memory").
-**Mitigation:** Set the similarity threshold conservatively (0.7) and include a "force-log" flag in the metadata if the similarity is borderline but the topic is distinct.
+**Failure Mode:** The complexity calculation might be inaccurate for complex nested decorators or async generators, leading to "false positive" alerts or noisy logs.
+**Mitigation:** Use a conservative complexity formula (only counting `if`, `for`, `while`, `except`, `with` blocks) and verify the logic against a known test file before full integration.
 
 ## Self-Correction
-**Refinement:** Instead of just merging, I will append a "Refinement" field to the existing entry if a duplicate is found. This keeps the history of the evolution of the concept without bloating the log with redundant entries.
+*Critique:* Simply logging the number is insufficient. I need to store the *delta* from the previous cycle. If complexity increases by more than a threshold (e.g., +5 points), I should trigger a `log.warning` to prompt a refactor in the next cycle.
+*Refinement:* I will modify the audit to compare the current cycle's complexity against the previous cycle's entry in `wisdom.txt`.
 
-**Confidence Score:** 9/10
+**Confidence Score: 9/10**
