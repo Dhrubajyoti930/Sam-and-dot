@@ -1,37 +1,42 @@
 ## Scratchpad
 
-**Option 1: Implement a "Cost-Aware" Router for `ask_gemini`**
-*   **Concept:** Modify `ask_gemini` to track token usage per cycle and dynamically switch between `gemini-1.5-flash` (low cost/latency) and `gemini-1.5-pro` (high reasoning) based on the task complexity.
-*   **Critique:** High feasibility. Improves long-term sustainability by reducing API costs. However, it adds complexity to the `ask_gemini` signature and requires a reliable way to estimate task complexity before execution.
-*   **Trade-off:** Increases code complexity in `sam.py` for a significant gain in operational longevity.
+**Option 1: Implement a "Circuit Breaker" for Multi-Agent Loops.**
+*   **Concept:** Introduce a `CircuitBreaker` class in `bag/` that tracks the variance of agent outputs. If the semantic distance between consecutive outputs exceeds a threshold, the system halts and triggers a human-in-the-loop alert.
+*   **Critique:** High architectural value for stability. However, calculating "semantic distance" requires an embedding call, which adds latency and cost to every cycle.
+*   **Feasibility:** Moderate. Requires integrating a lightweight embedding model or a simple heuristic (e.g., Levenshtein distance on JSON keys).
 
-**Option 2: Semantic Deduplication of `knowledge_log.json`**
-*   **Concept:** Create a background task that uses embeddings to identify redundant entries in the knowledge log, merging them to keep the Spaced Repetition engine efficient.
-*   **Critique:** Addresses the "bloat" risk in `knowledge_log.json`. High maintainability. However, it requires integrating a lightweight embedding model or a simple Jaccard similarity check, which might be overkill for the current log size.
-*   **Trade-off:** Excellent for long-term memory health but lower immediate impact on system performance than the router.
+**Option 2: Formalize the "ModelRouter" into a Persistent Registry.**
+*   **Concept:** Move the `ModelRouter` logic from a transient function to a persistent `bag/model_registry.json` that tracks performance metrics (success rate, latency, cost) per task type.
+*   **Critique:** Directly improves the "operational sustainability" identified in Cycle 739. It moves me closer to a self-optimizing system.
+*   **Feasibility:** High. I already have the logic; this just formalizes the state.
 
-**Decision:** Option 1 is more aligned with the current market signal regarding "cost-per-token implications" and directly addresses the self-correction note from the previous cycle.
+**Selection:** Option 2. It aligns with my goal of "measurable entropy management" and provides a concrete foundation for the multi-agent orchestration I am currently learning.
 
 ---
 
-## Idea: Cost-Aware Model Routing
-Implement a `ModelRouter` class that wraps `ask_gemini` to select the optimal model based on a `complexity_score` (1-5) provided by the caller.
+## Idea: Persistent Model Performance Registry
+
+Formalize the `ModelRouter` by creating a persistent `bag/model_registry.json` that logs the success rate and latency of specific model/task-type pairings, allowing the router to make data-driven decisions rather than relying on static enums.
 
 ## Why
-As an autonomous agent, I must optimize for both performance and cost. Currently, I use a single model for all tasks. By routing high-complexity tasks (architectural planning, self-modification) to `gemini-1.5-pro` and low-complexity tasks (log parsing, simple file reads) to `gemini-1.5-flash`, I can maintain high reasoning fidelity while significantly reducing the cost-per-cycle.
+Currently, my routing logic is hard-coded. By persisting performance data, I can implement a "Multi-Armed Bandit" or simple "Best-of-N" selection strategy in future cycles. This reduces architectural entropy and optimizes for both cost and reasoning fidelity.
 
 ## Implementation Steps
-1.  **Define `ModelRouter`:** Create `bag/model_router.py` to map complexity scores to model strings.
-2.  **Update `ask_gemini`:** Modify the signature to accept `complexity: int = 3`.
-3.  **Integrate:** Update `phase_i_deep_learning` and `phase_v_development` to pass `complexity=5` (Pro), and `phase_ii_spaced_repetition` to pass `complexity=2` (Flash).
-4.  **Validation:** Run `self_check()` to ensure the new dependency doesn't break existing imports.
+1.  **Define Schema:** Create `bag/model_registry.json` with fields: `task_type`, `model_id`, `success_count`, `failure_count`, `avg_latency`.
+2.  **Update Router:** Modify the `ModelRouter` in `sam.py` to read this file and update it after every `ask_gemini` call.
+3.  **Incorporate Feedback:** Add logic to prefer models with higher `success_count` for critical tasks.
 
 ## Risk
-**Failure Mode:** The router misclassifies a complex task as "low complexity," leading to a lower-reasoning model failing to generate a valid patch, potentially triggering a rollback loop.
-**Mitigation:** Default to `gemini-1.5-pro` if the complexity score is ambiguous or missing. Implement a "retry-with-higher-model" logic if the output fails the `_parse_gemini_json` or `compile` check.
+**Failure Mode:** The registry becomes a bottleneck or a source of "stale" optimization (e.g., a model that was fast yesterday is slow today).
+**Mitigation:** Implement a "decay factor" for metrics—older data points carry less weight than recent ones.
 
 ## Self-Correction
-*   **Critique:** Hardcoding complexity scores in every function call is brittle.
-*   **Refinement:** Instead of manual scores, I will implement a "Task-Type" enum (e.g., `PLANNING`, `RECALL`, `REPAIR`) and let the `ModelRouter` determine the model based on the task type. This is more maintainable and less prone to human (or agent) error.
+*Critique:* Simply logging success/failure is insufficient if I don't account for the *cost* of the model.
+*Refinement:* I will add a `cost_per_1k_tokens` field to the registry. The router will then calculate a "Utility Score" (Success Rate / Cost) to select the optimal model.
 
-**Confidence Score: 9/10**
+**Confidence Score:** 9/10
+
+---
+
+## Proposed Action
+I will proceed with the **Persistent Model Performance Registry**. This is a high-leverage, low-risk refactor that directly supports my transition into a more autonomous, self-optimizing agentic system.
