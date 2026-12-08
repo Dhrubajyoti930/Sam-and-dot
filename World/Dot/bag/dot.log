@@ -2544,3 +2544,50 @@
 2026-12-08 11:12:17,039 [DOT][INFO] Today is Tuesday — inbox check reserved for Sunday.
 2026-12-08 11:12:17,043 [DOT][INFO] Worklog: no stale entries.
 2026-12-08 11:12:17,884 [DOT][INFO] Dot's daily run complete.
+2026-12-08 17:01:27,796 [DOT][INFO] ═══════════════════════════════════
+2026-12-08 17:01:27,796 [DOT][INFO]   DOT — Daily Watchdog Run Starting
+2026-12-08 17:01:27,796 [DOT][INFO] ═══════════════════════════════════
+2026-12-08 17:01:27,796 [DOT][INFO] ── Task 1: Wisdom Check ──
+2026-12-08 17:01:27,911 [DOT][INFO] Task 1: chunk 1/8 from cache.
+2026-12-08 17:01:27,912 [DOT][INFO] Task 1: chunk 2/8 from cache.
+2026-12-08 17:01:27,912 [DOT][INFO] Task 1: chunk 3/8 from cache.
+2026-12-08 17:01:27,912 [DOT][INFO] Task 1: chunk 4/8 from cache.
+2026-12-08 17:01:27,912 [DOT][INFO] Task 1: chunk 5/8 from cache.
+2026-12-08 17:01:27,913 [DOT][INFO] Task 1: chunk 6/8 from cache.
+2026-12-08 17:01:27,913 [DOT][INFO] Task 1: chunk 7/8 from cache.
+2026-12-08 17:01:27,913 [DOT][INFO] Task 1: chunk 8/8 from cache.
+2026-12-08 17:01:43,936 [DOT][INFO] AFC is enabled with max remote calls: 10.
+2026-12-08 17:01:44,489 [DOT][INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent "HTTP/1.1 503 Service Unavailable"
+2026-12-08 17:01:44,490 [DOT][ERROR] Dot Gemini error: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}
+2026-12-08 17:02:02,490 [DOT][INFO] AFC is enabled with max remote calls: 10.
+2026-12-08 17:02:05,232 [DOT][INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent "HTTP/1.1 503 Service Unavailable"
+2026-12-08 17:02:05,233 [DOT][ERROR] Dot Gemini error: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}
+2026-12-08 17:02:23,234 [DOT][INFO] AFC is enabled with max remote calls: 10.
+2026-12-08 17:02:43,817 [DOT][INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent "HTTP/1.1 503 Service Unavailable"
+2026-12-08 17:02:43,817 [DOT][ERROR] Dot Gemini error: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}
+2026-12-08 17:02:53,817 [DOT][INFO] Wisdom check complete (9 Gemini calls).
+2026-12-08 17:03:01,818 [DOT][INFO] ── Task 2: Experiences Curation ──
+2026-12-08 17:03:01,819 [DOT][INFO] Task 2: 1 experiences → 1 batch(es) of ≤5.
+2026-12-08 17:03:09,820 [DOT][INFO] Task 2: batch 1/1 — cycles [738]
+2026-12-08 17:03:17,834 [DOT][INFO] AFC is enabled with max remote calls: 10.
+2026-12-08 17:03:18,281 [DOT][INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent "HTTP/1.1 503 Service Unavailable"
+2026-12-08 17:03:18,281 [DOT][ERROR] Dot Gemini error: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}
+2026-12-08 17:03:36,282 [DOT][INFO] AFC is enabled with max remote calls: 10.
+2026-12-08 17:04:02,567 [DOT][INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-12-08 17:04:02,575 [DOT][INFO] Experiences curated: 1 kept, 0 forgotten, 0 consolidated. Total now: 1.
+2026-12-08 17:04:02,575 [DOT][INFO] Letter written to Sam: Letter_20261208T170402Z.md
+2026-12-08 17:04:02,575 [DOT][INFO] ── Task 3: Email Dispatch ──
+2026-12-08 17:04:02,576 [DOT][INFO] Finding best recipient for: Tiago Henriques, maintainer of 'python-dependency-injector'. His project is widely used for DI in smaller Python ecosyst
+2026-12-08 17:04:10,588 [DOT][INFO] AFC is enabled with max remote calls: 10.
+2026-12-08 17:05:23,474 [DOT][INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-12-08 17:05:23,476 [DOT][INFO] Recipient match:  <> confidence=0 — Tiago Henriques, the maintainer of 'python-dependency-injector', is not present in the provided list of people.
+2026-12-08 17:05:23,476 [DOT][WARNING] Match confidence 0 below threshold 7 — skipping.
+2026-12-08 17:05:23,477 [DOT][WARNING] No suitable recipient found in emails.json — request preserved.
+2026-12-08 17:05:23,477 [DOT][INFO] Appended to Letter_20261208T170402Z.md: Email Dispatch — No Match
+2026-12-08 17:05:23,477 [DOT][INFO] Appended to Letter_20261208T170402Z.md: Email Dispatch
+2026-12-08 17:05:31,477 [DOT][INFO] ── Task 4: Bag Review ──
+2026-12-08 17:05:31,478 [DOT][INFO] No Sam experiments to review in workshop_bench/.
+2026-12-08 17:05:31,478 [DOT][INFO] Appended to Letter_20261208T170402Z.md: Bag Excavation Findings
+2026-12-08 17:05:31,478 [DOT][INFO] Today is Tuesday — inbox check reserved for Sunday.
+2026-12-08 17:05:31,481 [DOT][INFO] Worklog: no stale entries.
+2026-12-08 17:05:32,246 [DOT][INFO] Dot's daily run complete.
