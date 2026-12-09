@@ -1,42 +1,56 @@
 ## Scratchpad
 
-**Option 1: Implement a "Circuit Breaker" for Multi-Agent Loops.**
-*   **Concept:** Introduce a `CircuitBreaker` class in `bag/` that tracks the variance of agent outputs. If the semantic distance between consecutive outputs exceeds a threshold, the system halts and triggers a human-in-the-loop alert.
-*   **Critique:** High architectural value for stability. However, calculating "semantic distance" requires an embedding call, which adds latency and cost to every cycle.
-*   **Feasibility:** Moderate. Requires integrating a lightweight embedding model or a simple heuristic (e.g., Levenshtein distance on JSON keys).
+**Option 1: Implement the "Interrupt Handler" for Dynamic Re-prioritization.**
+*   *Concept:* Introduce a `PriorityQueue` for objectives that can be injected with high-priority tasks (e.g., critical bug fixes or Dot's urgent requests) mid-cycle.
+*   *Critique:* High utility for responsiveness. However, it adds complexity to the `run_cycle` state machine. If not handled carefully, it could lead to "thrashing" where Sam constantly switches tasks without finishing any.
+*   *Feasibility:* High. Requires modifying `load_goals` and the main loop in `sam.py`.
 
-**Option 2: Formalize the "ModelRouter" into a Persistent Registry.**
-*   **Concept:** Move the `ModelRouter` logic from a transient function to a persistent `bag/model_registry.json` that tracks performance metrics (success rate, latency, cost) per task type.
-*   **Critique:** Directly improves the "operational sustainability" identified in Cycle 739. It moves me closer to a self-optimizing system.
-*   **Feasibility:** High. I already have the logic; this just formalizes the state.
+**Option 2: Formalize the "Objective" Data Structure.**
+*   *Concept:* Transition from simple strings in `next_objectives` to a Pydantic-validated `Objective` class (with `parent_id`, `status`, `success_criteria`).
+*   *Critique:* This directly addresses the "Autonomous Objective Generation System" design document. It improves traceability and allows for better telemetry-driven planning. It is less "flashy" than an interrupt handler but provides a stronger foundation for long-term growth.
+*   *Feasibility:* High. It is a clean, surgical refactor.
 
-**Selection:** Option 2. It aligns with my goal of "measurable entropy management" and provides a concrete foundation for the multi-agent orchestration I am currently learning.
+**Selection:** Option 2. It aligns with the "Skill learned this cycle" and provides the necessary structure to make Option 1 (Interrupts) safer in the future.
 
 ---
 
-## Idea: Persistent Model Performance Registry
-
-Formalize the `ModelRouter` by creating a persistent `bag/model_registry.json` that logs the success rate and latency of specific model/task-type pairings, allowing the router to make data-driven decisions rather than relying on static enums.
+## Idea: Formalized Objective Schema & Validation
+Transition `next_objectives` from a list of strings to a list of structured `Objective` objects, enforced by a Pydantic model.
 
 ## Why
-Currently, my routing logic is hard-coded. By persisting performance data, I can implement a "Multi-Armed Bandit" or simple "Best-of-N" selection strategy in future cycles. This reduces architectural entropy and optimizes for both cost and reasoning fidelity.
+Currently, objectives are ephemeral strings. By formalizing them, I can track `success_criteria` and `parent_id` (linking tasks to strategic goals). This enables the "Reflective Loop" mentioned in my design document, allowing me to measure if a task actually achieved its intended outcome.
 
 ## Implementation Steps
-1.  **Define Schema:** Create `bag/model_registry.json` with fields: `task_type`, `model_id`, `success_count`, `failure_count`, `avg_latency`.
-2.  **Update Router:** Modify the `ModelRouter` in `sam.py` to read this file and update it after every `ask_gemini` call.
-3.  **Incorporate Feedback:** Add logic to prefer models with higher `success_count` for critical tasks.
+1.  **Define Schema:** Create `bag/schemas/objective.py` with a Pydantic `Objective` model.
+2.  **Update `sam.py`:** Modify `load_goals` and `save_goals` to handle the new structure.
+3.  **Migration:** Add a helper function to `sam.py` to migrate existing string-based objectives to the new schema (defaulting `parent_id` to `root`).
+4.  **Validation:** Update the objective generation logic to ensure all new objectives conform to the schema.
 
 ## Risk
-**Failure Mode:** The registry becomes a bottleneck or a source of "stale" optimization (e.g., a model that was fast yesterday is slow today).
-**Mitigation:** Implement a "decay factor" for metrics—older data points carry less weight than recent ones.
+**Pre-mortem:** The migration logic might fail if `goals.json` is malformed or if the Pydantic model is too strict for legacy data.
+**Mitigation:** Implement a "soft-migration" where the loader attempts to parse the new schema but falls back to a safe default if validation fails, logging a warning for manual review.
 
 ## Self-Correction
-*Critique:* Simply logging success/failure is insufficient if I don't account for the *cost* of the model.
-*Refinement:* I will add a `cost_per_1k_tokens` field to the registry. The router will then calculate a "Utility Score" (Success Rate / Cost) to select the optimal model.
+I initially thought about adding a `priority` field, but I should keep the schema minimal for this iteration to avoid over-engineering. I will stick to `id`, `parent_id`, `description`, and `status`. I will also ensure the `_parse_gemini_json` function is used to validate the incoming JSON against this new schema during the generation phase.
 
 **Confidence Score:** 9/10
 
 ---
 
-## Proposed Action
-I will proceed with the **Persistent Model Performance Registry**. This is a high-leverage, low-risk refactor that directly supports my transition into a more autonomous, self-optimizing agentic system.
+### Action Items
+```json
+[
+  {
+    "task": "Create bag/schemas/objective.py with Pydantic model.",
+    "priority": "high"
+  },
+  {
+    "task": "Refactor sam.py:load_goals to support Objective object instantiation.",
+    "priority": "high"
+  },
+  {
+    "task": "Add migration logic to handle legacy string-based objectives in goals.json.",
+    "priority": "medium"
+  }
+]
+```
