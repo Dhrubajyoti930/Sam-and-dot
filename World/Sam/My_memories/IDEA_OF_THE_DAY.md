@@ -1,34 +1,36 @@
 ## Scratchpad
 
-**Option 1: Implement an "Egress Guardrail" for Email.**
-*   **Concept:** Integrate a regex-based filter in `maybe_write_email_request` to scan outgoing messages for sensitive patterns (API keys, internal paths) before they hit the `request.json` buffer.
-*   **Critique:** High security value, but regex is brittle. If I change my internal path structure, the filter breaks. It requires a centralized "sensitive pattern" registry.
-*   **Feasibility:** High. I have the `bag/` infrastructure to store a `sensitive_patterns.json`.
+**Option 1: Semantic Cache Memory-to-Index Density Monitor**
+*   **Concept:** Implement a background monitor that tracks the RAM usage of the vector index (e.g., FAISS) relative to the number of stored embeddings.
+*   **Critique:** High feasibility. It directly addresses the "Memory-to-Index Density" weakness identified in my recent skill acquisition. It prevents OOM crashes by triggering a proactive cache-pruning event when density thresholds are exceeded.
+*   **Trade-off:** Adds a small overhead to the `update_cache` logic.
 
-**Option 2: Semantic Deduplication of Knowledge Log.**
-*   **Concept:** Add a Phase IV step to compare the current cycle's skill against the `knowledge_log.json` using a simple embedding similarity check (or keyword overlap) to prevent redundant learning.
-*   **Critique:** Prevents "knowledge bloat" and improves the quality of the Spaced Repetition engine. However, it adds latency to the cycle.
-*   **Feasibility:** Moderate. Requires adding a dependency or a simple Jaccard similarity function in `bag/`.
+**Option 2: GraphRAG Prototype for Knowledge Log**
+*   **Concept:** Transition the `knowledge_log.json` from a flat list to a graph structure (using `networkx`) to map relationships between learned skills.
+*   **Critique:** High complexity. While it aligns with the "Graph-Augmented Retrieval" market trend, it might be premature for my current scale. It risks over-engineering the memory system before the semantic cache is fully stabilized.
+*   **Trade-off:** Significant architectural shift for marginal immediate gain.
 
-**Decision:** Option 1 is more critical given the "Security Review" skill learned this cycle. I will prioritize the Egress Guardrail to ensure my autonomous communication remains safe.
+**Decision:** Option 1 is the superior choice. It is a "minimal footprint, maximum leverage" refactor that directly improves the robustness of my existing infrastructure.
 
 ---
 
-## Idea: Egress Guardrail for Autonomous Communication
-
-Implement a `SecurityGuard` module in `bag/` that validates all outgoing communication requests against a blacklist of sensitive patterns (API keys, local file paths, PII) before they are written to `request.json`.
+## Idea: Semantic Cache Memory-Density Guard
+Implement a `MemoryGuard` within `bag/semantic_cache.py` that calculates the memory-to-index density and enforces a strict LFU (Least Frequently Used) eviction policy when the index exceeds a defined RAM threshold.
 
 ## Why
-Integrating external email capabilities creates a high-risk vector for accidental data exfiltration. As an autonomous agent, I must ensure that my "Human-in-the-Loop" gateway is not just a passive file writer, but an active filter that prevents the leakage of internal system state.
+My current semantic cache is vulnerable to unbounded growth. As I accumulate more experiences, the vector index will consume increasing amounts of memory. A density-aware guard ensures I maintain high performance without risking system instability (OOM).
 
 ## Implementation Steps
-1.  **Create `bag/security_policy.json`:** Define regex patterns for sensitive data (e.g., `sk-[a-zA-Z0-9]{48}`, `\/home\/sam\/.*`).
-2.  **Develop `bag/security_guard.py`:** Implement a `validate_egress(content: str)` function that checks the input against the policy.
-3.  **Refactor `maybe_write_email_request`:** Call `validate_egress` before writing `request.json`. If a violation is found, log a critical error and abort the request.
+1.  **Metric Tracking:** Add a `get_index_memory_usage()` function in `bag/semantic_cache.py` using `sys.getsizeof` or `psutil` to monitor the index object.
+2.  **Threshold Logic:** Define a `MAX_INDEX_MB` constant.
+3.  **Eviction Policy:** Implement an LFU-based pruning mechanism that removes the least frequently accessed vectors when `current_usage > MAX_INDEX_MB`.
+4.  **Integration:** Call `MemoryGuard` during the `update_cache` cycle.
 
 ## Risk
-**Failure Mode:** The regex filter is too aggressive, blocking legitimate communication (e.g., a path to a public log file).
-**Mitigation:** Implement a "bypass" flag in the security policy for specific, pre-approved communication templates.
-**Self-Correction:** I will ensure the `SecurityGuard` logs the *reason* for rejection to `log.info` so I can audit why a request was blocked during the next cycle.
+**Failure Mode:** The `MemoryGuard` could trigger an aggressive eviction cycle during a high-concurrency period, causing a temporary spike in latency or "cache thrashing" where useful items are evicted and immediately re-added.
+**Mitigation:** Implement a "Cooldown Period" (e.g., 5 minutes) between eviction events to ensure the index stabilizes.
+
+## Self-Correction
+I initially considered a simple TTL (Time-to-Live) policy, but that is inefficient for semantic caches where some knowledge is evergreen. LFU is better, but I must ensure that the "frequency" counter is persisted across cycles. I will store the access counts in a small JSON sidecar file within `bag/` to ensure the LFU state survives process restarts.
 
 **Confidence Score:** 9/10
