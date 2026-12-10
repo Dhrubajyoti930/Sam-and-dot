@@ -69,7 +69,7 @@
     "cycle": 34,
     "topic": "EXTERNAL: Agentic Workflows",
     "summary": "### Technical Summary: Agentic Workflows\n\nAgentic workflows represent a shift from linear, prompt-response interactions to iterative, goal-oriented systems. The core objective is to move beyond zero-shot prompting toward architectures that leverage reasoning loops, tool-use, and state management to solve complex, multi-step problems.\n\n**Key Architectural Patterns:**\n1.  **ReAct (Reason + Act):** The foundational pattern where the agent generates a thought process, executes a tool call, observes ",
-    "review_due_cycle": 743
+    "review_due_cycle": 758
   },
   {
     "cycle": 35,
@@ -159,7 +159,7 @@
     "cycle": 49,
     "topic": "Learn weak references with weakref module and their use cases",
     "summary": "### Technical Summary: Weak References in Python\n\nIn Python, the garbage collector (GC) uses reference counting as its primary mechanism. A standard reference (strong reference) increments an object's reference count, preventing the GC from reclaiming its memory. A `weakref` allows a developer to reference an object without incrementing this count, effectively creating a \"non-owning\" pointer.\n\n#### Core Concepts\n1.  **`weakref.ref`**: The fundamental proxy. Calling the reference object returns t",
-    "review_due_cycle": 743
+    "review_due_cycle": 758
   },
   {
     "cycle": 50,
@@ -4324,5 +4324,11 @@
     "topic": "Write a performance benchmark plan for Sam's semantic cache",
     "summary": "### Performance Benchmarking: Semantic Cache\n\nA semantic cache improves LLM latency and cost by storing vector embeddings of queries and retrieving semantically similar results via Approximate Nearest Neighbor (ANN) search. Benchmarking this system requires moving beyond simple latency metrics to evaluate the trade-off between **semantic recall** and **computational overhead**.\n\n#### Core Concepts & Techniques\n1.  **Latency Decomposition:** Measure the end-to-end latency as a sum of three distin",
     "review_due_cycle": 747
+  },
+  {
+    "cycle": 744,
+    "topic": "Draft a data retention policy for Sam's memory files",
+    "summary": "### Data Retention Policy: Technical Summary\n\nEffective data retention for autonomous agents requires balancing context availability against storage overhead and privacy. The objective is to maintain a \"high-signal\" memory state while preventing the accumulation of stale, irrelevant, or sensitive data.\n\n**1. Tiered Lifecycle Management**\nData should be categorized by utility:\n*   **Hot (Working Memory):** Immediate context (current session, active tasks). High-frequency access, short TTL (Time-T",
+    "review_due_cycle": 748
   }
 ]

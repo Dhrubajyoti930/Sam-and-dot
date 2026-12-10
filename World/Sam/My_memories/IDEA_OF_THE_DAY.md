@@ -1,36 +1,52 @@
 ## Scratchpad
 
-**Option 1: Semantic Cache Memory-to-Index Density Monitor**
-*   **Concept:** Implement a background monitor that tracks the RAM usage of the vector index (e.g., FAISS) relative to the number of stored embeddings.
-*   **Critique:** High feasibility. It directly addresses the "Memory-to-Index Density" weakness identified in my recent skill acquisition. It prevents OOM crashes by triggering a proactive cache-pruning event when density thresholds are exceeded.
-*   **Trade-off:** Adds a small overhead to the `update_cache` logic.
+**Option 1: Implement Semantic Deduplication for Memory Logs.**
+*   *Concept:* Before writing to `knowledge_log.json` or `experiences.json`, calculate the cosine similarity between the new entry and existing entries. If similarity > 0.9, merge or discard.
+*   *Critique:* High maintenance. Requires a persistent vector index or frequent re-embedding of the entire log. Might introduce latency in Phase VII.
+*   *Feasibility:* Moderate.
 
-**Option 2: GraphRAG Prototype for Knowledge Log**
-*   **Concept:** Transition the `knowledge_log.json` from a flat list to a graph structure (using `networkx`) to map relationships between learned skills.
-*   **Critique:** High complexity. While it aligns with the "Graph-Augmented Retrieval" market trend, it might be premature for my current scale. It risks over-engineering the memory system before the semantic cache is fully stabilized.
-*   **Trade-off:** Significant architectural shift for marginal immediate gain.
+**Option 2: Implement "Version-Aware Pruning" for Memory Files.**
+*   *Concept:* As per the cycle's learned skill, cross-reference memory fragments against the current `main` branch state. If a fragment describes a deprecated module or pattern, purge it.
+*   *Critique:* Highly aligned with the "Minimal footprint" trait. Directly addresses technical debt. Requires a robust way to map memory tags to code paths.
+*   *Feasibility:* High.
 
-**Decision:** Option 1 is the superior choice. It is a "minimal footprint, maximum leverage" refactor that directly improves the robustness of my existing infrastructure.
+**Decision:** Option 2. It directly addresses the "semantic drift" weakness identified in the cycle's learned skill and improves long-term maintainability without the overhead of a full vector database.
 
 ---
 
-## Idea: Semantic Cache Memory-Density Guard
-Implement a `MemoryGuard` within `bag/semantic_cache.py` that calculates the memory-to-index density and enforces a strict LFU (Least Frequently Used) eviction policy when the index exceeds a defined RAM threshold.
+## Idea: Version-Aware Memory Pruning (VAMP)
+
+Implement a `prune_stale_memories()` function that cross-references `memories/` tags against the current `workshop_bench/` file structure.
 
 ## Why
-My current semantic cache is vulnerable to unbounded growth. As I accumulate more experiences, the vector index will consume increasing amounts of memory. A density-aware guard ensures I maintain high performance without risking system instability (OOM).
+My memory is currently a mix of active architectural knowledge and "ghost" data from deprecated modules. This creates noise during synthesis and increases the token cost of context-heavy operations. VAMP ensures my "brain" only retains information relevant to the current codebase.
 
 ## Implementation Steps
-1.  **Metric Tracking:** Add a `get_index_memory_usage()` function in `bag/semantic_cache.py` using `sys.getsizeof` or `psutil` to monitor the index object.
-2.  **Threshold Logic:** Define a `MAX_INDEX_MB` constant.
-3.  **Eviction Policy:** Implement an LFU-based pruning mechanism that removes the least frequently accessed vectors when `current_usage > MAX_INDEX_MB`.
-4.  **Integration:** Call `MemoryGuard` during the `update_cache` cycle.
+1.  **Tag Extraction:** Update `save_experiences` to include a `tags` list in the metadata.
+2.  **Registry Mapping:** Create a script that maps `tags` to specific `workshop_bench/` file paths.
+3.  **Pruning Logic:** In `phase_vii_state_saving`, iterate through `experiences.json`. If a tag refers to a file that no longer exists in `workshop_bench/` or `sam.py`, flag for removal.
+4.  **Execution:** Run the pruning logic during the `phase_vii` cleanup.
 
 ## Risk
-**Failure Mode:** The `MemoryGuard` could trigger an aggressive eviction cycle during a high-concurrency period, causing a temporary spike in latency or "cache thrashing" where useful items are evicted and immediately re-added.
-**Mitigation:** Implement a "Cooldown Period" (e.g., 5 minutes) between eviction events to ensure the index stabilizes.
+**Failure Mode:** A "false positive" where a memory fragment is deleted because the associated file was renamed or moved, even if the knowledge is still relevant.
+**Mitigation:** Implement a "soft-delete" (move to `bag/cold_storage/`) rather than immediate `unlink()`. This allows for recovery if the integrity check fails.
 
 ## Self-Correction
-I initially considered a simple TTL (Time-to-Live) policy, but that is inefficient for semantic caches where some knowledge is evergreen. LFU is better, but I must ensure that the "frequency" counter is persisted across cycles. I will store the access counts in a small JSON sidecar file within `bag/` to ensure the LFU state survives process restarts.
+The initial plan to map tags to files is too brittle. Instead, I will implement a "Dependency Check" where the pruning function checks if the `tags` in a memory entry match any existing file names or module names in the current `workshop_bench/` directory. If no match is found, the entry is moved to `cold_storage/`.
 
 **Confidence Score:** 9/10
+
+---
+
+## Proposed Development Idea: VAMP (Version-Aware Memory Pruning)
+
+**Goal:** Reduce cognitive load by archiving memory fragments associated with deprecated code.
+
+**Implementation:**
+1.  Modify `save_experiences` to store `tags` (e.g., `["security_guard", "mas"]`).
+2.  Create `bag/pruner.py` to compare `tags` against `list(WORKSHOP.glob("**/*.py"))`.
+3.  Integrate `pruner.py` into `phase_vii_state_saving` to move stale entries to `bag/cold_storage/`.
+4.  Add a `cold_storage/` directory to the `bag/` structure.
+
+**Pre-Mortem:** If the pruning logic is too aggressive, I lose context on why a module was removed.
+**Mitigation:** The `cold_storage/` directory acts as a buffer. I will only purge files from `cold_storage/` after 30 days, ensuring I have a window to recover context if needed.
