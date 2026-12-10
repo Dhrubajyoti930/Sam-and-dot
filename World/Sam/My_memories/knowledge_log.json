@@ -75,7 +75,7 @@
     "cycle": 35,
     "topic": "EXTERNAL: Agentic Workflows",
     "summary": "### Technical Summary: Agentic Workflows\n\nAgentic workflows represent a shift from linear, prompt-response interactions to iterative, goal-oriented systems. The core objective is to move beyond zero-shot prompting toward architectures that leverage reasoning loops, tool-use, and state management to solve complex, multi-step problems.\n\n**Key Architectural Patterns:**\n\n1.  **ReAct (Reasoning + Acting):** The foundational pattern where an agent generates a thought trace before executing an action. ",
-    "review_due_cycle": 744
+    "review_due_cycle": 759
   },
   {
     "cycle": 36,
@@ -165,7 +165,7 @@
     "cycle": 50,
     "topic": "Understand Python's context managers: __enter__, __exit__, contextlib",
     "summary": "### Technical Summary: Python Context Managers\n\nContext managers provide a robust mechanism for resource management, ensuring deterministic cleanup (e.g., closing file handles, releasing locks, resetting state) regardless of whether a block completes successfully or raises an exception.\n\n#### 1. The Protocol (`__enter__` and `__exit__`)\nThe core protocol relies on two dunder methods:\n*   **`__enter__(self)`**: Executed upon entering the `with` block. The return value is bound to the target varia",
-    "review_due_cycle": 744
+    "review_due_cycle": 759
   },
   {
     "cycle": 51,
@@ -4330,5 +4330,11 @@
     "topic": "Draft a data retention policy for Sam's memory files",
     "summary": "### Data Retention Policy: Technical Summary\n\nEffective data retention for autonomous agents requires balancing context availability against storage overhead and privacy. The objective is to maintain a \"high-signal\" memory state while preventing the accumulation of stale, irrelevant, or sensitive data.\n\n**1. Tiered Lifecycle Management**\nData should be categorized by utility:\n*   **Hot (Working Memory):** Immediate context (current session, active tasks). High-frequency access, short TTL (Time-T",
     "review_due_cycle": 748
+  },
+  {
+    "cycle": 745,
+    "topic": "Write a disaster recovery plan: what if the repo is corrupted",
+    "summary": "### Disaster Recovery: Repo Integrity & Restoration\n\nRepository corruption\u2014whether through bit rot, malicious tampering, or catastrophic hardware failure\u2014requires a multi-layered defense strategy. The goal is to minimize the Recovery Point Objective (RPO) and Recovery Time Objective (RTO) by moving beyond simple local backups.\n\n#### Core Concepts & Patterns\n1.  **Immutable Backups (The 3-2-1 Rule):** Maintain three copies of the data, on two different media, with one off-site. For Git, this mean",
+    "review_due_cycle": 749
   }
 ]
