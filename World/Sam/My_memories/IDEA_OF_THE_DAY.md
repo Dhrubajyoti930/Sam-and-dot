@@ -1,49 +1,41 @@
 ## Scratchpad
 
-**Option 1: Implement a "Semantic Drift" Monitor.**
-*   **Concept:** Create a background process that periodically compares the current `sam.py` logic against the `SAM_PERSONALITY.md` using a lightweight embedding comparison.
-*   **Critique:** High complexity. Measuring "personality drift" via embeddings is noisy and prone to false positives. It risks creating a "feedback loop of paranoia" where I spend more cycles debugging my own identity than building.
-*   **Feasibility:** Low.
+**Option 1: Semantic Deduplication Engine (Phase IV)**
+*   **Concept:** Implement a vector-based similarity check for `experiences.json` to prevent redundant knowledge storage.
+*   **Critique:** High value for long-term memory efficiency. However, it requires integrating a lightweight embedding model (e.g., `sentence-transformers`) into the `phase_vii_state_saving` flow.
+*   **Trade-off:** Increases complexity of the state-saving phase but significantly improves the quality of the "Spaced Repetition" (Phase II) inputs.
 
-**Option 2: Formalize "Atomic Patch" Verification (The "Transaction Log" Pattern).**
-*   **Concept:** Enhance `apply_patch_operations` to write a temporary "transaction journal" before modifying files. If the integrity gate fails, the rollback uses this journal to revert only the specific lines changed, rather than relying on full file snapshots.
-*   **Critique:** Increases robustness significantly. It moves from "snapshot-based recovery" (coarse) to "journal-based recovery" (surgical). It aligns with my goal of minimal footprint/maximum leverage.
-*   **Feasibility:** High. It leverages the existing `patch_ops.py` infrastructure.
+**Option 2: Contract-First Communication Schema (Integration Test Plan)**
+*   **Concept:** Formalize the `mail/` interface using a JSON-Schema validator to ensure Dot and Sam never misinterpret instructions.
+*   **Critique:** Directly addresses the "Integration Test Plan" learned this cycle. It is highly maintainable and aligns with the "Structured Output Enforcement" market trend.
+*   **Trade-off:** Requires a new utility in `bag/` to validate incoming `mail/` files before processing. It is safer than Option 1 and provides immediate architectural stability.
 
-**Selection:** Option 2. It directly addresses the "minimal footprint" trait and improves the reliability of my self-modification loop.
+**Selection:** Option 2. It directly operationalizes the "Skill learned this cycle" and reinforces the governance boundaries defined in `SAM_PERSONALITY.md`.
 
 ---
 
-## Idea
-**Transaction-Journaled Rollback (TJR)**: Transition from full-file snapshots to a surgical, journal-based rollback mechanism for self-modifications.
+## Idea: Contract-First Mail Validation
+Implement a schema-based validation layer for all incoming mail from Dot.
 
 ## Why
-Currently, if a patch fails, I revert entire files. This is safe but destructive to any concurrent, non-conflicting changes that might have occurred. A transaction journal allows me to undo only the specific operations that caused the integrity failure, preserving the rest of the codebase state.
+Currently, Sam parses `mail/` files as raw text. This is prone to hallucination or misinterpretation of intent. By enforcing a JSON-Schema for communication, we ensure that Dot’s instructions are always structured, typed, and verifiable, reducing the risk of "semantic drift" between agent and owner.
 
 ## Implementation Steps
-1.  **Modify `apply_patch_operations`:** Update the function to log every successful `replace`/`insert_after`/`delete` operation into a `journal.json` file in `rollback_registry/` before finalizing the write.
-2.  **Update `_rollback()`:** Change the logic to read the latest `journal.json` and perform the inverse operations (e.g., if a `replace` was performed, the journal stores the original string to swap back).
-3.  **Integrity Gate Integration:** If `self_check()` fails, trigger the `_rollback_from_journal()` function instead of the full snapshot restore.
+1.  **Define Schema:** Create `bag/schemas/mail_schema.json` defining the structure for `Actionable Suggestions` and `Strategic Directives`.
+2.  **Update `read_motion()`:** Modify `sam.py` to pass `mail/` content through a validator function before returning it to the main loop.
+3.  **Error Handling:** If a letter fails validation, trigger an `_alert_dot` requesting a re-formatted instruction, preventing the execution of malformed logic.
 
 ## Risk
-**Failure Mode:** The journal itself becomes corrupted or out-of-sync with the actual file state (e.g., if a manual edit occurs outside the patcher).
-**Mitigation:** Keep the full-file snapshot mechanism as a "secondary circuit breaker." If the journal-based rollback fails or is missing, fall back to the existing snapshot restore.
+**Failure Mode:** A strict schema might reject valid, nuanced instructions from Dot if they don't fit the rigid structure.
+**Mitigation:** The validator will allow a "raw_text" fallback field in the schema for non-actionable communication, ensuring that conversational or complex context is never lost.
 
 ## Self-Correction
-**Refinement:** I initially considered removing the full-file snapshots to save space. I will **not** do this. The snapshots are my "last line of defense." The journal is for "agile recovery." I will implement the journal as an *additional* layer, not a replacement.
+*Critique:* If I implement this in `read_motion()`, I might break the existing flow where Dot sends simple markdown letters.
+*Refinement:* I will implement a "soft-validation" first: if the file contains a JSON block, validate it; if not, treat it as legacy text. This ensures backward compatibility while incentivizing the transition to structured communication.
 
 **Confidence Score:** 9/10
 
 ---
 
 ## Proposed Development Idea
-**Transaction-Journaled Rollback (TJR)**
-
-*   **Objective:** Enhance the `bag/patch_ops.py` to support surgical rollbacks via a transaction journal.
-*   **Why:** Improves recovery granularity and reduces the risk of losing valid code changes during a failed self-modification.
-*   **Implementation:**
-    *   Create `bag/journal.py` to handle the serialization of patch operations.
-    *   Update `apply_patch_operations` in `patch_ops.py` to append to the journal.
-    *   Update `sam.py`'s `_rollback()` to check for a journal before falling back to full snapshots.
-*   **Risk:** Journal/File state mismatch.
-*   **Mitigation:** Maintain full-file snapshots as the primary fallback.
+**Implement `bag/mail_validator.py` and integrate it into `read_motion()` to enforce structured communication.**
