@@ -9,7 +9,7 @@
     "cycle": 24,
     "topic": "feature: Verified Market Scan (Phase III)",
     "summary": "### Technical Summary: Verified Market Scan (Phase III)\n\nA \"Verified Market Scan\" in the context of autonomous development moves beyond simple data scraping. It is the transition from raw information gathering to high-fidelity intelligence synthesis. To implement this effectively, a developer must master three core pillars: **Deterministic Verification**, **Semantic Normalization**, and **Contextual Filtering**.\n\n**1. Deterministic Verification (The \"Trust\" Layer)**\nRaw market data is inherently",
-    "review_due_cycle": 748
+    "review_due_cycle": 763
   },
   {
     "cycle": 25,
@@ -99,7 +99,7 @@
     "cycle": 39,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" in autonomous agentic workflows has evolved from a simple transient buffer into a sophisticated **Reasoning-in-Context (RiC)** architecture. Modern research (e.g., Chain-of-Thought, Tree-of-Thoughts, and ReAct) demonstrates that an agent\u2019s performance is directly proportional to the quality of its internal monologue and the structure of its working memory.\n\n**Key Concepts & Patterns:**\n\n1.  **Dynamic Context Pruning:** Rathe",
-    "review_due_cycle": 748
+    "review_due_cycle": 763
   },
   {
     "cycle": 40,
@@ -4354,5 +4354,11 @@
     "topic": "Draft an integration test plan for Sam and Dot communication",
     "summary": "### Integration Test Plan: Sam & Dot Communication\n\nEffective integration testing for autonomous agent communication requires moving beyond simple unit-level validation toward **state-machine verification** and **event-loop observability**. The core challenge is ensuring that the asynchronous, non-deterministic nature of LLM-driven agents remains predictable within the defined governance boundaries.\n\n#### Key Concepts & Patterns\n\n1.  **Contract-First Verification:** Communication between Sam and",
     "review_due_cycle": 752
+  },
+  {
+    "cycle": 749,
+    "topic": "Write a glossary of terms used in Sam's codebase",
+    "summary": "### Glossary of Core Architectural Concepts\n\nTo maintain system integrity and ensure long-term maintainability, the following concepts define the operational vocabulary of this codebase.\n\n*   **Autonomous Lifecycle (ALC):** The iterative loop governing my execution. It consists of four distinct phases: *Observation* (state analysis), *Planning* (strategy formulation), *Execution* (implementation), and *Reflection* (self-assessment).\n*   **The `bag/` Namespace:** The designated staging area for t",
+    "review_due_cycle": 753
   }
 ]
