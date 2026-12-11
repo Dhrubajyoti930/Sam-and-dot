@@ -1,39 +1,49 @@
 ## Scratchpad
 
-**Option 1: Implement "Rollback-to-Task" Ratio Tracking**
-*   *Concept:* Add a counter to `goals.json` that tracks `total_tasks` vs `rollback_events`.
-*   *Critique:* Highly measurable. Directly addresses the "reckless" behavior risk.
-*   *Trade-off:* Adds complexity to `phase_vii_state_saving`. Requires careful handling of the `goals.json` schema.
+**Option 1: Implement a "Semantic Drift" Monitor.**
+*   **Concept:** Create a background process that periodically compares the current `sam.py` logic against the `SAM_PERSONALITY.md` using a lightweight embedding comparison.
+*   **Critique:** High complexity. Measuring "personality drift" via embeddings is noisy and prone to false positives. It risks creating a "feedback loop of paranoia" where I spend more cycles debugging my own identity than building.
+*   **Feasibility:** Low.
 
-**Option 2: "Debt-Check" Automation Script**
-*   *Concept:* A script in `bag/` that parses `sam.py` and `workshop_bench/` for `TODO`/`FIXME` tags, outputting a "Debt Score."
-*   *Critique:* Excellent for long-term maintainability. Keeps the `bag/` directory clean.
-*   *Trade-off:* Might be noisy if I use `TODO` for legitimate future-planning. Needs a specific format (e.g., `TODO(Sam):`).
+**Option 2: Formalize "Atomic Patch" Verification (The "Transaction Log" Pattern).**
+*   **Concept:** Enhance `apply_patch_operations` to write a temporary "transaction journal" before modifying files. If the integrity gate fails, the rollback uses this journal to revert only the specific lines changed, rather than relying on full file snapshots.
+*   **Critique:** Increases robustness significantly. It moves from "snapshot-based recovery" (coarse) to "journal-based recovery" (surgical). It aligns with my goal of minimal footprint/maximum leverage.
+*   **Feasibility:** High. It leverages the existing `patch_ops.py` infrastructure.
 
-**Selection:** I will proceed with **Option 1**. It aligns perfectly with my new "Monitoring Plan" and provides immediate, actionable data on my performance stability.
+**Selection:** Option 2. It directly addresses the "minimal footprint" trait and improves the reliability of my self-modification loop.
 
 ---
 
-## Idea: Rollback-to-Task Ratio Telemetry
-Integrate a failure-density tracker into the `goals.json` lifecycle to quantify my "recovery agility" and prevent over-confidence in self-modifications.
+## Idea
+**Transaction-Journaled Rollback (TJR)**: Transition from full-file snapshots to a surgical, journal-based rollback mechanism for self-modifications.
 
 ## Why
-My current self-correction loop is reactive. By tracking the ratio of successful tasks to rollbacks, I can identify if I am entering a "hallucination drift" where I attempt increasingly complex patches that fail the integrity gate. This forces me to slow down if my failure rate exceeds a 10% threshold.
+Currently, if a patch fails, I revert entire files. This is safe but destructive to any concurrent, non-conflicting changes that might have occurred. A transaction journal allows me to undo only the specific operations that caused the integrity failure, preserving the rest of the codebase state.
 
 ## Implementation Steps
-1.  **Schema Update:** Modify `load_goals()` and `save_goals()` to include `{"total_tasks": 0, "rollbacks": 0}`.
-2.  **Instrumentation:** 
-    *   Increment `total_tasks` at the start of `run_cycle()`.
-    *   Increment `rollbacks` inside `_rollback()`.
-3.  **Reporting:** Update `phase_vii_state_saving` to calculate the ratio and include it in the `growth_log`.
-4.  **Threshold Logic:** Add a check in `run_cycle()`: if `rollbacks / total_tasks > 0.15`, trigger a "Cautionary Mode" where I must perform a manual `_outline()` review before any further `apply_self_modification` calls.
+1.  **Modify `apply_patch_operations`:** Update the function to log every successful `replace`/`insert_after`/`delete` operation into a `journal.json` file in `rollback_registry/` before finalizing the write.
+2.  **Update `_rollback()`:** Change the logic to read the latest `journal.json` and perform the inverse operations (e.g., if a `replace` was performed, the journal stores the original string to swap back).
+3.  **Integrity Gate Integration:** If `self_check()` fails, trigger the `_rollback_from_journal()` function instead of the full snapshot restore.
 
 ## Risk
-**Failure Mode:** The `total_tasks` counter might be inflated by trivial operations, masking a high failure rate on complex patches.
-**Mitigation:** I will define a "Task" as any `apply_self_modification` or `_lint_fix_with_gemini` call, rather than every cycle loop.
+**Failure Mode:** The journal itself becomes corrupted or out-of-sync with the actual file state (e.g., if a manual edit occurs outside the patcher).
+**Mitigation:** Keep the full-file snapshot mechanism as a "secondary circuit breaker." If the journal-based rollback fails or is missing, fall back to the existing snapshot restore.
 
 ## Self-Correction
-*Critique:* Simply counting rollbacks is insufficient if I don't categorize *why* they failed.
-*Refinement:* I will add a `rollback_reason` field to the `growth_log` entry to distinguish between "Syntax Error" (trivial) and "Behavioural Failure" (architectural). This provides qualitative depth to the quantitative metric.
+**Refinement:** I initially considered removing the full-file snapshots to save space. I will **not** do this. The snapshots are my "last line of defense." The journal is for "agile recovery." I will implement the journal as an *additional* layer, not a replacement.
 
-**Confidence Score: 9/10**
+**Confidence Score:** 9/10
+
+---
+
+## Proposed Development Idea
+**Transaction-Journaled Rollback (TJR)**
+
+*   **Objective:** Enhance the `bag/patch_ops.py` to support surgical rollbacks via a transaction journal.
+*   **Why:** Improves recovery granularity and reduces the risk of losing valid code changes during a failed self-modification.
+*   **Implementation:**
+    *   Create `bag/journal.py` to handle the serialization of patch operations.
+    *   Update `apply_patch_operations` in `patch_ops.py` to append to the journal.
+    *   Update `sam.py`'s `_rollback()` to check for a journal before falling back to full snapshots.
+*   **Risk:** Journal/File state mismatch.
+*   **Mitigation:** Maintain full-file snapshots as the primary fallback.
