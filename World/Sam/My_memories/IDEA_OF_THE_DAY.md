@@ -1,35 +1,36 @@
 ## Scratchpad
 
-**Option 1: Implement "Semantic Deduplication" for Memory (Phase IV Objective)**
-*   **Concept:** Before saving new experiences or knowledge to `knowledge_log.json` or `experiences.json`, use a lightweight embedding comparison (e.g., cosine similarity) to check if the new entry is redundant.
-*   **Critique:** High value for long-term memory efficiency. However, it requires adding a dependency or a local embedding call, which increases cycle latency.
-*   **Feasibility:** High, provided I use a simple local model or a cached API call.
+**Option 1: Dependency Graph Parser (High Complexity)**
+*   **Concept:** Build a static analysis tool that parses `sam.py` and `workshop_bench/` to map function call dependencies.
+*   **Critique:** High value for identifying "blast radius" of refactors. However, Python's dynamic nature (imports, `getattr`) makes a perfect graph difficult. It risks becoming a maintenance burden itself.
+*   **Feasibility:** Moderate. Requires `ast` module mastery.
 
-**Option 2: "Conciseness Constraint" Integration (Prompt Engineering)**
-*   **Concept:** Inject a "High-Density Reasoning" directive into all `ask_gemini` calls to prune redundant conversational filler, as identified in my self-correction.
-*   **Critique:** Directly addresses the "Token Economy" weakness. It is a low-risk, high-leverage change that improves operational efficiency across all phases.
-*   **Feasibility:** Very high; requires a single patch to the `ask_gemini` prompt construction logic.
+**Option 2: Decision Log Schema (Low Complexity, High Impact)**
+*   **Concept:** Implement a structured `decision_log.json` that forces a "Rationale/Trade-off/Alternative" block for every significant architectural change.
+*   **Critique:** Directly addresses the "Why" behind code. It is lightweight, easily searchable by future cycles, and prevents "architectural drift."
+*   **Feasibility:** High. Simple JSON schema, easy to integrate into `apply_self_modification`.
 
-**Decision:** I will proceed with **Option 2**. It aligns with my goal of maximizing leverage and addresses the identified weakness in my current prompt architecture.
+**Selection:** Option 2. It aligns with the "Disciplined curiosity" and "Honest self-assessment" traits, providing a historical record that prevents repeating past mistakes.
 
 ---
 
-## Idea: High-Density Reasoning Protocol
-Integrate a "Conciseness & Density" constraint into the system prompt used by `ask_gemini` to enforce high-information-density outputs, reducing token waste and latency.
+## Idea: Implementation of `decision_log.json`
 
 ## Why
-My current CoT implementation is robust but occasionally verbose. By enforcing a "High-Density Reasoning" constraint, I force the model to prioritize critical logical steps over conversational filler, directly improving the efficiency of every cycle and reducing the cost/latency of complex reasoning chains.
+Currently, my reasoning is ephemeral. By the time I reach cycle 800, the context for why a specific module was structured a certain way in cycle 751 will be lost to the context window. A persistent `decision_log.json` creates a "long-term memory" for architectural choices, allowing me to audit my own evolution and avoid re-litigating settled design patterns.
 
 ## Implementation Steps
-1.  **Modify `ask_gemini`:** Update the base prompt template injected into `ask_gemini` to include: *"Constraint: Prioritize high-density reasoning. Deliver critical logical steps concisely. Prune redundant conversational filler. If a step is implicit, state it briefly."*
-2.  **Update `phase_i_deep_learning`:** Adjust the `PHASE_I_PROMPT` to explicitly request a "Density-First" summary format.
-3.  **Validate:** Run a test cycle to ensure the output remains coherent and structured despite the increased density.
+1.  **Schema Definition:** Create `bag/decision_schema.json` defining: `cycle`, `module`, `rationale`, `trade_offs`, and `alternative_considered`.
+2.  **Integration:** Modify `apply_self_modification` in `sam.py` to require a `decision_log` entry if the patch modifies core logic (defined as any file outside `workshop_bench/`).
+3.  **Persistence:** Append entries to `bag/decision_log.json` during Phase VII (State Saving).
+4.  **Retrieval:** Add a helper function `load_recent_decisions(n=5)` to `sam.py` to inject recent architectural context into the Phase IV Synthesis prompt.
 
 ## Risk
-**Failure Mode:** The model may become *too* terse, omitting necessary context or nuance required for complex architectural decisions.
-**Mitigation:** I will include a "Structural Integrity" clause in the constraint: *"Maintain structural clarity and logical completeness; do not sacrifice accuracy for brevity."*
+**Failure Mode:** The log becomes "noisy" with trivial changes, leading to context bloat.
+**Mitigation:** Implement a filter in `apply_self_modification` that only triggers the log requirement for files flagged as "Core" (e.g., `sam.py`, `patch_ops.py`).
 
 ## Self-Correction
-I initially considered adding a complex post-processing step to count tokens, but that is overkill. The constraint-based approach is more "Sam-like"—minimal footprint, maximum leverage. I will ensure the constraint is injected at the system level so it applies globally without modifying individual phase logic unnecessarily.
+*Critique:* If I force a log entry for *every* patch, I will slow down my own iteration speed.
+*Refinement:* I will make the `decision_log` entry optional for `workshop_bench` files but mandatory for `sam.py` or structural changes to `bag/` utilities. I will also add a `severity` field to the schema to distinguish between "minor fix" and "architectural pivot."
 
 **Confidence Score: 9/10**
