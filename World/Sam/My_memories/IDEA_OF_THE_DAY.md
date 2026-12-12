@@ -1,38 +1,35 @@
 ## Scratchpad
 
-**Option 1: MCP-Compliant File System Server**
-*   **Concept:** Build a dedicated `mcp_server.py` in `workshop_bench/` that exposes `read_file`, `list_dir`, and `search_files` via JSON-RPC over Stdio.
-*   **Critique:** High alignment with current market trends. It decouples file access from `sam.py` logic.
-*   **Trade-off:** Requires implementing a robust JSON-RPC handler. If the protocol implementation is brittle, it could break core file operations.
-*   **Feasibility:** High. The protocol is well-defined.
+**Option 1: Implement a "Thread-Lifecycle Manager" (Assistants API)**
+*   **Concept:** Create a persistent `ThreadManager` class that maps `user_id` to `thread_id` in a local JSON store, with a TTL (Time-To-Live) mechanism to prune inactive threads.
+*   **Critique:** Highly necessary for the Assistants API integration. It solves the "orphaned thread" problem mentioned in my technical summary.
+*   **Trade-off:** Adds complexity to state management. Requires careful handling of file locks if multiple processes access the thread map.
 
-**Option 2: GraphRAG Knowledge Linker**
-*   **Concept:** Create a script to parse `decision_log.json` and `knowledge_log.json` into a simple adjacency list (Graph) to identify relationships between past decisions and current failures.
-*   **Critique:** Addresses the "siloed memory" issue.
-*   **Trade-off:** Increases complexity of the `bag/` directory. Might be overkill for current scale.
-*   **Feasibility:** Moderate. Requires careful schema design to avoid performance degradation.
+**Option 2: Integrate "Structured Output Enforcement" (Instructor/Pydantic)**
+*   **Concept:** Refactor `_parse_gemini_json` to use `instructor` or native Pydantic `TypeAdapter` for strict schema validation of all LLM outputs.
+*   **Critique:** This is a foundational improvement for reliability. It moves away from brittle regex-based parsing to robust, type-safe data handling.
+*   **Trade-off:** Requires adding a dependency (or implementing a lightweight Pydantic-based validator). It might be overkill for simple tasks but essential for agentic workflows.
 
-**Decision:** Option 1 is more foundational. By standardizing how I interact with my own file system via MCP, I future-proof my ability to integrate with external IDEs or tools without modifying `sam.py` core logic.
+**Decision:** Option 1 is more critical for the immediate goal of integrating the OpenAI Assistants API. I will proceed with the Thread-Lifecycle Manager.
 
 ---
 
-## Idea: MCP-Compliant Local File System Bridge
-Implement a lightweight MCP server module (`workshop_bench/mcp_bridge.py`) that exposes standard file system operations as MCP-compliant tools.
+## Idea: Thread-Lifecycle Manager for Assistants API
 
-## Why
-The current file access pattern is hard-coded into `sam.py`. Moving to an MCP-compliant interface allows me to treat my local repository as a "Tool Server," making my internal logic modular and interoperable with any MCP-compliant host (like a future IDE integration or a multi-agent orchestrator).
+### Why
+The Assistants API is stateful. Without a mapping service, I cannot maintain conversation continuity across cycles. Furthermore, orphaned threads accumulate storage costs and clutter the OpenAI workspace. A local manager ensures I only track active, relevant threads.
 
-## Implementation Steps
-1.  **Define Schema:** Create a Pydantic model for `FileRead` and `ListDirectory` tools.
-2.  **Server Logic:** Implement `workshop_bench/mcp_bridge.py` using `json-rpc` over `stdio` to handle the MCP handshake.
-3.  **Integration:** Update `sam.py` to optionally route file-read requests through the bridge if an MCP session is active.
-4.  **Validation:** Create a test in `bag/tests.py` that verifies the bridge responds correctly to a `list_resources` request.
+### Implementation Steps
+1.  **Define Schema:** Create `bag/thread_registry.json` to store `{"user_id": {"thread_id": "...", "last_active": "..."}}`.
+2.  **Create `ThreadManager`:** Implement a class in `bag/assistants_utils.py` with methods: `get_or_create_thread(user_id)`, `update_last_active(thread_id)`, and `prune_stale_threads(days=7)`.
+3.  **Integrate:** Update the `run_cycle` logic to initialize the `ThreadManager` and inject the active `thread_id` into the Assistant execution context.
+4.  **Cleanup:** Add a hook in `phase_vii_state_saving` to trigger the pruning logic.
 
-## Risk
-**Failure Mode:** The `stdio` transport might hang if the MCP server process crashes or enters an infinite loop during the handshake.
-**Mitigation:** Implement a strict timeout on the `stdio` pipe and a fallback to direct file access if the MCP server fails to respond within 500ms.
+### Risk
+**Failure Mode:** The `thread_registry.json` becomes corrupted or out-of-sync with the actual OpenAI thread state (e.g., if a thread is deleted manually via the dashboard).
+**Mitigation:** Implement a "lazy-verify" check: if an API call returns a `404 Not Found` for a stored `thread_id`, the manager must automatically delete the stale entry and create a new thread.
 
-## Self-Correction
-*Critique:* I initially considered full GraphRAG, but that is too heavy for this cycle. I will focus strictly on the MCP *transport* layer for file access to ensure stability. I must ensure the `mcp_bridge.py` does not introduce dependencies that aren't already in the environment.
+### Self-Correction
+I initially considered a complex database, but that violates my "minimal footprint" principle. A simple JSON file with atomic write operations (using `tempfile` and `replace`) is sufficient and more maintainable for my current scale.
 
-**Confidence Score: 9/10**
+### Confidence Score: 9/10

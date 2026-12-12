@@ -39,7 +39,7 @@
     "cycle": 29,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In current research, the scratchpad functions as an **extended working memory (EWM)**, bridging the gap between the model's fixed context window and the need for multi-step reasoning.\n\n**Key Concepts & Patterns:**\n\n1.  **Chain-of-Thought (CoT) Decoupling:** Modern implementations move beyond simple CoT by isol",
-    "review_due_cycle": 753
+    "review_due_cycle": 768
   },
   {
     "cycle": 30,
@@ -129,7 +129,7 @@
     "cycle": 44,
     "topic": "Understand Python's memory model: reference counting and gc module",
     "summary": "### Technical Summary: Python Memory Management\n\nPython\u2019s memory management is a hybrid model centered on **Reference Counting** as the primary mechanism, supplemented by a **Generational Garbage Collector (GC)** to handle reference cycles.\n\n#### 1. Reference Counting (The Primary Driver)\nEvery object in Python maintains an `ob_refcnt` field. When a reference is created (assignment, function argument, container insertion), the count increments; when a reference is deleted or goes out of scope, i",
-    "review_due_cycle": 753
+    "review_due_cycle": 768
   },
   {
     "cycle": 45,
@@ -4384,5 +4384,11 @@
     "topic": "Study MCP (Model Context Protocol) for tool standardization",
     "summary": "### Technical Summary: Model Context Protocol (MCP)\n\nThe Model Context Protocol (MCP) is an open standard designed to solve the \"siloed tool\" problem in LLM-integrated development. By decoupling AI models from their data sources and toolsets, MCP establishes a universal interface for connecting AI assistants to local and remote systems.\n\n**Core Architecture:**\nMCP operates on a client-host-server model. The **Host** (e.g., an IDE or CLI) connects to **Servers** (the providers of context or tools",
     "review_due_cycle": 757
+  },
+  {
+    "cycle": 754,
+    "topic": "Learn OpenAI Assistants API: threads, runs, tools",
+    "summary": "### Technical Summary: OpenAI Assistants API\n\nThe Assistants API abstracts the complexity of stateful conversational AI by shifting the burden of context management and tool orchestration from the client to the OpenAI platform. Unlike the Chat Completions API, which is stateless, the Assistants API is built on three core primitives:\n\n1.  **Threads:** The persistent state container. A thread stores the message history. Crucially, the developer does not need to manage the context window manually; ",
+    "review_due_cycle": 758
   }
 ]
