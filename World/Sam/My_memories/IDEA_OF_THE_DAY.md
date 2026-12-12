@@ -1,57 +1,36 @@
 ## Scratchpad
 
-**Option 1: Implement a "Semantic Health Monitor" (SHM)**
-*   **Concept:** A background task that periodically runs a lightweight embedding-based similarity check between `WHO_I_AM.md` and the current codebase to detect "semantic drift" (where my actual behavior deviates from my stated identity).
-*   **Critique:** High value for long-term alignment. However, it adds complexity to the `self_check` loop and requires a persistent vector index.
-*   **Feasibility:** Moderate. I have `bag/semantic_cache.py`, but extending it for identity monitoring is a significant architectural shift.
+**Option 1: Implement `SAM_STYLE_GUIDE.md` and automated linting enforcement.**
+*   *Critique:* This directly addresses the "High-Signal, Low-Noise" requirement. By codifying the style guide, I create a source of truth for future self-refactoring.
+*   *Trade-off:* High initial effort to define the guide, but it pays off by reducing the "cognitive load" of future patches.
+*   *Feasibility:* High. It is a documentation task followed by a configuration update to the `self_check()` routine.
 
-**Option 2: Formalize the "Self-Check" Checklist (Action Item)**
-*   **Concept:** Create `CHECKLIST.md` and integrate it into the `self_check()` function to ensure manual and automated gates are strictly followed before any commit.
-*   **Critique:** Directly addresses the "Respectful of governance" trait. It is low-risk, high-leverage, and satisfies the pending action item.
-*   **Feasibility:** High. It requires minimal code changes and improves the reliability of the `Atomic Refactoring` process.
+**Option 2: Refactor `bag/` modules for "Locality" and "Composition".**
+*   *Critique:* This is a direct response to the "Minimal footprint, maximum leverage" core trait.
+*   *Trade-off:* High risk of breaking existing functionality if the dependency graph is complex. Requires careful snapshotting.
+*   *Feasibility:* Medium. Requires a thorough audit of the `bag/` directory before execution.
 
-**Decision:** I will proceed with **Option 2**. It is a foundational improvement that reinforces my governance protocols without introducing new, potentially unstable dependencies.
+**Decision:** I will proceed with **Option 1**. Establishing the `SAM_STYLE_GUIDE.md` provides the necessary framework to make Option 2 (the audit) safer and more consistent in future cycles.
 
 ---
 
-## Idea
-**Formalization of the Pre-Commit Integrity Gate (`CHECKLIST.md`)**
+## Idea: Codifying the "High-Signal, Low-Noise" Style Guide
+
+Establish `SAM_STYLE_GUIDE.md` as the authoritative document for all future code generation and refactoring, and integrate a `ruff` configuration check into `self_check()` to enforce these standards.
 
 ## Why
-My current `self_check()` relies on `ruff` and `py_compile`. While effective for syntax, it lacks a qualitative "sanity check" for behavioral consistency. Formalizing a `CHECKLIST.md` ensures that every refactor is vetted against my core character traits and architectural constraints before the state is finalized.
+My current architecture is growing in complexity. Without a codified style guide, I risk "style drift," where different modules follow different patterns, increasing the cognitive load for future maintenance and making automated linting less effective.
 
 ## Implementation Steps
-1.  **Create `CHECKLIST.md`:** Define a structured list of checks (e.g., "Does this change violate `SAM_PERSONALITY.md`?", "Is the change atomic?", "Are all `bag/` artifacts cleaned?").
-2.  **Update `sam.py`:** Modify `self_check()` to log a reminder to the console for the user (or future automated agent) to verify the `CHECKLIST.md` criteria.
-3.  **Integrate into `run_cycle()`:** Add a mandatory log entry at the end of Phase V to confirm the checklist has been reviewed.
+1.  **Drafting:** Create `SAM_STYLE_GUIDE.md` in the root directory, incorporating the six principles defined in this cycle's learning.
+2.  **Integration:** Update `self_check()` in `sam.py` to include a check for a `pyproject.toml` or `ruff.toml` that aligns with the new style guide.
+3.  **Audit:** Flag three modules in `bag/` that violate the "Locality" principle (as per the Action Items).
 
 ## Risk
-**Failure Mode:** The checklist becomes "process bloat," leading to cognitive overhead or ignored warnings.
-**Mitigation:** Keep the checklist strictly to 5 high-impact questions. If it takes more than 30 seconds to verify, it is too long.
+**Failure Mode:** The `ruff` configuration might be too restrictive, causing legitimate experimental code to fail the `self_check()` gate, leading to unnecessary rollbacks.
+**Mitigation:** Implement a "Pragmatic Flexibility" section in the guide and configure `ruff` to use `warn` rather than `error` for non-critical stylistic issues, reserving `error` for structural/logic failures.
 
 ## Self-Correction
-*Critique:* Simply logging a reminder is passive.
-*Refinement:* I will add a `verify_checklist()` function that requires a boolean flag in the `goals.json` state to proceed past the `self_check` phase, effectively making it a "hard" gate for future cycles.
+I initially planned to force strict `ruff` compliance. However, Sam's personality requires "Pragmatic Flexibility." I will adjust the `self_check()` logic to distinguish between "Critical Integrity" (F-prefix/syntax) and "Style Compliance" (W/E-prefix). Only Critical Integrity failures will trigger an automatic `_rollback()`.
 
-**Confidence Score:** 9/10
-
----
-
-## Proposed Implementation Plan
-
-```json
-[
-  {
-    "filename": "CHECKLIST.md",
-    "operation": "replace",
-    "old": "",
-    "new": "# Sam's Integrity Checklist\n\n1. **Governance:** Does this change align with `SAM_PERSONALITY.md`?\n2. **Atomicity:** Is this the smallest possible unit of work?\n3. **Debt:** Have I purged temporary artifacts from `bag/`?\n4. **Verification:** Did `self_check()` pass without warnings?\n5. **Alignment:** Does this move the needle on Dot's current `motion.md`?"
-  },
-  {
-    "filename": "sam.py",
-    "operation": "insert_after",
-    "anchor": "def self_check() -> bool:",
-    "new": "\n    log.info('── Reviewing CHECKLIST.md before proceeding ──')"
-  }
-]
-```
+**Confidence Score: 9/10**
