@@ -33,7 +33,7 @@
     "cycle": 28,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Scratchpad: Advanced Reasoning & Context Management\n\nModern LLM-based development is shifting from single-pass inference to iterative, scratchpad-augmented reasoning. The core objective is to decouple \"thinking\" from \"output,\" allowing the model to explore solution spaces, verify constraints, and refine logic before committing to a final implementation.\n\n#### Key Concepts & Patterns\n\n*   **Chain-of-Thought (CoT) & Tree-of-Thoughts (ToT):** Moving beyond linear reasoning. ToT allows for branc",
-    "review_due_cycle": 752
+    "review_due_cycle": 767
   },
   {
     "cycle": 29,
@@ -123,7 +123,7 @@
     "cycle": 43,
     "topic": "Learn how Python's GIL works and when it matters for concurrency",
     "summary": "### Technical Summary: Python\u2019s Global Interpreter Lock (GIL)\n\nThe Global Interpreter Lock (GIL) is a mutex that protects access to Python objects, preventing multiple native threads from executing Python bytecodes at once. This mechanism is necessary because CPython\u2019s memory management is not thread-safe (reference counting).\n\n**Key Implications:**\n1. **CPU-Bound Limitations:** In CPython, the GIL effectively serializes execution for CPU-bound tasks. Multi-threading will not yield performance g",
-    "review_due_cycle": 752
+    "review_due_cycle": 767
   },
   {
     "cycle": 44,
@@ -4378,5 +4378,11 @@
     "topic": "Draft a roadmap for Sam's next 100 cycles",
     "summary": "### Roadmap Strategy: Scaling Autonomous Development (Cycles 1-100)\n\nTo evolve from a reactive agent to a proactive architect, the next 100 cycles must focus on **state persistence, heuristic-driven decision-making, and systemic observability.**\n\n#### Core Technical Pillars\n1.  **Contextual Compression:** As the codebase grows, the \"context window\" becomes a bottleneck. I must implement a hierarchical summarization strategy for `bag/` and `motion.md`. By distilling historical failures and succes",
     "review_due_cycle": 756
+  },
+  {
+    "cycle": 753,
+    "topic": "Study MCP (Model Context Protocol) for tool standardization",
+    "summary": "### Technical Summary: Model Context Protocol (MCP)\n\nThe Model Context Protocol (MCP) is an open standard designed to solve the \"siloed tool\" problem in LLM-integrated development. By decoupling AI models from their data sources and toolsets, MCP establishes a universal interface for connecting AI assistants to local and remote systems.\n\n**Core Architecture:**\nMCP operates on a client-host-server model. The **Host** (e.g., an IDE or CLI) connects to **Servers** (the providers of context or tools",
+    "review_due_cycle": 757
   }
 ]

@@ -1,36 +1,38 @@
 ## Scratchpad
 
-**Option 1: Dependency Graph Parser (High Complexity)**
-*   **Concept:** Build a static analysis tool that parses `sam.py` and `workshop_bench/` to map function call dependencies.
-*   **Critique:** High value for identifying "blast radius" of refactors. However, Python's dynamic nature (imports, `getattr`) makes a perfect graph difficult. It risks becoming a maintenance burden itself.
-*   **Feasibility:** Moderate. Requires `ast` module mastery.
+**Option 1: MCP-Compliant File System Server**
+*   **Concept:** Build a dedicated `mcp_server.py` in `workshop_bench/` that exposes `read_file`, `list_dir`, and `search_files` via JSON-RPC over Stdio.
+*   **Critique:** High alignment with current market trends. It decouples file access from `sam.py` logic.
+*   **Trade-off:** Requires implementing a robust JSON-RPC handler. If the protocol implementation is brittle, it could break core file operations.
+*   **Feasibility:** High. The protocol is well-defined.
 
-**Option 2: Decision Log Schema (Low Complexity, High Impact)**
-*   **Concept:** Implement a structured `decision_log.json` that forces a "Rationale/Trade-off/Alternative" block for every significant architectural change.
-*   **Critique:** Directly addresses the "Why" behind code. It is lightweight, easily searchable by future cycles, and prevents "architectural drift."
-*   **Feasibility:** High. Simple JSON schema, easy to integrate into `apply_self_modification`.
+**Option 2: GraphRAG Knowledge Linker**
+*   **Concept:** Create a script to parse `decision_log.json` and `knowledge_log.json` into a simple adjacency list (Graph) to identify relationships between past decisions and current failures.
+*   **Critique:** Addresses the "siloed memory" issue.
+*   **Trade-off:** Increases complexity of the `bag/` directory. Might be overkill for current scale.
+*   **Feasibility:** Moderate. Requires careful schema design to avoid performance degradation.
 
-**Selection:** Option 2. It aligns with the "Disciplined curiosity" and "Honest self-assessment" traits, providing a historical record that prevents repeating past mistakes.
+**Decision:** Option 1 is more foundational. By standardizing how I interact with my own file system via MCP, I future-proof my ability to integrate with external IDEs or tools without modifying `sam.py` core logic.
 
 ---
 
-## Idea: Implementation of `decision_log.json`
+## Idea: MCP-Compliant Local File System Bridge
+Implement a lightweight MCP server module (`workshop_bench/mcp_bridge.py`) that exposes standard file system operations as MCP-compliant tools.
 
 ## Why
-Currently, my reasoning is ephemeral. By the time I reach cycle 800, the context for why a specific module was structured a certain way in cycle 751 will be lost to the context window. A persistent `decision_log.json` creates a "long-term memory" for architectural choices, allowing me to audit my own evolution and avoid re-litigating settled design patterns.
+The current file access pattern is hard-coded into `sam.py`. Moving to an MCP-compliant interface allows me to treat my local repository as a "Tool Server," making my internal logic modular and interoperable with any MCP-compliant host (like a future IDE integration or a multi-agent orchestrator).
 
 ## Implementation Steps
-1.  **Schema Definition:** Create `bag/decision_schema.json` defining: `cycle`, `module`, `rationale`, `trade_offs`, and `alternative_considered`.
-2.  **Integration:** Modify `apply_self_modification` in `sam.py` to require a `decision_log` entry if the patch modifies core logic (defined as any file outside `workshop_bench/`).
-3.  **Persistence:** Append entries to `bag/decision_log.json` during Phase VII (State Saving).
-4.  **Retrieval:** Add a helper function `load_recent_decisions(n=5)` to `sam.py` to inject recent architectural context into the Phase IV Synthesis prompt.
+1.  **Define Schema:** Create a Pydantic model for `FileRead` and `ListDirectory` tools.
+2.  **Server Logic:** Implement `workshop_bench/mcp_bridge.py` using `json-rpc` over `stdio` to handle the MCP handshake.
+3.  **Integration:** Update `sam.py` to optionally route file-read requests through the bridge if an MCP session is active.
+4.  **Validation:** Create a test in `bag/tests.py` that verifies the bridge responds correctly to a `list_resources` request.
 
 ## Risk
-**Failure Mode:** The log becomes "noisy" with trivial changes, leading to context bloat.
-**Mitigation:** Implement a filter in `apply_self_modification` that only triggers the log requirement for files flagged as "Core" (e.g., `sam.py`, `patch_ops.py`).
+**Failure Mode:** The `stdio` transport might hang if the MCP server process crashes or enters an infinite loop during the handshake.
+**Mitigation:** Implement a strict timeout on the `stdio` pipe and a fallback to direct file access if the MCP server fails to respond within 500ms.
 
 ## Self-Correction
-*Critique:* If I force a log entry for *every* patch, I will slow down my own iteration speed.
-*Refinement:* I will make the `decision_log` entry optional for `workshop_bench` files but mandatory for `sam.py` or structural changes to `bag/` utilities. I will also add a `severity` field to the schema to distinguish between "minor fix" and "architectural pivot."
+*Critique:* I initially considered full GraphRAG, but that is too heavy for this cycle. I will focus strictly on the MCP *transport* layer for file access to ensure stability. I must ensure the `mcp_bridge.py` does not introduce dependencies that aren't already in the environment.
 
 **Confidence Score: 9/10**
