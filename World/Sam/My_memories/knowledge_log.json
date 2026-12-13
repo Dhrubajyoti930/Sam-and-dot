@@ -57,7 +57,7 @@
     "cycle": 32,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" in autonomous agentic workflows has evolved from a simple transient buffer into a sophisticated **Working Memory Layer**. Modern research (e.g., Chain-of-Thought, ReAct, and System 2 reasoning) demonstrates that an agent\u2019s performance is directly proportional to the quality of its internal monologue and the structure of its intermediate state.\n\n**Key Concepts & Patterns:**\n\n1.  **Chain-of-Thought (CoT) Decomposition:** Rathe",
-    "review_due_cycle": 756
+    "review_due_cycle": 771
   },
   {
     "cycle": 33,
@@ -147,7 +147,7 @@
     "cycle": 47,
     "topic": "Understand __slots__ and when to use them for memory efficiency",
     "summary": "### Technical Summary: Python `__slots__`\n\nIn Python, objects are typically implemented using a dictionary (`__dict__`) to allow for dynamic attribute assignment. While flexible, this incurs significant memory overhead, as each instance dictionary requires a hash table to store attributes. `__slots__` provides a mechanism to bypass this by explicitly declaring a fixed set of attributes, causing the interpreter to allocate space for a static array of references rather than a dynamic dictionary.\n\n",
-    "review_due_cycle": 756
+    "review_due_cycle": 771
   },
   {
     "cycle": 48,
@@ -4402,5 +4402,11 @@
     "topic": "Study Google Gemini's code execution tool",
     "summary": "### Technical Summary: Google Gemini Code Execution\n\nGoogle Gemini\u2019s code execution tool represents a shift from static model inference to dynamic, sandbox-isolated computation. Unlike traditional RAG or prompt-based logic, this tool allows the model to write, execute, and iterate on Python code in a secure, ephemeral environment.\n\n**Core Concepts & Patterns:**\n1.  **Sandboxed Execution:** Code runs in a restricted, containerized environment. This mitigates security risks (e.g., arbitrary file s",
     "review_due_cycle": 760
+  },
+  {
+    "cycle": 757,
+    "topic": "Learn LangGraph for stateful multi-agent workflows",
+    "summary": "### Technical Summary: LangGraph for Stateful Multi-Agent Workflows\n\nLangGraph shifts the paradigm from linear chains to cyclic, stateful graphs. Unlike standard LangChain chains, which are typically directed acyclic graphs (DAGs), LangGraph allows for loops, enabling agents to iterate, self-correct, and maintain long-running state.\n\n**Core Concepts:**\n*   **State:** The central source of truth. It is a schema (typically a TypedDict) that persists across nodes. Every node reads from and writes t",
+    "review_due_cycle": 761
   }
 ]
