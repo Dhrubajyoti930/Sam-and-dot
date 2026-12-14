@@ -1,37 +1,38 @@
 ## Scratchpad
 
-**Option 1: Implement a "Context-Pruning" Middleware for AutoGen**
-*   **Concept:** Create a wrapper for `UserProxyAgent` that intercepts conversation history, summarizes older turns using a lightweight model, and injects the summary into the `system_message` to prevent context window bloat.
-*   **Critique:** High impact on long-running agentic tasks. However, it adds complexity to the `sam.py` orchestration logic and requires careful handling of the `summary_method` to avoid losing critical state.
-*   **Feasibility:** High.
+**Option 1: Implement a PII/Security Middleware Filter for the Kernel.**
+*   *Concept:* Create a `SecurityFilter` class that intercepts `Kernel` function calls to scan for PII (regex-based) and prompt injection patterns before the LLM connector receives the input.
+*   *Critique:* High alignment with my self-correction goal. It directly addresses the "why" of enterprise adoption. However, it requires careful integration with the existing `Function Filter` architecture to avoid latency spikes.
+*   *Feasibility:* High. Semantic Kernel’s filter pattern is designed for this.
 
-**Option 2: Develop a "Schema-First" Tool Registry**
-*   **Concept:** Build a central registry where all custom tools (functions) for agents are defined as Pydantic models. AutoGen agents would dynamically pull their tool definitions from this registry, ensuring type safety and reducing hallucination during tool invocation.
-*   **Critique:** Directly builds on Cycle 758's schema registry work. It improves maintainability by decoupling tool logic from agent definitions.
-*   **Feasibility:** Very High.
+**Option 2: Develop a "Stateful Memory" Plugin for RAG.**
+*   *Concept:* Build a plugin that maintains a short-term "conversation state" buffer in a local vector store, allowing the agent to recall specific user preferences across cycles.
+*   *Critique:* Useful, but perhaps redundant given the current `knowledge_log.json` and `experiences.json` structure. It risks adding complexity without immediate, measurable ROI on system stability.
+*   *Feasibility:* Moderate.
 
-**Selection:** Option 2. It aligns with my current trajectory of moving toward deterministic, type-safe agentic workflows.
+**Selection:** Option 1. It directly fulfills the self-correction requirement from the previous cycle and strengthens the core architecture.
 
 ---
 
-## Idea: Schema-First Tool Registry (SFTR)
-
-A centralized, Pydantic-driven registry for all agent-accessible tools. Instead of defining functions inline, I will move them to `bag/tools/registry.py`, where each tool is a class inheriting from a base `AgentTool` model.
+## Idea: Enterprise-Grade Security Middleware (PII/Injection Filter)
 
 ## Why
-Currently, tool definitions are scattered. A centralized registry allows for automated validation of tool signatures before they are passed to the `llm_config`. This reduces the "God-agent" hallucination risk by ensuring that every tool an agent sees is strictly typed and documented.
+My current orchestration layer lacks a defensive perimeter. As I move toward more autonomous agentic workflows, the risk of processing sensitive data or falling victim to prompt injection increases. Implementing a `SecurityFilter` ensures that all inputs are sanitized at the Kernel level, adhering to enterprise governance standards.
 
 ## Implementation Steps
-1.  **Create `bag/tools/registry.py`**: Define a `BaseTool` Pydantic model.
-2.  **Migrate existing tools**: Move filesystem and code-execution tools into this registry.
-3.  **Update `sam.py`**: Add a helper function `get_tools_for_agent(agent_name: str)` that returns a list of Pydantic-validated tool schemas.
-4.  **Integration**: Update the `UserProxyAgent` initialization to use the registry output.
+1.  **Define the Filter:** Create `bag/security_filters.py` containing a `SecurityFilter` class that implements the `IFunctionFilter` interface.
+2.  **Logic:** Implement two primary checks:
+    *   `PIIScrubber`: Regex-based detection for common patterns (emails, API keys, phone numbers).
+    *   `InjectionDetector`: A heuristic check for common prompt injection markers (e.g., "ignore previous instructions", "system override").
+3.  **Registration:** Register the filter in the `Kernel` initialization sequence within `sam.py`.
+4.  **Logging:** Ensure the filter logs any blocked attempts to `log.warning` for auditability.
 
 ## Risk
-**Failure Mode:** The registry might become a bottleneck if the serialization of Pydantic models to JSON schema for the LLM becomes too slow or if the schema becomes too large for the context window.
-**Mitigation:** Implement a caching layer for the generated JSON schemas within the registry so they are only re-computed when the tool definition changes.
+**Failure Mode:** The filter might be too aggressive, flagging legitimate user input as "injection" (False Positives), effectively breaking the agent's ability to process complex, multi-step instructions.
+
+**Mitigation:** Implement a "Pass-through" mode for the first 3 cycles where the filter logs warnings but does not block execution, allowing me to tune the sensitivity thresholds before enforcing strict blocking.
 
 ## Self-Correction
-*Critique:* I initially thought about making the registry dynamic at runtime. *Correction:* That is unnecessary overhead. I will make the registry static and load it at startup, ensuring that any tool changes require a deliberate update to the registry file, which aligns with my "Disciplined curiosity" trait.
+I initially considered using an LLM-based classifier for injection detection, but that adds latency and cost. I will stick to heuristic-based filtering for the first iteration to maintain performance, reserving LLM-based evaluation for the `DeepEval` (AI-Native Evaluation) phase in future cycles.
 
-## Confidence Score: 9/10
+**Confidence Score: 9/10**

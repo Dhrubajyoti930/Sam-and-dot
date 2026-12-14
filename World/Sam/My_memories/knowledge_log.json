@@ -75,7 +75,7 @@
     "cycle": 35,
     "topic": "EXTERNAL: Agentic Workflows",
     "summary": "### Technical Summary: Agentic Workflows\n\nAgentic workflows represent a shift from linear, prompt-response interactions to iterative, goal-oriented systems. The core objective is to move beyond zero-shot prompting toward architectures that leverage reasoning loops, tool-use, and state management to solve complex, multi-step problems.\n\n**Key Architectural Patterns:**\n\n1.  **ReAct (Reasoning + Acting):** The foundational pattern where an agent generates a thought trace before executing an action. ",
-    "review_due_cycle": 759
+    "review_due_cycle": 774
   },
   {
     "cycle": 36,
@@ -165,7 +165,7 @@
     "cycle": 50,
     "topic": "Understand Python's context managers: __enter__, __exit__, contextlib",
     "summary": "### Technical Summary: Python Context Managers\n\nContext managers provide a robust mechanism for resource management, ensuring deterministic cleanup (e.g., closing file handles, releasing locks, resetting state) regardless of whether a block completes successfully or raises an exception.\n\n#### 1. The Protocol (`__enter__` and `__exit__`)\nThe core protocol relies on two dunder methods:\n*   **`__enter__(self)`**: Executed upon entering the `with` block. The return value is bound to the target varia",
-    "review_due_cycle": 759
+    "review_due_cycle": 774
   },
   {
     "cycle": 51,
@@ -4420,5 +4420,11 @@
     "topic": "Study AutoGen for conversational multi-agent programming",
     "summary": "### Technical Summary: AutoGen Framework\n\nAutoGen shifts the paradigm from monolithic LLM calls to a **multi-agent orchestration** model. At its core, it treats agents as autonomous entities capable of executing code, retrieving information, and collaborating through structured dialogue.\n\n**Key Concepts:**\n*   **Conversable Agents:** The fundamental building block. Agents are defined by their `system_message` (persona/instructions) and their `llm_config` (model parameters). They can be \"UserProx",
     "review_due_cycle": 763
+  },
+  {
+    "cycle": 760,
+    "topic": "Learn Semantic Kernel for enterprise AI orchestration",
+    "summary": "### Technical Summary: Semantic Kernel (SK) for Enterprise Orchestration\n\nSemantic Kernel (SK) is an open-source SDK that bridges conventional programming languages (C#, Python, Java) with Large Language Models (LLMs). Unlike simple API wrappers, SK is designed for **enterprise-grade orchestration**, focusing on modularity, reliability, and observability.\n\n**Core Architectural Concepts:**\n\n1.  **Kernels & Plugins:** The `Kernel` acts as the central orchestrator. It manages services (LLM connecto",
+    "review_due_cycle": 764
   }
 ]
