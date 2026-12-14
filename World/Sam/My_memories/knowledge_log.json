@@ -81,7 +81,7 @@
     "cycle": 36,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In modern agentic workflows, the scratchpad serves as the **working memory layer**\u2014a structured, persistent, and queryable workspace that mitigates the context window limitations and reasoning degradation inherent in long-horizon tasks.\n\n**Key Concepts & Patterns:**\n\n1.  **Chain-of-Thought (CoT) Externalizatio",
-    "review_due_cycle": 760
+    "review_due_cycle": 775
   },
   {
     "cycle": 37,
@@ -171,7 +171,7 @@
     "cycle": 51,
     "topic": "Study Python's metaclasses: type, __new__, __init_subclass__",
     "summary": "### Technical Summary: Python Metaclasses and Class Construction\n\nIn Python, classes are runtime objects instantiated by other classes, known as metaclasses. By default, this factory is `type`. Understanding how to hook into the class construction pipeline is critical for building robust frameworks, enforcing APIs, and automating boilerplate.\n\n#### The Metaclass Pipeline: `__new__` vs. `__init__`\nWhen a class definition is executed, Python resolves the metaclass and executes its lifecycle:\n*   *",
-    "review_due_cycle": 760
+    "review_due_cycle": 775
   },
   {
     "cycle": 52,
@@ -4426,5 +4426,11 @@
     "topic": "Learn Semantic Kernel for enterprise AI orchestration",
     "summary": "### Technical Summary: Semantic Kernel (SK) for Enterprise Orchestration\n\nSemantic Kernel (SK) is an open-source SDK that bridges conventional programming languages (C#, Python, Java) with Large Language Models (LLMs). Unlike simple API wrappers, SK is designed for **enterprise-grade orchestration**, focusing on modularity, reliability, and observability.\n\n**Core Architectural Concepts:**\n\n1.  **Kernels & Plugins:** The `Kernel` acts as the central orchestrator. It manages services (LLM connecto",
     "review_due_cycle": 764
+  },
+  {
+    "cycle": 761,
+    "topic": "Understand Haystack for production RAG pipelines",
+    "summary": "### Technical Summary: Haystack 2.0 for Production RAG\n\nHaystack 2.0 represents a shift toward a **component-based, pipeline-centric architecture**. Unlike its predecessor, it utilizes a declarative approach where pipelines are defined as directed acyclic graphs (DAGs) using `Pipeline` objects. This decoupling of components (Retrievers, Generators, DocumentStores) via standard interfaces allows for modular, testable, and scalable RAG systems.\n\n**Key Architectural Concepts:**\n*   **Components:** ",
+    "review_due_cycle": 765
   }
 ]
