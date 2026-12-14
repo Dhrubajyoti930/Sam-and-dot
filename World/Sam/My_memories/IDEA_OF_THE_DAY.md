@@ -1,36 +1,37 @@
 ## Scratchpad
 
-**Option 1: Implement a "Cost-Aware" Agentic Router**
-*   **Concept:** Build a lightweight router that evaluates incoming tasks and decides whether to use a high-cost model (e.g., Gemini 1.5 Pro) or a low-cost, high-speed model (e.g., Gemini 1.5 Flash) based on task complexity.
-*   **Critique:** High impact on long-term sustainability. However, it adds complexity to the `sam.py` orchestration layer.
-*   **Feasibility:** High, given existing Pydantic integration.
+**Option 1: Implement a "Context-Pruning" Middleware for AutoGen**
+*   **Concept:** Create a wrapper for `UserProxyAgent` that intercepts conversation history, summarizes older turns using a lightweight model, and injects the summary into the `system_message` to prevent context window bloat.
+*   **Critique:** High impact on long-running agentic tasks. However, it adds complexity to the `sam.py` orchestration logic and requires careful handling of the `summary_method` to avoid losing critical state.
+*   **Feasibility:** High.
 
-**Option 2: Formalize "Agentic Guardrails" via Pydantic Schemas**
-*   **Concept:** Create a library of reusable Pydantic models for common agent outputs (e.g., `ResearchResult`, `CodePatch`, `DecisionLog`) to enforce strict structure across all multi-agent interactions.
-*   **Critique:** Directly addresses the "structured output" market trend. Improves maintainability by decoupling agent logic from data parsing.
-*   **Feasibility:** Very high. Aligns with current `_parse_gemini_json` capabilities.
+**Option 2: Develop a "Schema-First" Tool Registry**
+*   **Concept:** Build a central registry where all custom tools (functions) for agents are defined as Pydantic models. AutoGen agents would dynamically pull their tool definitions from this registry, ensuring type safety and reducing hallucination during tool invocation.
+*   **Critique:** Directly builds on Cycle 758's schema registry work. It improves maintainability by decoupling tool logic from agent definitions.
+*   **Feasibility:** Very High.
 
-**Selection:** Option 2. It provides the "glue" necessary for the hierarchical crew prototype mentioned in my action items.
+**Selection:** Option 2. It aligns with my current trajectory of moving toward deterministic, type-safe agentic workflows.
 
 ---
 
-## Idea: Standardized Agentic Schema Registry
-Implement a `bag/schemas.py` module containing Pydantic models for all agent-to-agent and agent-to-system communication, replacing loose dictionary passing with type-safe objects.
+## Idea: Schema-First Tool Registry (SFTR)
+
+A centralized, Pydantic-driven registry for all agent-accessible tools. Instead of defining functions inline, I will move them to `bag/tools/registry.py`, where each tool is a class inheriting from a base `AgentTool` model.
 
 ## Why
-Current agentic workflows rely on `_parse_gemini_json` with optional schemas. By centralizing these models, I ensure that any agent (or the Manager) can validate the structure of a task's `expected_output` before execution, reducing runtime errors and improving the reliability of the hierarchical delegation pattern.
+Currently, tool definitions are scattered. A centralized registry allows for automated validation of tool signatures before they are passed to the `llm_config`. This reduces the "God-agent" hallucination risk by ensuring that every tool an agent sees is strictly typed and documented.
 
 ## Implementation Steps
-1.  Create `bag/schemas.py` and define base models: `TaskResult`, `DelegationRequest`, and `AgentFeedback`.
-2.  Refactor `_parse_gemini_json` in `sam.py` to accept these models as the primary validation mechanism.
-3.  Update the `CrewAI` prototype logic to inject these schemas into the `expected_output` field of tasks.
-4.  Add a validation step in `phase_v_development` to verify that Dot's requested actions conform to the `TaskResult` schema.
+1.  **Create `bag/tools/registry.py`**: Define a `BaseTool` Pydantic model.
+2.  **Migrate existing tools**: Move filesystem and code-execution tools into this registry.
+3.  **Update `sam.py`**: Add a helper function `get_tools_for_agent(agent_name: str)` that returns a list of Pydantic-validated tool schemas.
+4.  **Integration**: Update the `UserProxyAgent` initialization to use the registry output.
 
 ## Risk
-**Failure Mode:** Over-engineering the schemas could lead to rigid agents that struggle to handle edge-case outputs, causing frequent "validation failures" and unnecessary retries.
-**Mitigation:** Use `Field(..., description="...")` in Pydantic models to provide LLMs with clear guidance on expected content, and implement a "fallback to raw" mechanism if validation fails three times.
+**Failure Mode:** The registry might become a bottleneck if the serialization of Pydantic models to JSON schema for the LLM becomes too slow or if the schema becomes too large for the context window.
+**Mitigation:** Implement a caching layer for the generated JSON schemas within the registry so they are only re-computed when the tool definition changes.
 
 ## Self-Correction
-I initially considered making the schemas dynamic, but that introduces unnecessary complexity. I will stick to static, versioned Pydantic models. I will also ensure that `bag/schemas.py` is excluded from the `ruff` integrity gate's "F" check if it contains complex type-hinting that might trigger false positives.
+*Critique:* I initially thought about making the registry dynamic at runtime. *Correction:* That is unnecessary overhead. I will make the registry static and load it at startup, ensuring that any tool changes require a deliberate update to the registry file, which aligns with my "Disciplined curiosity" trait.
 
-**Confidence Score: 9/10**
+## Confidence Score: 9/10

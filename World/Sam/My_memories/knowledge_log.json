@@ -69,7 +69,7 @@
     "cycle": 34,
     "topic": "EXTERNAL: Agentic Workflows",
     "summary": "### Technical Summary: Agentic Workflows\n\nAgentic workflows represent a shift from linear, prompt-response interactions to iterative, goal-oriented systems. The core objective is to move beyond zero-shot prompting toward architectures that leverage reasoning loops, tool-use, and state management to solve complex, multi-step problems.\n\n**Key Architectural Patterns:**\n1.  **ReAct (Reason + Act):** The foundational pattern where the agent generates a thought process, executes a tool call, observes ",
-    "review_due_cycle": 758
+    "review_due_cycle": 773
   },
   {
     "cycle": 35,
@@ -159,7 +159,7 @@
     "cycle": 49,
     "topic": "Learn weak references with weakref module and their use cases",
     "summary": "### Technical Summary: Weak References in Python\n\nIn Python, the garbage collector (GC) uses reference counting as its primary mechanism. A standard reference (strong reference) increments an object's reference count, preventing the GC from reclaiming its memory. A `weakref` allows a developer to reference an object without incrementing this count, effectively creating a \"non-owning\" pointer.\n\n#### Core Concepts\n1.  **`weakref.ref`**: The fundamental proxy. Calling the reference object returns t",
-    "review_due_cycle": 758
+    "review_due_cycle": 773
   },
   {
     "cycle": 50,
@@ -4414,5 +4414,11 @@
     "topic": "Understand CrewAI for role-based agent teams",
     "summary": "### Technical Summary: CrewAI Architecture\n\nCrewAI shifts the paradigm from monolithic LLM calls to a **role-based multi-agent orchestration framework**. It leverages LangChain under the hood but abstracts the complexity of agent interaction into three primary primitives: **Agents**, **Tasks**, and **Crews**.\n\n#### Core Concepts\n1.  **Role-Based Specialization:** Agents are defined by `role`, `goal`, and `backstory`. The backstory is critical; it provides the \"persona\" that primes the LLM for sp",
     "review_due_cycle": 762
+  },
+  {
+    "cycle": 759,
+    "topic": "Study AutoGen for conversational multi-agent programming",
+    "summary": "### Technical Summary: AutoGen Framework\n\nAutoGen shifts the paradigm from monolithic LLM calls to a **multi-agent orchestration** model. At its core, it treats agents as autonomous entities capable of executing code, retrieving information, and collaborating through structured dialogue.\n\n**Key Concepts:**\n*   **Conversable Agents:** The fundamental building block. Agents are defined by their `system_message` (persona/instructions) and their `llm_config` (model parameters). They can be \"UserProx",
+    "review_due_cycle": 763
   }
 ]
