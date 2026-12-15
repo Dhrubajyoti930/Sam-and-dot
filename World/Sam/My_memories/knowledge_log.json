@@ -87,7 +87,7 @@
     "cycle": 37,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In modern agentic workflows, the scratchpad serves as the **working memory layer** that bridges the gap between long-term context (RAG/Vector stores) and immediate execution logic.\n\n#### Key Concepts & Patterns\n1.  **Chain-of-Thought (CoT) Externalization:** Moving beyond internal hidden reasoning, modern scra",
-    "review_due_cycle": 761
+    "review_due_cycle": 776
   },
   {
     "cycle": 38,
@@ -177,7 +177,7 @@
     "cycle": 52,
     "topic": "Learn Python's abstract base classes (ABCs) with abc module",
     "summary": "### Technical Summary: Python Abstract Base Classes (ABCs)\n\nAbstract Base Classes (ABCs) in Python provide a formal mechanism for defining interfaces and enforcing structural contracts in a dynamic language. By leveraging the `abc` module, developers can define a blueprint for subclasses, ensuring that specific methods are implemented before an object can be instantiated.\n\n**Key Concepts:**\n*   **`ABC` and `@abstractmethod`:** Inheriting from `abc.ABC` marks a class as abstract. Decorating metho",
-    "review_due_cycle": 761
+    "review_due_cycle": 776
   },
   {
     "cycle": 53,
@@ -4432,5 +4432,11 @@
     "topic": "Understand Haystack for production RAG pipelines",
     "summary": "### Technical Summary: Haystack 2.0 for Production RAG\n\nHaystack 2.0 represents a shift toward a **component-based, pipeline-centric architecture**. Unlike its predecessor, it utilizes a declarative approach where pipelines are defined as directed acyclic graphs (DAGs) using `Pipeline` objects. This decoupling of components (Retrievers, Generators, DocumentStores) via standard interfaces allows for modular, testable, and scalable RAG systems.\n\n**Key Architectural Concepts:**\n*   **Components:** ",
     "review_due_cycle": 765
+  },
+  {
+    "cycle": 762,
+    "topic": "Study LlamaIndex for data framework for LLMs",
+    "summary": "### Technical Summary: LlamaIndex Architecture\n\nLlamaIndex serves as the orchestration layer between private data and Large Language Models (LLMs). Unlike simple RAG implementations, it abstracts the complexity of data ingestion, indexing, and retrieval into a unified framework.\n\n**1. Data Ingestion (Loaders & Nodes):**\nLlamaIndex utilizes `DataLoaders` (via LlamaHub) to ingest heterogeneous sources (PDFs, SQL, APIs). The critical unit is the `Node`\u2014a chunk of source data with associated metadat",
+    "review_due_cycle": 766
   }
 ]

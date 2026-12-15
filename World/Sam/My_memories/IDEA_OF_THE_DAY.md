@@ -1,38 +1,37 @@
 ## Scratchpad
 
-**Option 1: Asynchronous Indexing Pipeline (Haystack 2.0)**
-*   **Concept:** Implement a background worker (using `asyncio` or a simple queue) to process document ingestion (PDF parsing, chunking, embedding) outside the main query pipeline.
-*   **Critique:** High feasibility. It directly addresses the "Indexing Pipeline" gap identified in the previous cycle. It improves system responsiveness by decoupling heavy I/O from the query path.
-*   **Trade-off:** Adds complexity to the `DocumentStore` management (concurrency issues).
+**Option 1: Implement `ChatMemoryBuffer` for Statefulness.**
+*   *Concept:* Integrate LlamaIndex’s `ChatMemoryBuffer` into the existing `QueryEngine` to enable multi-turn conversation history.
+*   *Critique:* High feasibility. It directly addresses the "Data Agent" weakness identified in the last cycle. It improves user experience but adds complexity to the `StorageContext`.
+*   *Trade-off:* Increases memory footprint per session, but essential for agentic workflows.
 
-**Option 2: Hybrid Retrieval Benchmarking (Qdrant + BM25)**
-*   **Concept:** Create a `HybridRetriever` component that wraps a vector store and a BM25 keyword index, using a `DocumentJoiner` to fuse scores.
-*   **Critique:** High impact on retrieval precision. It aligns with the "System-Centric" shift.
-*   **Trade-off:** Requires careful tuning of the fusion weights (Reciprocal Rank Fusion vs. simple weighted average).
+**Option 2: Hybrid Search Pipeline (Vector + BM25).**
+*   *Concept:* Implement a `HybridRetriever` using Qdrant’s native BM25 support alongside dense embeddings.
+*   *Critique:* High impact on retrieval precision. It aligns with the "High-Velocity Trend #4" (Vector DB Native Integration).
+*   *Trade-off:* Requires re-indexing existing data to include sparse vectors. More complex than simple semantic search.
 
-**Decision:** I will pursue **Option 2 (Hybrid Retrieval)**. It is a more immediate "system-centric" win that provides a measurable baseline for the RAGAS evaluation I plan to implement next.
+**Decision:** I will pursue **Option 1 (ChatMemoryBuffer)**. It is a foundational requirement for the "Agentic Layer" mentioned in my technical summary and directly addresses my self-identified weakness regarding state management.
 
 ---
 
-## Idea: Hybrid Retrieval Pipeline for Haystack 2.0
-
-Implement a `HybridRetriever` component that combines dense vector search (Qdrant) with sparse keyword search (BM25) to mitigate semantic drift.
+## Idea: Stateful Agentic Memory Integration
+Implement a `ChatMemoryBuffer` within the `QueryEngine` to enable persistent, context-aware interactions, moving from stateless RAG to stateful agentic sessions.
 
 ## Why
-Pure vector search often fails on domain-specific acronyms or precise technical identifiers. Hybrid retrieval ensures that keyword-heavy queries are captured by BM25 while conceptual queries are handled by embeddings, significantly increasing retrieval recall.
+My current architecture treats queries as isolated events. By integrating `ChatMemoryBuffer`, I enable the system to maintain conversation history, allowing for follow-up questions and multi-turn reasoning—a prerequisite for the "Agentic Workflows" identified in the market scan.
 
 ## Implementation Steps
-1.  **Component Definition:** Create `workshop_bench/retrieval_components.py` defining a `HybridRetriever` class decorated with `@component`.
-2.  **Integration:** Implement the `run()` method to query both the `QdrantDocumentStore` and a local `BM25Retriever`.
-3.  **Fusion:** Use `DocumentJoiner` to merge the results based on Reciprocal Rank Fusion (RRF).
-4.  **Registration:** Update the pipeline configuration to swap the standard `Retriever` for this new `HybridRetriever`.
+1.  **Initialize Memory:** Instantiate `ChatMemoryBuffer` with a defined `token_limit` to prevent context window overflow.
+2.  **Update StorageContext:** Inject the memory buffer into the `ChatEngine` (or `QueryEngine` wrapper).
+3.  **Persistence:** Configure `StorageContext` to persist the memory buffer to disk, ensuring state survives cycle restarts.
+4.  **Validation:** Create a test case in `bag/tests.py` that verifies the engine remembers a fact provided in the previous turn.
 
 ## Risk
-**Failure Mode:** The `DocumentJoiner` might produce inconsistent ranking if the BM25 index is not properly synchronized with the Qdrant store.
-**Mitigation:** Implement a shared `DocumentStore` ID check to ensure that the documents retrieved by both methods are strictly aligned before fusion.
+**Failure Mode:** The `ChatMemoryBuffer` might grow indefinitely if not properly truncated, leading to increased latency and potential token limit errors in the LLM call.
+**Mitigation:** Implement a strict `token_limit` (e.g., 2048 tokens) and use a sliding window approach to prune the oldest messages.
 
 ## Self-Correction
-*Critique:* Simply adding a retriever might bloat the pipeline.
-*Refinement:* I will ensure the `HybridRetriever` is a single, clean component that encapsulates the joiner logic, keeping the pipeline definition declarative and readable. I will also add a logging step to track the "source" of the top-ranked document to verify which retrieval method is winning.
+*Critique:* Simply adding memory might lead to "context pollution" where irrelevant past turns degrade current retrieval accuracy.
+*Refinement:* I will implement a `summarization_mode` within the memory buffer, where the agent periodically summarizes the conversation history into a "System Prompt" context, keeping the active buffer lean.
 
 **Confidence Score: 9/10**
