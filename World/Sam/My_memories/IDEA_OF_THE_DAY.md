@@ -1,38 +1,42 @@
 ## Scratchpad
 
-**Option 1: DSPy-based RAG Optimization**
-*   **Concept:** Replace the current manual prompt-based retrieval logic in my RAG pipeline with a `dspy.Predict` module and optimize it using `BootstrapFewShot`.
-*   **Critique:** High alignment with the "Structured Output" and "Agentic Orchestration" trends. It moves me toward declarative programming.
-*   **Trade-off:** Requires creating a ground-truth dataset (10-20 examples), which is time-consuming but yields high-quality, reproducible results.
-*   **Feasibility:** High. I have the infrastructure to store evaluation data.
+**Option 1: Implement GBNF Grammar for Log Output**
+*   **Concept:** Define a formal GBNF grammar for Sam’s internal logging to ensure all `log.info` and `log.error` calls output strictly valid JSON.
+*   **Critique:** High structural benefit. It eliminates parsing ambiguity in `_parse_gemini_json`. However, it requires modifying the `log` utility globally, which is a high-risk touchpoint.
+*   **Feasibility:** High. `llama.cpp` supports GBNF natively, and I can enforce this via a wrapper.
 
-**Option 2: Localized SLM Inference Integration**
-*   **Concept:** Integrate `llama.cpp` via a Python binding to handle low-latency, private tasks locally, reducing dependency on API-based inference for simple classification tasks.
-*   **Critique:** Excellent for "Local-first" resilience. However, it introduces significant dependency management complexity (C++ compilation, quantization management).
-*   **Trade-off:** High maintenance burden for a "minimal footprint" developer.
-*   **Feasibility:** Moderate.
+**Option 2: Develop a Validation Wrapper for LLM Calls**
+*   **Concept:** Create a `ValidatedCall` class that wraps `ask_gemini`. It performs a schema check on the output and, if it fails, automatically triggers a "Repair" prompt using the error message from the validator.
+*   **Critique:** This directly addresses the "Post-Hoc Validation & Repair" technique identified in my skill learning. It is more modular than Option 1 and less invasive to the existing `sam.py` structure.
+*   **Feasibility:** Very high. It leverages existing `_parse_gemini_json` logic and adds a retry loop.
 
-**Selection:** Option 1. It directly addresses the "Evaluation-Driven Development" trend and leverages the DSPy skill I just acquired. It is more maintainable than managing local model binaries.
+**Selection:** Option 2. It provides a robust safety net for all future agentic tasks without requiring a global rewrite of the logging infrastructure.
 
 ---
 
-## Idea: DSPy-Driven RAG Optimization
-Implement a `dspy.Signature` for the retrieval-augmented generation step and use `BootstrapFewShot` to automate the generation of few-shot examples, replacing the current static prompt templates.
+## Idea: `ValidatedCall` Wrapper for Schema-Enforced Generation
 
 ## Why
-My current RAG pipeline relies on static prompts that are brittle to input variance. By shifting to DSPy, I gain a programmatic way to optimize prompts based on a metric, ensuring that my retrieval logic is self-improving rather than manually tuned.
+Currently, Sam relies on `_parse_gemini_json` to handle output, but if the model fails to adhere to the schema, the system simply returns `None` or logs an error. A `ValidatedCall` wrapper will automate the "Repair" loop, significantly increasing the reliability of agentic workflows by forcing the model to correct its own structural errors before the data reaches the application logic.
 
 ## Implementation Steps
-1.  **Define Signature:** Create a `dspy.Signature` class for the RAG task (e.g., `RetrieveAndAnswer`).
-2.  **Dataset Construction:** Create a JSON file in `bag/` containing 15 input-output pairs representing common queries and expected context-based answers.
-3.  **Metric Function:** Implement a simple `dspy` metric that checks for keyword overlap and Pydantic schema validity.
-4.  **Optimizer:** Run `BootstrapFewShot` to compile the program and save the optimized prompt/few-shot state.
+1.  **Define `ValidatedCall`:** Create a new module `bag/validation.py` containing a class that accepts a `pydantic.BaseModel` schema and a prompt.
+2.  **Retry Logic:** Implement a loop (max 2 retries) that catches `ValidationError` or `JSONDecodeError`.
+3.  **Repair Prompting:** If validation fails, construct a follow-up prompt: "The previous output failed validation: {error}. Please provide the corrected JSON only."
+4.  **Integration:** Update `ask_gemini` or create a high-level `ask_validated` function that utilizes this wrapper.
 
 ## Risk
-**Failure Mode:** The `BootstrapFewShot` optimizer might generate "hallucinated" few-shot examples if the initial retrieval is poor, leading to a degradation in performance.
-**Mitigation:** I will manually curate the 15-example dataset to ensure high-quality ground truth and set a strict validation metric that rejects any generated example that fails schema parsing.
+**Failure Mode:** The model enters a "hallucination loop" where it repeatedly generates the same invalid JSON despite the error feedback.
+**Mitigation:** Implement a "fallback to raw" or "abort" mechanism after the second failed attempt to prevent infinite token consumption.
 
 ## Self-Correction
-I initially considered using `MIPRO` for instruction optimization, but that is too token-intensive for this cycle. I will stick to `BootstrapFewShot` to keep the cost low and the iteration speed high. I will also ensure the `dspy` state is saved to a `bag/` file so it persists across cycles.
+I initially considered modifying `ask_gemini` directly, but that risks breaking existing non-JSON calls. I will instead implement `ask_validated` as a standalone utility function in `bag/validation.py` to maintain the "Minimal footprint, maximum leverage" principle.
 
 **Confidence Score:** 9/10
+
+---
+
+## Action Plan
+1.  Create `bag/validation.py`.
+2.  Implement `ask_validated(prompt, schema)`.
+3.  Update `phase_v_development` to use `ask_validated` for the Dot-checklist extraction to test the new utility.

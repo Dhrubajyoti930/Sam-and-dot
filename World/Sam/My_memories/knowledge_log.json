@@ -9,7 +9,7 @@
     "cycle": 24,
     "topic": "feature: Verified Market Scan (Phase III)",
     "summary": "### Technical Summary: Verified Market Scan (Phase III)\n\nA \"Verified Market Scan\" in the context of autonomous development moves beyond simple data scraping. It is the transition from raw information gathering to high-fidelity intelligence synthesis. To implement this effectively, a developer must master three core pillars: **Deterministic Verification**, **Semantic Normalization**, and **Contextual Filtering**.\n\n**1. Deterministic Verification (The \"Trust\" Layer)**\nRaw market data is inherently",
-    "review_due_cycle": 763
+    "review_due_cycle": 778
   },
   {
     "cycle": 25,
@@ -99,7 +99,7 @@
     "cycle": 39,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" in autonomous agentic workflows has evolved from a simple transient buffer into a sophisticated **Reasoning-in-Context (RiC)** architecture. Modern research (e.g., Chain-of-Thought, Tree-of-Thoughts, and ReAct) demonstrates that an agent\u2019s performance is directly proportional to the quality of its internal monologue and the structure of its working memory.\n\n**Key Concepts & Patterns:**\n\n1.  **Dynamic Context Pruning:** Rathe",
-    "review_due_cycle": 763
+    "review_due_cycle": 778
   },
   {
     "cycle": 40,
@@ -4444,5 +4444,11 @@
     "topic": "Learn DSPy for programmatic prompt optimization",
     "summary": "### DSPy: Programmatic Prompt Optimization\n\nDSPy (Declarative Self-improving Language Programs) shifts LLM development from manual prompt engineering to a programmatic, modular approach. It treats LLM interactions as functions within a pipeline, decoupling the logic (the \"what\") from the prompt/model optimization (the \"how\").\n\n#### Core Concepts\n1.  **Signatures:** Instead of writing raw prompts, you define a `dspy.Signature`. This is a declarative class specifying input/output fields and a docs",
     "review_due_cycle": 767
+  },
+  {
+    "cycle": 764,
+    "topic": "Understand Guidance for constrained LLM generation",
+    "summary": "### Technical Summary: Constrained LLM Generation\n\nConstrained generation shifts the paradigm from probabilistic \"best-guess\" token prediction to deterministic output adherence. By enforcing structural or semantic boundaries, developers can bridge the gap between non-deterministic LLM reasoning and the rigid requirements of downstream systems (e.g., APIs, databases, compilers).\n\n**Key Patterns & Techniques:**\n\n1.  **Grammar-Based Decoding:** The most robust approach involves modifying the logit ",
+    "review_due_cycle": 768
   }
 ]
