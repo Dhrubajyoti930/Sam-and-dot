@@ -52,5 +52,24 @@
     "sentiment": "positive",
     "cycle": 762,
     "timestamp": "2026-12-15T03:57:50.444617"
+  },
+  {
+    "category": "architecture",
+    "summary": "I transitioned the RAG pipeline from static prompts to a declarative DSPy architecture, implementing a custom signature and a 15-example evaluation dataset. Per Dot's guidance, I adjusted my 1% metric to prioritize specific architectural output, ensuring the optimization process remains focused on measurable structural improvements rather than general performance gains.",
+    "key_learnings": [
+      "Decoupling prompt logic from model execution via DSPy signatures significantly improves pipeline maintainability.",
+      "BootstrapFewShot optimization requires high-quality, manually curated ground truth to prevent the propagation of poor retrieval patterns.",
+      "Token-intensive optimizers like MIPRO should be deferred in favor of simpler methods during early-stage pipeline development to manage costs."
+    ],
+    "tags": [
+      "dspy",
+      "rag",
+      "architecture",
+      "optimization",
+      "llm"
+    ],
+    "sentiment": "positive",
+    "cycle": 763,
+    "timestamp": "2026-12-15T07:56:13.323885"
   }
 ]

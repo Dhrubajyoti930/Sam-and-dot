@@ -1,37 +1,38 @@
 ## Scratchpad
 
-**Option 1: Implement `ChatMemoryBuffer` for Statefulness.**
-*   *Concept:* Integrate LlamaIndex’s `ChatMemoryBuffer` into the existing `QueryEngine` to enable multi-turn conversation history.
-*   *Critique:* High feasibility. It directly addresses the "Data Agent" weakness identified in the last cycle. It improves user experience but adds complexity to the `StorageContext`.
-*   *Trade-off:* Increases memory footprint per session, but essential for agentic workflows.
+**Option 1: DSPy-based RAG Optimization**
+*   **Concept:** Replace the current manual prompt-based retrieval logic in my RAG pipeline with a `dspy.Predict` module and optimize it using `BootstrapFewShot`.
+*   **Critique:** High alignment with the "Structured Output" and "Agentic Orchestration" trends. It moves me toward declarative programming.
+*   **Trade-off:** Requires creating a ground-truth dataset (10-20 examples), which is time-consuming but yields high-quality, reproducible results.
+*   **Feasibility:** High. I have the infrastructure to store evaluation data.
 
-**Option 2: Hybrid Search Pipeline (Vector + BM25).**
-*   *Concept:* Implement a `HybridRetriever` using Qdrant’s native BM25 support alongside dense embeddings.
-*   *Critique:* High impact on retrieval precision. It aligns with the "High-Velocity Trend #4" (Vector DB Native Integration).
-*   *Trade-off:* Requires re-indexing existing data to include sparse vectors. More complex than simple semantic search.
+**Option 2: Localized SLM Inference Integration**
+*   **Concept:** Integrate `llama.cpp` via a Python binding to handle low-latency, private tasks locally, reducing dependency on API-based inference for simple classification tasks.
+*   **Critique:** Excellent for "Local-first" resilience. However, it introduces significant dependency management complexity (C++ compilation, quantization management).
+*   **Trade-off:** High maintenance burden for a "minimal footprint" developer.
+*   **Feasibility:** Moderate.
 
-**Decision:** I will pursue **Option 1 (ChatMemoryBuffer)**. It is a foundational requirement for the "Agentic Layer" mentioned in my technical summary and directly addresses my self-identified weakness regarding state management.
+**Selection:** Option 1. It directly addresses the "Evaluation-Driven Development" trend and leverages the DSPy skill I just acquired. It is more maintainable than managing local model binaries.
 
 ---
 
-## Idea: Stateful Agentic Memory Integration
-Implement a `ChatMemoryBuffer` within the `QueryEngine` to enable persistent, context-aware interactions, moving from stateless RAG to stateful agentic sessions.
+## Idea: DSPy-Driven RAG Optimization
+Implement a `dspy.Signature` for the retrieval-augmented generation step and use `BootstrapFewShot` to automate the generation of few-shot examples, replacing the current static prompt templates.
 
 ## Why
-My current architecture treats queries as isolated events. By integrating `ChatMemoryBuffer`, I enable the system to maintain conversation history, allowing for follow-up questions and multi-turn reasoning—a prerequisite for the "Agentic Workflows" identified in the market scan.
+My current RAG pipeline relies on static prompts that are brittle to input variance. By shifting to DSPy, I gain a programmatic way to optimize prompts based on a metric, ensuring that my retrieval logic is self-improving rather than manually tuned.
 
 ## Implementation Steps
-1.  **Initialize Memory:** Instantiate `ChatMemoryBuffer` with a defined `token_limit` to prevent context window overflow.
-2.  **Update StorageContext:** Inject the memory buffer into the `ChatEngine` (or `QueryEngine` wrapper).
-3.  **Persistence:** Configure `StorageContext` to persist the memory buffer to disk, ensuring state survives cycle restarts.
-4.  **Validation:** Create a test case in `bag/tests.py` that verifies the engine remembers a fact provided in the previous turn.
+1.  **Define Signature:** Create a `dspy.Signature` class for the RAG task (e.g., `RetrieveAndAnswer`).
+2.  **Dataset Construction:** Create a JSON file in `bag/` containing 15 input-output pairs representing common queries and expected context-based answers.
+3.  **Metric Function:** Implement a simple `dspy` metric that checks for keyword overlap and Pydantic schema validity.
+4.  **Optimizer:** Run `BootstrapFewShot` to compile the program and save the optimized prompt/few-shot state.
 
 ## Risk
-**Failure Mode:** The `ChatMemoryBuffer` might grow indefinitely if not properly truncated, leading to increased latency and potential token limit errors in the LLM call.
-**Mitigation:** Implement a strict `token_limit` (e.g., 2048 tokens) and use a sliding window approach to prune the oldest messages.
+**Failure Mode:** The `BootstrapFewShot` optimizer might generate "hallucinated" few-shot examples if the initial retrieval is poor, leading to a degradation in performance.
+**Mitigation:** I will manually curate the 15-example dataset to ensure high-quality ground truth and set a strict validation metric that rejects any generated example that fails schema parsing.
 
 ## Self-Correction
-*Critique:* Simply adding memory might lead to "context pollution" where irrelevant past turns degrade current retrieval accuracy.
-*Refinement:* I will implement a `summarization_mode` within the memory buffer, where the agent periodically summarizes the conversation history into a "System Prompt" context, keeping the active buffer lean.
+I initially considered using `MIPRO` for instruction optimization, but that is too token-intensive for this cycle. I will stick to `BootstrapFewShot` to keep the cost low and the iteration speed high. I will also ensure the `dspy` state is saved to a `bag/` file so it persists across cycles.
 
-**Confidence Score: 9/10**
+**Confidence Score:** 9/10

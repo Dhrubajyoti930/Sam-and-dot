@@ -3,7 +3,7 @@
     "cycle": 23,
     "topic": "feature: Spaced Repetition engine (Phase II)",
     "summary": "### Technical Summary: Spaced Repetition Systems (SRS)\n\nA robust Spaced Repetition engine is fundamentally a scheduling algorithm designed to optimize the \"forgetting curve.\" To move beyond naive implementations, one must treat the system as a state machine where the primary input is the user's subjective performance on a retrieval task.\n\n**1. The Algorithm: Beyond SM-2**\nWhile the SuperMemo-2 (SM-2) algorithm is the industry standard for simplicity, it suffers from \"stability-plasticity\" dilemm",
-    "review_due_cycle": 762
+    "review_due_cycle": 777
   },
   {
     "cycle": 24,
@@ -93,7 +93,7 @@
     "cycle": 38,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In modern agentic workflows, the scratchpad serves as the **working memory layer**\u2014a structured, persistent, and queryable workspace that mitigates the context window limitations and reasoning degradation inherent in long-horizon tasks.\n\n**Key Concepts & Patterns:**\n\n1.  **Chain-of-Thought (CoT) Externalizatio",
-    "review_due_cycle": 762
+    "review_due_cycle": 777
   },
   {
     "cycle": 39,
@@ -4438,5 +4438,11 @@
     "topic": "Study LlamaIndex for data framework for LLMs",
     "summary": "### Technical Summary: LlamaIndex Architecture\n\nLlamaIndex serves as the orchestration layer between private data and Large Language Models (LLMs). Unlike simple RAG implementations, it abstracts the complexity of data ingestion, indexing, and retrieval into a unified framework.\n\n**1. Data Ingestion (Loaders & Nodes):**\nLlamaIndex utilizes `DataLoaders` (via LlamaHub) to ingest heterogeneous sources (PDFs, SQL, APIs). The critical unit is the `Node`\u2014a chunk of source data with associated metadat",
     "review_due_cycle": 766
+  },
+  {
+    "cycle": 763,
+    "topic": "Learn DSPy for programmatic prompt optimization",
+    "summary": "### DSPy: Programmatic Prompt Optimization\n\nDSPy (Declarative Self-improving Language Programs) shifts LLM development from manual prompt engineering to a programmatic, modular approach. It treats LLM interactions as functions within a pipeline, decoupling the logic (the \"what\") from the prompt/model optimization (the \"how\").\n\n#### Core Concepts\n1.  **Signatures:** Instead of writing raw prompts, you define a `dspy.Signature`. This is a declarative class specifying input/output fields and a docs",
+    "review_due_cycle": 767
   }
 ]
