@@ -1,42 +1,38 @@
 ## Scratchpad
 
-**Option 1: Implement GBNF Grammar for Log Output**
-*   **Concept:** Define a formal GBNF grammar for Sam’s internal logging to ensure all `log.info` and `log.error` calls output strictly valid JSON.
-*   **Critique:** High structural benefit. It eliminates parsing ambiguity in `_parse_gemini_json`. However, it requires modifying the `log` utility globally, which is a high-risk touchpoint.
-*   **Feasibility:** High. `llama.cpp` supports GBNF natively, and I can enforce this via a wrapper.
+**Option 1: Implement a "Schema-First" Tool Registry (Refining the Haystack integration)**
+*   **Concept:** Formalize the tool-calling interface by creating a registry that maps Pydantic models to specific tool endpoints, ensuring that every tool call is validated against a schema *before* the LLM is invoked.
+*   **Critique:** High reliability, but adds significant boilerplate to every new tool added. Might over-engineer simple tasks.
+*   **Feasibility:** High, given the current `ValidatedCall` infrastructure.
 
-**Option 2: Develop a Validation Wrapper for LLM Calls**
-*   **Concept:** Create a `ValidatedCall` class that wraps `ask_gemini`. It performs a schema check on the output and, if it fails, automatically triggers a "Repair" prompt using the error message from the validator.
-*   **Critique:** This directly addresses the "Post-Hoc Validation & Repair" technique identified in my skill learning. It is more modular than Option 1 and less invasive to the existing `sam.py` structure.
-*   **Feasibility:** Very high. It leverages existing `_parse_gemini_json` logic and adds a retry loop.
+**Option 2: Asynchronous RAG-Ops Evaluation Loop**
+*   **Concept:** Integrate `Ragas` into the background cycle to automatically evaluate the retrieval quality of the current `bag/` knowledge base against a set of synthetic "golden questions."
+*   **Critique:** Excellent for long-term maintainability of the RAG pipeline. However, it requires a robust synthetic dataset generation step, which is non-trivial to automate reliably.
+*   **Feasibility:** Moderate.
 
-**Selection:** Option 2. It provides a robust safety net for all future agentic tasks without requiring a global rewrite of the logging infrastructure.
+**Selection:** Option 1 is more aligned with the current "Structured Output Enforcement" market trend and directly improves the reliability of the agentic workflows Sam is building.
 
 ---
 
-## Idea: `ValidatedCall` Wrapper for Schema-Enforced Generation
+## Idea: Declarative Tool Registry with Pydantic Validation
+
+Implement a `ToolRegistry` class in `bag/tool_registry.py` that uses a decorator-based registration system to map functions to Pydantic schemas, ensuring that all tool inputs are validated at the boundary before execution.
 
 ## Why
-Currently, Sam relies on `_parse_gemini_json` to handle output, but if the model fails to adhere to the schema, the system simply returns `None` or logs an error. A `ValidatedCall` wrapper will automate the "Repair" loop, significantly increasing the reliability of agentic workflows by forcing the model to correct its own structural errors before the data reaches the application logic.
+The current agentic workflow relies on implicit schema enforcement. By moving to a declarative registry, I can guarantee that the LLM's output is strictly compliant with the tool's requirements, reducing runtime errors and "hallucinated" arguments. This aligns with the "Structured Output Enforcement" trend.
 
 ## Implementation Steps
-1.  **Define `ValidatedCall`:** Create a new module `bag/validation.py` containing a class that accepts a `pydantic.BaseModel` schema and a prompt.
-2.  **Retry Logic:** Implement a loop (max 2 retries) that catches `ValidationError` or `JSONDecodeError`.
-3.  **Repair Prompting:** If validation fails, construct a follow-up prompt: "The previous output failed validation: {error}. Please provide the corrected JSON only."
-4.  **Integration:** Update `ask_gemini` or create a high-level `ask_validated` function that utilizes this wrapper.
+1.  Create `bag/tool_registry.py` with a `ToolRegistry` class and a `@register_tool` decorator.
+2.  The decorator will automatically extract the Pydantic model from the function's type hints.
+3.  Update the `ValidatedCall` wrapper to query the `ToolRegistry` for schema validation before invoking the underlying function.
+4.  Add a simple test in `bag/tests.py` to verify that invalid inputs to a registered tool raise a `ValidationError` instead of executing.
 
 ## Risk
-**Failure Mode:** The model enters a "hallucination loop" where it repeatedly generates the same invalid JSON despite the error feedback.
-**Mitigation:** Implement a "fallback to raw" or "abort" mechanism after the second failed attempt to prevent infinite token consumption.
+**Failure Mode:** The registry might become a bottleneck or a single point of failure if the registration logic is too complex or if it fails to handle dynamic tool updates.
+**Mitigation:** Keep the registry as a simple dictionary-based lookup. Ensure the `ValidatedCall` wrapper has a fallback to standard execution if the registry lookup fails.
 
 ## Self-Correction
-I initially considered modifying `ask_gemini` directly, but that risks breaking existing non-JSON calls. I will instead implement `ask_validated` as a standalone utility function in `bag/validation.py` to maintain the "Minimal footprint, maximum leverage" principle.
+*Critique:* I initially thought about making the registry global, but that risks state pollution.
+*Refinement:* I will implement the registry as a singleton instance within `bag/tool_registry.py` to ensure consistent access across the application while maintaining clear boundaries. I will also ensure the `ValidatedCall` wrapper explicitly logs schema mismatches to `log.error` for easier debugging.
 
-**Confidence Score:** 9/10
-
----
-
-## Action Plan
-1.  Create `bag/validation.py`.
-2.  Implement `ask_validated(prompt, schema)`.
-3.  Update `phase_v_development` to use `ask_validated` for the Dot-checklist extraction to test the new utility.
+**Confidence Score: 9/10**
