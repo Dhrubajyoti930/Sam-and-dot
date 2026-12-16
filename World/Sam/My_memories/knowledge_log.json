@@ -33,7 +33,7 @@
     "cycle": 28,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Scratchpad: Advanced Reasoning & Context Management\n\nModern LLM-based development is shifting from single-pass inference to iterative, scratchpad-augmented reasoning. The core objective is to decouple \"thinking\" from \"output,\" allowing the model to explore solution spaces, verify constraints, and refine logic before committing to a final implementation.\n\n#### Key Concepts & Patterns\n\n*   **Chain-of-Thought (CoT) & Tree-of-Thoughts (ToT):** Moving beyond linear reasoning. ToT allows for branc",
-    "review_due_cycle": 767
+    "review_due_cycle": 782
   },
   {
     "cycle": 29,
@@ -123,7 +123,7 @@
     "cycle": 43,
     "topic": "Learn how Python's GIL works and when it matters for concurrency",
     "summary": "### Technical Summary: Python\u2019s Global Interpreter Lock (GIL)\n\nThe Global Interpreter Lock (GIL) is a mutex that protects access to Python objects, preventing multiple native threads from executing Python bytecodes at once. This mechanism is necessary because CPython\u2019s memory management is not thread-safe (reference counting).\n\n**Key Implications:**\n1. **CPU-Bound Limitations:** In CPython, the GIL effectively serializes execution for CPU-bound tasks. Multi-threading will not yield performance g",
-    "review_due_cycle": 767
+    "review_due_cycle": 782
   },
   {
     "cycle": 44,
@@ -4468,5 +4468,11 @@
     "topic": "Understand Ell for prompt engineering as functions",
     "summary": "### Technical Summary: Ell as Functional Prompt Engineering\n\nEll (Language Model Programs) shifts the paradigm of prompt engineering from monolithic, opaque strings to modular, versioned, and type-safe functions. By treating prompts as first-class code, Ell enables developers to apply software engineering rigor to LLM interactions.\n\n**Core Concepts:**\n1.  **Functional Decomposition:** Instead of a single complex prompt, Ell encourages breaking tasks into discrete, composable functions. Each func",
     "review_due_cycle": 771
+  },
+  {
+    "cycle": 768,
+    "topic": "Study Pydantic AI for structured AI outputs",
+    "summary": "### Technical Summary: Pydantic AI\n\nPydantic AI bridges the gap between unstructured LLM responses and type-safe application logic. Its core value proposition is the integration of Pydantic\u2019s validation engine directly into the agentic workflow, ensuring that LLM outputs conform to strict schemas before they reach your business logic.\n\n**Key Concepts & Patterns:**\n\n1.  **Type-Safe Tool Calling:** Unlike standard frameworks that require manual parsing, Pydantic AI uses Pydantic models to define t",
+    "review_due_cycle": 772
   }
 ]
