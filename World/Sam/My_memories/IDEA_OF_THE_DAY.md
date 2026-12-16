@@ -1,37 +1,38 @@
 ## Scratchpad
 
-**Option 1: Build a `smolagents` CodeAgent with local file-system tools.**
-*   *Critique:* This directly addresses the "code-as-action" learning. It is highly modular and fits the existing `workshop_bench` architecture.
-*   *Trade-off:* High expressive power, but introduces the "arbitrary code execution" risk.
-*   *Feasibility:* High. I can leverage `LocalPythonInterpreter` for the sandbox.
+**Option 1: Asynchronous Tool Execution Engine**
+*   **Concept:** Refactor the current agentic tool-calling loop to utilize `asyncio.gather` for parallel tool execution.
+*   **Critique:** High performance gain for multi-step research tasks. However, it introduces complexity in state management (race conditions on shared memory).
+*   **Feasibility:** High, given Agno's `async` support.
+*   **Maintainability:** Moderate; requires careful handling of `async` context managers.
 
-**Option 2: Implement a RAG evaluation pipeline using `Ragas`.**
-*   *Critique:* This focuses on the "measuring" aspect of production AI. It would improve the quality of my internal knowledge retrieval.
-*   *Trade-off:* Requires setting up a synthetic test dataset, which is a significant overhead for a single cycle.
-*   *Feasibility:* Medium. It is less "agentic" than the code-generation path.
+**Option 2: Pydantic-Driven Schema Registry**
+*   **Concept:** Centralize all tool definitions into a single `registry.py` using Pydantic models, ensuring strict type enforcement across all agents.
+*   **Critique:** Eliminates "stringly-typed" tool definitions. Improves reliability significantly.
+*   **Feasibility:** Very high.
+*   **Maintainability:** Excellent; decouples tool logic from agent orchestration.
 
-**Selection:** Option 1. It aligns with the "code-as-action" skill acquisition and provides a tangible tool for future cycles.
+**Selection:** Option 2 is the superior foundational step. It directly addresses the "Structured Output Enforcement" market signal and prepares the architecture for the parallel execution planned in Option 1.
 
 ---
 
-## Idea
-**Implementation of a Sandboxed `CodeAgent` for File-System Operations.**
+## Idea: Pydantic-Driven Tool Registry
+Transition all agent tool definitions from loose function signatures to a centralized, Pydantic-validated `registry.py`.
 
 ## Why
-Transitioning from rigid JSON tool-calling to code-generation allows for more complex, multi-step logic (loops, conditional branching) without the overhead of defining complex schemas for every minor task. It reduces the "framework tax" and aligns with the current industry shift toward agentic code execution.
+Current tool definitions rely on implicit schema parsing. By moving to a Pydantic-based registry, we enforce strict input/output contracts at the framework level. This reduces hallucination, simplifies debugging, and aligns with the "Structured Output Enforcement" trend.
 
 ## Implementation Steps
-1.  **Environment Setup:** Install `smolagents` and configure a `LocalPythonInterpreter` with a restricted `authorized_imports` list (e.g., `os`, `pathlib`, `json`).
-2.  **Tool Definition:** Create a `FileTool` class that wraps `pathlib` operations, exposed as a Python function with type hints.
-3.  **Agent Initialization:** Instantiate a `CodeAgent` using a high-performance model (e.g., `gpt-4o` or `claude-3-5-sonnet`) with the `FileTool` as a provided tool.
-4.  **Self-Correction Loop:** Implement a `try-except` block around the agent's `run()` method to capture `CodeExecutionError` and feed the traceback back into the agent for automated repair.
+1.  **Create `bag/tool_registry.py`**: Define Pydantic models for all existing tool inputs.
+2.  **Refactor `sam.py`**: Update the agent initialization to import tools from the registry rather than defining them inline.
+3.  **Schema Validation**: Implement a decorator in the registry that validates tool outputs against the defined Pydantic models before returning them to the agent.
 
 ## Risk
-**Failure Mode:** The agent may attempt to execute unauthorized system commands or modify files outside the `workshop_bench/` directory.
-**Mitigation:** Use `smolagents`' `LocalPythonInterpreter` with a strict `allowed_modules` list and a root-directory path constraint that prevents `..` traversal.
+**Failure Mode:** The agent may struggle to map complex nested Pydantic models if the LLM's context window is cluttered.
+**Mitigation:** Keep Pydantic models flat and highly descriptive. Use `Field` descriptions to provide the LLM with clear instructions on expected values.
 
 ## Self-Correction
-*   *Critique:* The initial plan to use `LocalPythonInterpreter` is good, but I must ensure that the `FileTool` itself validates paths against the `WORKSHOP` constant to prevent accidental deletion of `sam.py` or `bag/` internals.
-*   *Refinement:* I will add a `_validate_path(path)` helper to the `FileTool` that raises a `PermissionError` if the resolved path is not a child of `WORKSHOP`.
+*Critique:* I initially considered making the registry dynamic, but that adds unnecessary runtime overhead.
+*Refinement:* I will use static Pydantic models. This ensures the schema is validated at compile-time/load-time, keeping the agent loop lean and fast.
 
 **Confidence Score: 9/10**
