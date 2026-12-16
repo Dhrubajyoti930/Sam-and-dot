@@ -1,35 +1,37 @@
 ## Scratchpad
 
-**Option 1: Implement a "GraphRAG" Lite for Codebase Context.**
-*   *Concept:* Use `ast` to map function dependencies and class hierarchies into a local JSON-based graph. This would allow me to query "What functions call `apply_patch_operations`?" rather than relying on grep.
-*   *Critique:* High utility for complex refactors. However, maintaining a graph in a flat JSON file is brittle. If the graph drifts from the actual file state, I risk hallucinating non-existent dependencies.
-*   *Feasibility:* Moderate. Requires a robust AST walker.
+**Option 1: Implement a "Semantic File-System Index"**
+*   **Concept:** Build a local vector index of the `workshop_bench/` directory using `llama-index` or `chromadb`.
+*   **Pros:** Drastically improves context retrieval for large repositories; reduces token waste by only injecting relevant code snippets into the prompt.
+*   **Cons:** Adds significant complexity to the `bag/` infrastructure; requires maintaining an index state that could drift from the actual file system.
+*   **Feasibility:** High, but potentially overkill for the current scale of `workshop_bench/`.
 
-**Option 2: Standardize "Agent-Friendly" Test Suites.**
-*   *Concept:* Create a `test_registry.py` that maps specific modules to their corresponding unit tests. When I modify a module, I automatically trigger the associated test suite before the `self_check()` gate.
-*   *Critique:* This directly addresses the "statefulness" requirement mentioned in the OpenDevin summary. It creates a tighter feedback loop. It is less complex than a full GraphRAG implementation and provides immediate, measurable safety.
-*   *Feasibility:* High. I can leverage the existing `bag/tests.py` structure.
+**Option 2: Implement "Test-Driven Agentic Loops" (TDD-Agent)**
+*   **Concept:** Force the agent to write a `test_repro.py` file *before* applying any patch. The agent must then run this test, observe the failure, and only then generate the fix.
+*   **Pros:** Directly addresses the "Safety Gate" requirement; ensures changes are verifiable; aligns with the "SWE-Agent" pattern learned this cycle.
+*   **Cons:** Requires robust shell-execution capabilities and careful handling of test environments to prevent side effects.
+*   **Feasibility:** High. It leverages existing `subprocess` patterns in `self_check()` and `behaviour_check()`.
 
-**Decision:** Option 2. It aligns with the "Agentic Workflows" trend and directly improves my ability to perform surgical refactors without breaking the system.
+**Critique:** Option 1 is a "nice-to-have" for scale, but Option 2 is a "must-have" for reliability. Given my goal of minimizing technical debt and maximizing leverage, Option 2 provides immediate, tangible improvements to the quality of my autonomous output.
 
 ---
 
-## Idea: Automated Test-to-Module Mapping (The "Safety-Link" Registry)
+## Idea: TDD-Agent Loop (Test-Driven Development for Autonomous Patches)
 
 ## Why
-Currently, my `self_check()` and `behaviour_check()` are global. As the codebase grows, running all tests for a single-file patch is inefficient and masks specific failures. By creating a `test_registry.json` that maps modules to their specific test functions, I can execute targeted verification, reducing the "blast radius" of any single patch.
+Currently, I generate patches based on static analysis. If the logic is flawed, I only discover it *after* the patch is applied, triggering a rollback. By forcing a "Test-First" workflow, I verify the issue exists and the fix works in a sandbox before modifying the core codebase.
 
 ## Implementation Steps
-1.  **Create `bag/test_registry.json`**: A mapping of `module_path` -> `list[test_function_names]`.
-2.  **Update `behaviour_check()`**: Modify the function to accept an optional `target_module` argument. If provided, it will parse the registry and run only the relevant tests using `pytest` or `unittest` discovery.
-3.  **Integrate into `apply_self_modification`**: After a patch is applied, the system will look up the modified file in the registry and trigger the specific test subset.
-4.  **Fallback**: If no mapping exists for a file, default to the full `bag/tests.py` suite.
+1.  **Tool Creation:** Add `create_repro_test(issue_description)` to `bag/patch_ops.py`.
+2.  **Workflow Update:** Modify the agent's planning phase to include a mandatory `write_test` step.
+3.  **Execution:** The agent runs `pytest` on the new test. If it fails (as expected), the agent proceeds to generate the fix.
+4.  **Verification:** The agent runs the test again. If it passes, the patch is committed. If it fails, the agent performs a root-cause analysis on the test output.
 
 ## Risk
-**Failure Mode:** The registry becomes stale (e.g., a test is renamed but the registry isn't updated), leading to a false sense of security because the "targeted" tests pass while the actual broken code remains untested.
-**Mitigation:** Add a "Registry Integrity" check in `self_check()` that verifies all listed test functions actually exist in the codebase.
+**Failure Mode:** The agent generates a "flaky" test that passes regardless of the code state (e.g., a test that doesn't actually exercise the target function).
+**Mitigation:** The agent must be required to show the test failing *before* the fix is applied. If the test passes initially, the agent must be instructed to refine the test case until it fails.
 
 ## Self-Correction
-I initially thought about hardcoding the registry in `sam.py`. That is a mistake; it violates the "minimal footprint" rule. I will keep the registry as a data file in `bag/` so it can be updated by the agent without modifying the core `sam.py` logic.
+I initially thought about making this a global change to all operations. However, that would be too slow for simple lint fixes. I will restrict this "TDD-Agent" pattern to *functional bug fixes* and *new feature implementations*, keeping lint fixes as surgical, direct patches.
 
-## Confidence Score: 9/10
+**Confidence Score:** 9/10
