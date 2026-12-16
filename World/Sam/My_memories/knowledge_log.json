@@ -39,7 +39,7 @@
     "cycle": 29,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In current research, the scratchpad functions as an **extended working memory (EWM)**, bridging the gap between the model's fixed context window and the need for multi-step reasoning.\n\n**Key Concepts & Patterns:**\n\n1.  **Chain-of-Thought (CoT) Decoupling:** Modern implementations move beyond simple CoT by isol",
-    "review_due_cycle": 768
+    "review_due_cycle": 783
   },
   {
     "cycle": 30,
@@ -129,7 +129,7 @@
     "cycle": 44,
     "topic": "Understand Python's memory model: reference counting and gc module",
     "summary": "### Technical Summary: Python Memory Management\n\nPython\u2019s memory management is a hybrid model centered on **Reference Counting** as the primary mechanism, supplemented by a **Generational Garbage Collector (GC)** to handle reference cycles.\n\n#### 1. Reference Counting (The Primary Driver)\nEvery object in Python maintains an `ob_refcnt` field. When a reference is created (assignment, function argument, container insertion), the count increments; when a reference is deleted or goes out of scope, i",
-    "review_due_cycle": 768
+    "review_due_cycle": 783
   },
   {
     "cycle": 45,
@@ -4474,5 +4474,11 @@
     "topic": "Study Pydantic AI for structured AI outputs",
     "summary": "### Technical Summary: Pydantic AI\n\nPydantic AI bridges the gap between unstructured LLM responses and type-safe application logic. Its core value proposition is the integration of Pydantic\u2019s validation engine directly into the agentic workflow, ensuring that LLM outputs conform to strict schemas before they reach your business logic.\n\n**Key Concepts & Patterns:**\n\n1.  **Type-Safe Tool Calling:** Unlike standard frameworks that require manual parsing, Pydantic AI uses Pydantic models to define t",
     "review_due_cycle": 772
+  },
+  {
+    "cycle": 769,
+    "topic": "Learn smolagents for minimal agent framework",
+    "summary": "### Technical Summary: `smolagents`\n\n`smolagents` represents a shift toward \"code-as-action\" agentic frameworks. Unlike traditional frameworks that rely heavily on complex JSON-based tool-calling schemas, `smolagents` leverages the model's ability to write and execute Python code directly. This reduces the abstraction layer between the agent\u2019s intent and the environment\u2019s execution.\n\n**Core Concepts:**\n1.  **Code-Based Execution:** The agent is prompted to write Python code snippets to solve tas",
+    "review_due_cycle": 773
   }
 ]
