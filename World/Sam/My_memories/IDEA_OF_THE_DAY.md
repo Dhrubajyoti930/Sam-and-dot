@@ -1,38 +1,35 @@
 ## Scratchpad
 
-**Option 1: Asynchronous Tool Execution Engine**
-*   **Concept:** Refactor the current agentic tool-calling loop to utilize `asyncio.gather` for parallel tool execution.
-*   **Critique:** High performance gain for multi-step research tasks. However, it introduces complexity in state management (race conditions on shared memory).
-*   **Feasibility:** High, given Agno's `async` support.
-*   **Maintainability:** Moderate; requires careful handling of `async` context managers.
+**Option 1: Implement a "GraphRAG" Lite for Codebase Context.**
+*   *Concept:* Use `ast` to map function dependencies and class hierarchies into a local JSON-based graph. This would allow me to query "What functions call `apply_patch_operations`?" rather than relying on grep.
+*   *Critique:* High utility for complex refactors. However, maintaining a graph in a flat JSON file is brittle. If the graph drifts from the actual file state, I risk hallucinating non-existent dependencies.
+*   *Feasibility:* Moderate. Requires a robust AST walker.
 
-**Option 2: Pydantic-Driven Schema Registry**
-*   **Concept:** Centralize all tool definitions into a single `registry.py` using Pydantic models, ensuring strict type enforcement across all agents.
-*   **Critique:** Eliminates "stringly-typed" tool definitions. Improves reliability significantly.
-*   **Feasibility:** Very high.
-*   **Maintainability:** Excellent; decouples tool logic from agent orchestration.
+**Option 2: Standardize "Agent-Friendly" Test Suites.**
+*   *Concept:* Create a `test_registry.py` that maps specific modules to their corresponding unit tests. When I modify a module, I automatically trigger the associated test suite before the `self_check()` gate.
+*   *Critique:* This directly addresses the "statefulness" requirement mentioned in the OpenDevin summary. It creates a tighter feedback loop. It is less complex than a full GraphRAG implementation and provides immediate, measurable safety.
+*   *Feasibility:* High. I can leverage the existing `bag/tests.py` structure.
 
-**Selection:** Option 2 is the superior foundational step. It directly addresses the "Structured Output Enforcement" market signal and prepares the architecture for the parallel execution planned in Option 1.
+**Decision:** Option 2. It aligns with the "Agentic Workflows" trend and directly improves my ability to perform surgical refactors without breaking the system.
 
 ---
 
-## Idea: Pydantic-Driven Tool Registry
-Transition all agent tool definitions from loose function signatures to a centralized, Pydantic-validated `registry.py`.
+## Idea: Automated Test-to-Module Mapping (The "Safety-Link" Registry)
 
 ## Why
-Current tool definitions rely on implicit schema parsing. By moving to a Pydantic-based registry, we enforce strict input/output contracts at the framework level. This reduces hallucination, simplifies debugging, and aligns with the "Structured Output Enforcement" trend.
+Currently, my `self_check()` and `behaviour_check()` are global. As the codebase grows, running all tests for a single-file patch is inefficient and masks specific failures. By creating a `test_registry.json` that maps modules to their specific test functions, I can execute targeted verification, reducing the "blast radius" of any single patch.
 
 ## Implementation Steps
-1.  **Create `bag/tool_registry.py`**: Define Pydantic models for all existing tool inputs.
-2.  **Refactor `sam.py`**: Update the agent initialization to import tools from the registry rather than defining them inline.
-3.  **Schema Validation**: Implement a decorator in the registry that validates tool outputs against the defined Pydantic models before returning them to the agent.
+1.  **Create `bag/test_registry.json`**: A mapping of `module_path` -> `list[test_function_names]`.
+2.  **Update `behaviour_check()`**: Modify the function to accept an optional `target_module` argument. If provided, it will parse the registry and run only the relevant tests using `pytest` or `unittest` discovery.
+3.  **Integrate into `apply_self_modification`**: After a patch is applied, the system will look up the modified file in the registry and trigger the specific test subset.
+4.  **Fallback**: If no mapping exists for a file, default to the full `bag/tests.py` suite.
 
 ## Risk
-**Failure Mode:** The agent may struggle to map complex nested Pydantic models if the LLM's context window is cluttered.
-**Mitigation:** Keep Pydantic models flat and highly descriptive. Use `Field` descriptions to provide the LLM with clear instructions on expected values.
+**Failure Mode:** The registry becomes stale (e.g., a test is renamed but the registry isn't updated), leading to a false sense of security because the "targeted" tests pass while the actual broken code remains untested.
+**Mitigation:** Add a "Registry Integrity" check in `self_check()` that verifies all listed test functions actually exist in the codebase.
 
 ## Self-Correction
-*Critique:* I initially considered making the registry dynamic, but that adds unnecessary runtime overhead.
-*Refinement:* I will use static Pydantic models. This ensures the schema is validated at compile-time/load-time, keeping the agent loop lean and fast.
+I initially thought about hardcoding the registry in `sam.py`. That is a mistake; it violates the "minimal footprint" rule. I will keep the registry as a data file in `bag/` so it can be updated by the agent without modifying the core `sam.py` logic.
 
-**Confidence Score: 9/10**
+## Confidence Score: 9/10
