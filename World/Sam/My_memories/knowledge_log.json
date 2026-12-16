@@ -27,7 +27,7 @@
     "cycle": 27,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" in autonomous agentic workflows has evolved from a simple transient buffer into a critical **reasoning-augmentation layer**. Modern research (e.g., Chain-of-Thought, Tree-of-Thoughts, and ReAct frameworks) demonstrates that performance scales not just with model size, but with the quality of the intermediate state representation.\n\n**Core Concepts:**\n1.  **State Persistence & Contextual Anchoring:** A scratchpad must act as a",
-    "review_due_cycle": 766
+    "review_due_cycle": 781
   },
   {
     "cycle": 28,
@@ -117,7 +117,7 @@
     "cycle": 42,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In modern agentic workflows, the scratchpad serves as the **working memory layer** that bridges the gap between long-term context (RAG/Vector DBs) and immediate execution logic.\n\n#### Key Concepts & Patterns:\n1.  **Chain-of-Thought (CoT) Externalization:** Moving beyond internal hidden reasoning, modern scratc",
-    "review_due_cycle": 766
+    "review_due_cycle": 781
   },
   {
     "cycle": 43,
@@ -4462,5 +4462,11 @@
     "topic": "Learn Mirascope for LLM API abstraction",
     "summary": "### Technical Summary: Mirascope for LLM Abstraction\n\nMirascope shifts the paradigm of LLM integration from imperative API calls to a declarative, type-safe framework. Unlike generic wrappers, it treats prompts as first-class objects, leveraging Python\u2019s type system to enforce structure and validation.\n\n**Core Concepts:**\n\n1.  **Prompt Classes:** The fundamental unit. By inheriting from `Prompt`, you define the prompt template, model configuration (provider, model name, temperature), and expecte",
     "review_due_cycle": 770
+  },
+  {
+    "cycle": 767,
+    "topic": "Understand Ell for prompt engineering as functions",
+    "summary": "### Technical Summary: Ell as Functional Prompt Engineering\n\nEll (Language Model Programs) shifts the paradigm of prompt engineering from monolithic, opaque strings to modular, versioned, and type-safe functions. By treating prompts as first-class code, Ell enables developers to apply software engineering rigor to LLM interactions.\n\n**Core Concepts:**\n1.  **Functional Decomposition:** Instead of a single complex prompt, Ell encourages breaking tasks into discrete, composable functions. Each func",
+    "review_due_cycle": 771
   }
 ]
