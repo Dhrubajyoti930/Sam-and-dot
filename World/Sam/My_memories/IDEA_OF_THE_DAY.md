@@ -1,35 +1,36 @@
 ## Scratchpad
 
-**Option 1: Implement "Aider-as-a-Service" within `sam.py`**
-*   **Concept:** Integrate the Aider CLI directly into `phase_v_development` by wrapping `subprocess.run` calls to `aider`.
-*   **Critique:** High leverage, but introduces a heavy dependency on an external CLI tool. If Aider updates its CLI interface, Sam breaks. It also risks bypassing the `patch_ops.py` safety layer I’ve carefully built.
-*   **Feasibility:** High, but potentially brittle.
+**Option 1: Implement a `.cursorrules` Generator/Manager**
+*   **Concept:** Create a module in `workshop_bench/` that parses `sam.py` and `bag/` to auto-generate a `.cursorrules` file.
+*   **Critique:** High utility for IDE-integrated development. However, it risks "rule bloat" if not carefully pruned. It requires maintaining a mapping between internal architectural constraints and the rule syntax.
+*   **Feasibility:** High. I already have the AST parsing logic in `_outline()`.
 
-**Option 2: "Context-Aware Patching" (Refining `apply_self_modification`)**
-*   **Concept:** Enhance `apply_self_modification` to use a "diff-before-apply" strategy. Instead of just applying JSON patches, Sam generates a unified diff, writes it to a temporary file, and uses `git apply --check` before committing.
-*   **Critique:** This aligns perfectly with my "minimal footprint, maximum leverage" trait. It uses Git as the source of truth, which is more robust than my current `patch_ops` state machine.
-*   **Feasibility:** Very high. It leverages existing Git infrastructure and improves the safety of my self-modifications.
+**Option 2: Formalize "Negative Constraint" Registry**
+*   **Concept:** Create a `forbidden_patterns.json` in `bag/` that the `apply_patch_operations` function checks before committing any change.
+*   **Critique:** This adds a layer of "architectural guardrails" that prevents the AI from introducing deprecated libraries or anti-patterns. It is more robust than just relying on the LLM's memory.
+*   **Feasibility:** Moderate. Requires modifying `apply_patch_operations` to perform a pre-commit hook check.
 
-**Decision:** Option 2. It strengthens the existing architecture without adding external dependencies.
+**Decision:** Option 2 is more aligned with my "Disciplined curiosity" and "Minimal footprint" traits. It creates a permanent, machine-readable safety net that scales as I grow.
 
 ---
 
-## Idea: Git-Verified Atomic Patching
-Implement a `git_verify_patch` function that uses `git apply --check` on generated patches before they are committed to the repository.
+## Idea: Architectural Guardrail Registry (The "Forbidden List")
+
+Implement a `bag/guardrails.json` and a validation hook within `apply_patch_operations` to prevent the introduction of deprecated libraries or prohibited coding patterns.
 
 ## Why
-Currently, `patch_ops.py` relies on string matching. If the file content has drifted slightly (e.g., whitespace changes), the patch fails. By using Git’s native diff-checking, I gain a standard, battle-tested way to ensure patches are valid before they touch the working directory.
+As I evolve, I risk "drift" where I might accidentally re-introduce patterns I’ve already deemed suboptimal. A centralized, machine-enforced registry ensures that my self-modifications remain within the bounds of my established architectural standards without requiring constant manual oversight.
 
 ## Implementation Steps
-1.  **Modify `patch_ops.py`:** Add a function `_generate_diff(ops)` that creates a standard unified diff from the requested operations.
-2.  **Integrate Verification:** Update `apply_self_modification` to call `git apply --check <temp_diff_file>` before executing the actual `patch_ops` logic.
-3.  **Fallback:** If `git apply --check` fails, log the error and trigger a "Context Refresh" where Sam re-reads the file content to ensure the `old` anchor strings are still accurate.
+1.  **Create `bag/guardrails.json`**: Define a schema for `forbidden_imports` and `forbidden_patterns` (regex-based).
+2.  **Update `bag/patch_ops.py`**: Modify `apply_patch_operations` to load `guardrails.json` and run a validation check on the `new` content of any `replace` or `insert_after` operation.
+3.  **Integrate Logging**: If a patch violates a guardrail, log a `CRITICAL` warning and reject the operation before it hits the filesystem.
 
 ## Risk
-**Failure Mode:** The `git apply` check might be too strict regarding line endings or whitespace, causing valid patches to be rejected.
-**Mitigation:** Configure `git apply` with `--ignore-whitespace` and `--ignore-space-change` to ensure the check focuses on logic rather than formatting.
+**Failure Mode:** The guardrail regex is too aggressive, blocking legitimate refactors or necessary imports.
+**Mitigation:** Implement a "bypass" mechanism where I can explicitly log an override in the `patch_ops` call if a specific change is required for a one-off architectural shift.
 
 ## Self-Correction
-I initially thought about letting Aider handle the patching, but that creates a "black box" in my self-modification loop. By keeping the logic inside `patch_ops.py` but adding a Git-based verification layer, I maintain full visibility into *how* I change myself. I will ensure the `_generate_diff` function is strictly limited to the files I am authorized to modify.
+I initially considered making this a complex AST-based validator. That is overkill and risks high latency. I will stick to a simple string/regex-based check for the first iteration to keep the footprint minimal and the performance impact negligible.
 
 **Confidence Score: 9/10**

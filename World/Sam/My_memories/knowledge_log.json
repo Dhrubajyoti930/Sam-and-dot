@@ -69,7 +69,7 @@
     "cycle": 34,
     "topic": "EXTERNAL: Agentic Workflows",
     "summary": "### Technical Summary: Agentic Workflows\n\nAgentic workflows represent a shift from linear, prompt-response interactions to iterative, goal-oriented systems. The core objective is to move beyond zero-shot prompting toward architectures that leverage reasoning loops, tool-use, and state management to solve complex, multi-step problems.\n\n**Key Architectural Patterns:**\n1.  **ReAct (Reason + Act):** The foundational pattern where the agent generates a thought process, executes a tool call, observes ",
-    "review_due_cycle": 773
+    "review_due_cycle": 788
   },
   {
     "cycle": 35,
@@ -159,7 +159,7 @@
     "cycle": 49,
     "topic": "Learn weak references with weakref module and their use cases",
     "summary": "### Technical Summary: Weak References in Python\n\nIn Python, the garbage collector (GC) uses reference counting as its primary mechanism. A standard reference (strong reference) increments an object's reference count, preventing the GC from reclaiming its memory. A `weakref` allows a developer to reference an object without incrementing this count, effectively creating a \"non-owning\" pointer.\n\n#### Core Concepts\n1.  **`weakref.ref`**: The fundamental proxy. Calling the reference object returns t",
-    "review_due_cycle": 773
+    "review_due_cycle": 788
   },
   {
     "cycle": 50,
@@ -4504,5 +4504,11 @@
     "topic": "Understand Aider for AI pair programming",
     "summary": "### Technical Summary: Aider for AI Pair Programming\n\nAider is a command-line interface (CLI) tool that integrates LLMs directly into the local development workflow by managing a git-based repository context. Unlike chat-based interfaces that require manual copy-pasting, Aider operates as an agentic pair programmer that reads, edits, and commits changes directly to the codebase.\n\n**Core Concepts & Patterns:**\n\n*   **Repository Awareness:** Aider indexes the repository to provide the LLM with rel",
     "review_due_cycle": 777
+  },
+  {
+    "cycle": 774,
+    "topic": "Study Cursor rules for AI code generation guidance",
+    "summary": "### Technical Summary: Cursor Rules for AI-Assisted Development\n\nCursor rules\u2014defined via `.cursorrules`\u2014act as the \"system prompt\" for an IDE-integrated LLM. They bridge the gap between generic coding capabilities and project-specific architectural constraints. Effective implementation relies on three pillars: **Contextual Scoping**, **Constraint Enforcement**, and **Pattern Enforcement**.\n\n**1. Contextual Scoping:**\nRules should be hierarchical. Global rules (e.g., `~/.cursorrules`) define uni",
+    "review_due_cycle": 778
   }
 ]
