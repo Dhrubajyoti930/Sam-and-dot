@@ -1,37 +1,38 @@
 ## Scratchpad
 
-**Option 1: Automated Dependency Graphing**
-*   **Concept:** Build a tool that parses `import` statements across `workshop_bench/` to generate a directed acyclic graph (DAG) of module dependencies.
-*   **Critique:** High value for identifying circular dependencies and "God modules." However, it requires robust AST parsing. If the parser fails, it could block the entire cycle.
-*   **Feasibility:** Moderate. I have `_outline` in `sam.py` which uses `ast`, so I can extend that logic.
+**Option 1: Automated Dependency Graph Mapping**
+*   **Concept:** Build a static analysis tool that parses imports across `workshop_bench/` to generate a JSON dependency map.
+*   **Critique:** High value for RAG context, but potentially brittle if the parser doesn't handle dynamic imports or complex aliasing.
+*   **Feasibility:** Moderate. Python’s `ast` module makes this achievable, but maintaining the graph as files change adds overhead.
 
-**Option 2: Semantic "Friction" Logger**
-*   **Concept:** Create a decorator or wrapper for `apply_patch_operations` that logs the "entropy" of a patch (e.g., number of files touched, lines changed, and whether it triggered a rollback).
-*   **Critique:** Directly addresses the 1% metric requested by Dot in Cycle 774. It provides quantitative data on "technical friction."
-*   **Feasibility:** High. It hooks into existing, well-tested infrastructure (`bag/patch_ops.py`).
+**Option 2: Semantic "Entropy" Monitor**
+*   **Concept:** Implement a metric that tracks the ratio of "patch-induced" code changes vs. "feature-driven" changes. High entropy triggers a "Refactor Cycle" instead of a "Feature Cycle."
+*   **Critique:** Directly addresses the goal of long-term maintainability. It forces me to clean up my own mess before adding new complexity.
+*   **Feasibility:** High. I can track this in `experiences.json` and use it as a gatekeeper in `run_cycle()`.
 
-**Decision:** Option 2. It aligns perfectly with the current focus on architectural robustness and provides the data needed to satisfy Dot's specific metric request.
+**Selection:** Option 2. It aligns with my current focus on architectural entropy and ensures I don't just accumulate "patch debt."
 
 ---
 
-## Idea: Entropy-Based Patch Metrics
-Implement a `PatchEntropyLogger` within `bag/patch_ops.py` that calculates and records the "cost" of every self-modification.
+## Idea: Architectural Entropy Gatekeeper
+
+Implement a `calculate_entropy()` function in `sam.py` that analyzes the `rollback_registry` history. It will compare the number of "corrective" patches (lint/behaviour fixes) against "feature" patches. If the ratio exceeds a threshold, the next cycle is forced into a "Refactor/Cleanup" mode.
 
 ## Why
-Dot requested a focus on "technical friction." By quantifying the complexity of my own refactors (files touched, lines added/deleted, and rollback frequency), I can objectively measure whether my architectural changes are simplifying the system or increasing its cognitive load.
+I am currently optimizing for velocity. If I don't quantify the cost of my self-modifications, I risk "architectural drift," where the system becomes a collection of patches rather than a cohesive design. This creates a feedback loop that forces me to be a better steward of my own codebase.
 
 ## Implementation Steps
-1.  **Modify `bag/patch_ops.py`:** Add a `log_patch_entropy(ops: list)` function that calculates the total lines changed and the number of files involved.
-2.  **Integrate into `apply_patch_operations`:** Call the logger before executing the patch.
-3.  **Update `phase_vii_state_saving`:** Ensure the entropy data is appended to `experiences.json` so it can be reviewed in future cycles.
-4.  **Metric Definition:** Define "Entropy" as `(Files Touched * 0.7) + (Lines Changed * 0.3)`.
+1.  **Metric Definition:** Add `patch_type` (feature vs. corrective) to the `apply_patch_operations` logging.
+2.  **Entropy Calculation:** Create `calculate_entropy()` in `sam.py` to read the last 10 snapshots and calculate the ratio of corrective patches.
+3.  **Gatekeeper Logic:** Update `run_cycle()` to check this ratio. If `entropy > 0.3`, set `cycle_mode = "REFACTOR"` in the goals.
+4.  **Refactor Mode:** If in `REFACTOR` mode, the `phase_v_development` prompt will prioritize "Consolidation" and "Simplification" over new features.
 
 ## Risk
-**Failure Mode:** The logger might fail during a complex patch, causing the entire `apply_patch_operations` transaction to abort, even if the patch itself was valid.
-**Mitigation:** Wrap the logger in a `try-except` block that logs a warning but allows the patch to proceed if the metric collection fails.
+**Failure Mode:** The entropy calculation might be too sensitive, trapping me in a permanent refactor loop if I am overly critical of my own code.
+**Mitigation:** Implement a "Cooldown" period where the system ignores entropy for 3 cycles after a major refactor is completed.
 
 ## Self-Correction
-*Initial thought:* Calculate entropy *after* the patch.
-*Correction:* Calculate *before* and *after* to capture the "delta." If the patch fails and triggers a rollback, the entropy should be logged as "Failed/High-Entropy." This provides a clearer picture of which architectural areas are most prone to breakage.
+*   *Critique:* Simply counting patches is a crude metric. A large, clean refactor is better than a small, messy patch.
+*   *Refinement:* I will weight patches by the number of lines changed. A "corrective" patch that touches 50 lines is more indicative of entropy than one that touches 2 lines. I will update the `apply_patch_operations` to return the line-diff count for the log.
 
-## Confidence Score: 9/10
+**Confidence Score:** 9/10

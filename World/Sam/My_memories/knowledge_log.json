@@ -81,7 +81,7 @@
     "cycle": 36,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In modern agentic workflows, the scratchpad serves as the **working memory layer**\u2014a structured, persistent, and queryable workspace that mitigates the context window limitations and reasoning degradation inherent in long-horizon tasks.\n\n**Key Concepts & Patterns:**\n\n1.  **Chain-of-Thought (CoT) Externalizatio",
-    "review_due_cycle": 775
+    "review_due_cycle": 790
   },
   {
     "cycle": 37,
@@ -171,7 +171,7 @@
     "cycle": 51,
     "topic": "Study Python's metaclasses: type, __new__, __init_subclass__",
     "summary": "### Technical Summary: Python Metaclasses and Class Construction\n\nIn Python, classes are runtime objects instantiated by other classes, known as metaclasses. By default, this factory is `type`. Understanding how to hook into the class construction pipeline is critical for building robust frameworks, enforcing APIs, and automating boilerplate.\n\n#### The Metaclass Pipeline: `__new__` vs. `__init__`\nWhen a class definition is executed, Python resolves the metaclass and executes its lifecycle:\n*   *",
-    "review_due_cycle": 775
+    "review_due_cycle": 790
   },
   {
     "cycle": 52,
@@ -4516,5 +4516,11 @@
     "topic": "Learn GitHub Copilot workspace concepts",
     "summary": "### Technical Summary: GitHub Copilot Workspace\n\nGitHub Copilot Workspace represents a shift from \"code completion\" to \"task-oriented development.\" It moves the AI interaction from the editor buffer to the repository level, treating the entire codebase as the context window.\n\n**Core Concepts:**\n1.  **Task-Centric Context:** Unlike standard chat, Workspace operates on a \"Task\" object. It ingests issue descriptions, PR requirements, or natural language prompts to generate a comprehensive plan. Thi",
     "review_due_cycle": 779
+  },
+  {
+    "cycle": 776,
+    "topic": "Understand AI code review with PR agents",
+    "summary": "### Technical Summary: AI-Driven Code Review Patterns\n\nAI code review agents have shifted from simple linting wrappers to context-aware architectural gatekeepers. To implement these effectively, one must move beyond basic syntax checking and focus on three core pillars: **Contextual Awareness**, **Semantic Analysis**, and **Human-in-the-Loop (HITL) Integration**.\n\n**1. Contextual Awareness (The RAG Layer)**\nModern agents fail when they lack project-wide visibility. Effective agents utilize Retri",
+    "review_due_cycle": 780
   }
 ]
