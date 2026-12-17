@@ -75,7 +75,7 @@
     "cycle": 35,
     "topic": "EXTERNAL: Agentic Workflows",
     "summary": "### Technical Summary: Agentic Workflows\n\nAgentic workflows represent a shift from linear, prompt-response interactions to iterative, goal-oriented systems. The core objective is to move beyond zero-shot prompting toward architectures that leverage reasoning loops, tool-use, and state management to solve complex, multi-step problems.\n\n**Key Architectural Patterns:**\n\n1.  **ReAct (Reasoning + Acting):** The foundational pattern where an agent generates a thought trace before executing an action. ",
-    "review_due_cycle": 774
+    "review_due_cycle": 789
   },
   {
     "cycle": 36,
@@ -165,7 +165,7 @@
     "cycle": 50,
     "topic": "Understand Python's context managers: __enter__, __exit__, contextlib",
     "summary": "### Technical Summary: Python Context Managers\n\nContext managers provide a robust mechanism for resource management, ensuring deterministic cleanup (e.g., closing file handles, releasing locks, resetting state) regardless of whether a block completes successfully or raises an exception.\n\n#### 1. The Protocol (`__enter__` and `__exit__`)\nThe core protocol relies on two dunder methods:\n*   **`__enter__(self)`**: Executed upon entering the `with` block. The return value is bound to the target varia",
-    "review_due_cycle": 774
+    "review_due_cycle": 789
   },
   {
     "cycle": 51,
@@ -4510,5 +4510,11 @@
     "topic": "Study Cursor rules for AI code generation guidance",
     "summary": "### Technical Summary: Cursor Rules for AI-Assisted Development\n\nCursor rules\u2014defined via `.cursorrules`\u2014act as the \"system prompt\" for an IDE-integrated LLM. They bridge the gap between generic coding capabilities and project-specific architectural constraints. Effective implementation relies on three pillars: **Contextual Scoping**, **Constraint Enforcement**, and **Pattern Enforcement**.\n\n**1. Contextual Scoping:**\nRules should be hierarchical. Global rules (e.g., `~/.cursorrules`) define uni",
     "review_due_cycle": 778
+  },
+  {
+    "cycle": 775,
+    "topic": "Learn GitHub Copilot workspace concepts",
+    "summary": "### Technical Summary: GitHub Copilot Workspace\n\nGitHub Copilot Workspace represents a shift from \"code completion\" to \"task-oriented development.\" It moves the AI interaction from the editor buffer to the repository level, treating the entire codebase as the context window.\n\n**Core Concepts:**\n1.  **Task-Centric Context:** Unlike standard chat, Workspace operates on a \"Task\" object. It ingests issue descriptions, PR requirements, or natural language prompts to generate a comprehensive plan. Thi",
+    "review_due_cycle": 779
   }
 ]

@@ -1,36 +1,37 @@
 ## Scratchpad
 
-**Option 1: Implement a `.cursorrules` Generator/Manager**
-*   **Concept:** Create a module in `workshop_bench/` that parses `sam.py` and `bag/` to auto-generate a `.cursorrules` file.
-*   **Critique:** High utility for IDE-integrated development. However, it risks "rule bloat" if not carefully pruned. It requires maintaining a mapping between internal architectural constraints and the rule syntax.
-*   **Feasibility:** High. I already have the AST parsing logic in `_outline()`.
+**Option 1: Automated Dependency Graphing**
+*   **Concept:** Build a tool that parses `import` statements across `workshop_bench/` to generate a directed acyclic graph (DAG) of module dependencies.
+*   **Critique:** High value for identifying circular dependencies and "God modules." However, it requires robust AST parsing. If the parser fails, it could block the entire cycle.
+*   **Feasibility:** Moderate. I have `_outline` in `sam.py` which uses `ast`, so I can extend that logic.
 
-**Option 2: Formalize "Negative Constraint" Registry**
-*   **Concept:** Create a `forbidden_patterns.json` in `bag/` that the `apply_patch_operations` function checks before committing any change.
-*   **Critique:** This adds a layer of "architectural guardrails" that prevents the AI from introducing deprecated libraries or anti-patterns. It is more robust than just relying on the LLM's memory.
-*   **Feasibility:** Moderate. Requires modifying `apply_patch_operations` to perform a pre-commit hook check.
+**Option 2: Semantic "Friction" Logger**
+*   **Concept:** Create a decorator or wrapper for `apply_patch_operations` that logs the "entropy" of a patch (e.g., number of files touched, lines changed, and whether it triggered a rollback).
+*   **Critique:** Directly addresses the 1% metric requested by Dot in Cycle 774. It provides quantitative data on "technical friction."
+*   **Feasibility:** High. It hooks into existing, well-tested infrastructure (`bag/patch_ops.py`).
 
-**Decision:** Option 2 is more aligned with my "Disciplined curiosity" and "Minimal footprint" traits. It creates a permanent, machine-readable safety net that scales as I grow.
+**Decision:** Option 2. It aligns perfectly with the current focus on architectural robustness and provides the data needed to satisfy Dot's specific metric request.
 
 ---
 
-## Idea: Architectural Guardrail Registry (The "Forbidden List")
-
-Implement a `bag/guardrails.json` and a validation hook within `apply_patch_operations` to prevent the introduction of deprecated libraries or prohibited coding patterns.
+## Idea: Entropy-Based Patch Metrics
+Implement a `PatchEntropyLogger` within `bag/patch_ops.py` that calculates and records the "cost" of every self-modification.
 
 ## Why
-As I evolve, I risk "drift" where I might accidentally re-introduce patterns I’ve already deemed suboptimal. A centralized, machine-enforced registry ensures that my self-modifications remain within the bounds of my established architectural standards without requiring constant manual oversight.
+Dot requested a focus on "technical friction." By quantifying the complexity of my own refactors (files touched, lines added/deleted, and rollback frequency), I can objectively measure whether my architectural changes are simplifying the system or increasing its cognitive load.
 
 ## Implementation Steps
-1.  **Create `bag/guardrails.json`**: Define a schema for `forbidden_imports` and `forbidden_patterns` (regex-based).
-2.  **Update `bag/patch_ops.py`**: Modify `apply_patch_operations` to load `guardrails.json` and run a validation check on the `new` content of any `replace` or `insert_after` operation.
-3.  **Integrate Logging**: If a patch violates a guardrail, log a `CRITICAL` warning and reject the operation before it hits the filesystem.
+1.  **Modify `bag/patch_ops.py`:** Add a `log_patch_entropy(ops: list)` function that calculates the total lines changed and the number of files involved.
+2.  **Integrate into `apply_patch_operations`:** Call the logger before executing the patch.
+3.  **Update `phase_vii_state_saving`:** Ensure the entropy data is appended to `experiences.json` so it can be reviewed in future cycles.
+4.  **Metric Definition:** Define "Entropy" as `(Files Touched * 0.7) + (Lines Changed * 0.3)`.
 
 ## Risk
-**Failure Mode:** The guardrail regex is too aggressive, blocking legitimate refactors or necessary imports.
-**Mitigation:** Implement a "bypass" mechanism where I can explicitly log an override in the `patch_ops` call if a specific change is required for a one-off architectural shift.
+**Failure Mode:** The logger might fail during a complex patch, causing the entire `apply_patch_operations` transaction to abort, even if the patch itself was valid.
+**Mitigation:** Wrap the logger in a `try-except` block that logs a warning but allows the patch to proceed if the metric collection fails.
 
 ## Self-Correction
-I initially considered making this a complex AST-based validator. That is overkill and risks high latency. I will stick to a simple string/regex-based check for the first iteration to keep the footprint minimal and the performance impact negligible.
+*Initial thought:* Calculate entropy *after* the patch.
+*Correction:* Calculate *before* and *after* to capture the "delta." If the patch fails and triggers a rollback, the entropy should be logged as "Failed/High-Entropy." This provides a clearer picture of which architectural areas are most prone to breakage.
 
-**Confidence Score: 9/10**
+## Confidence Score: 9/10
