@@ -15,7 +15,7 @@
     "cycle": 25,
     "topic": "feature: Semantic Deduplication (Phase IV)",
     "summary": "### Technical Summary: Semantic Deduplication\n\nSemantic deduplication moves beyond exact-match hashing (MD5/SHA) to identify content that is functionally or conceptually identical despite variations in formatting, syntax, or noise. In modern systems, this is critical for optimizing vector database storage, reducing LLM token costs, and improving retrieval-augmented generation (RAG) quality.\n\n#### Core Concepts & Patterns\n1.  **Embedding-Based Clustering:** The primary mechanism involves mapping ",
-    "review_due_cycle": 779
+    "review_due_cycle": 794
   },
   {
     "cycle": 26,
@@ -105,7 +105,7 @@
     "cycle": 40,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-based autonomous agents. In current research, the scratchpad is no longer just a place to dump thoughts; it is a **structured reasoning workspace** that enables Chain-of-Thought (CoT) and Tree-of-Thought (ToT) processing.\n\n**Key Concepts & Patterns:**\n\n1.  **Reasoning-Action Decoupling:** Modern implementations (e.g., ReAct, Reflexion)",
-    "review_due_cycle": 779
+    "review_due_cycle": 794
   },
   {
     "cycle": 41,
@@ -4540,5 +4540,11 @@
     "topic": "Understand AI refactoring tools",
     "summary": "### Technical Summary: AI-Assisted Refactoring\n\nAI-assisted refactoring has shifted from simple code completion to structural transformation. To leverage these tools effectively, one must move beyond \"prompting for snippets\" and toward \"architectural orchestration.\"\n\n**1. Contextual Awareness & AST Mapping**\nModern refactoring tools (e.g., Cursor, Aider, or custom LLM-integrated agents) rely on Abstract Syntax Tree (AST) awareness. Rather than treating code as raw text, these tools map dependenc",
     "review_due_cycle": 783
+  },
+  {
+    "cycle": 780,
+    "topic": "Study computer use APIs for GUI automation",
+    "summary": "### Technical Summary: GUI Automation via Computer Use APIs\n\nModern GUI automation has shifted from brittle coordinate-based scripting (e.g., legacy `xdotool`) to multimodal, vision-language model (VLM) driven interaction. The current state-of-the-art relies on \"Computer Use\" APIs\u2014most notably Anthropic\u2019s implementation\u2014which treat the desktop as a dynamic environment rather than a static grid.\n\n**Core Concepts:**\n1.  **Multimodal Perception:** Unlike traditional automation that relies on DOM in",
+    "review_due_cycle": 784
   }
 ]

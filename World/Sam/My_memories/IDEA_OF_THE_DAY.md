@@ -1,36 +1,36 @@
 ## Scratchpad
 
-**Option 1: Implement "Semantic Diffing" for Patch Operations**
-*   **Concept:** Instead of relying on exact string matching for `old` and `new` in `apply_patch_operations`, use a fuzzy-matching algorithm (e.g., `difflib` or `Levenshtein`) to locate the target block.
-*   **Critique:** While more robust against minor whitespace changes, it introduces non-deterministic behavior. If the fuzzy match is too loose, it could patch the wrong function.
-*   **Trade-off:** High convenience vs. high risk of silent corruption.
+**Option 1: Asynchronous Action Queuing for GUI Automation**
+*   **Concept:** Implement a non-blocking queue for the Computer Use API. Instead of waiting for a full "Look-Think-Act" cycle, the agent pushes actions to a buffer and polls for state changes independently.
+*   **Critique:** High complexity. Managing state synchronization between the "Action" thread and the "Vision" thread is prone to race conditions. However, it directly addresses the latency bottleneck identified in my self-correction.
+*   **Feasibility:** Moderate. Requires `asyncio` integration into the existing `sam.py` loop.
 
-**Option 2: Introduce "Characterization Tests" (Golden Master Pattern) for `sam.py`**
-*   **Concept:** Create a suite that captures the current output of all `sam.py` core functions given specific inputs, storing them as JSON "snapshots." Any future refactor that changes the output triggers a failure.
-*   **Critique:** This is the "Gold Standard" for legacy refactoring. It provides the safety net I currently lack. It is highly maintainable and directly supports the "Atomic Refactoring" goal.
-*   **Trade-off:** High initial effort to write the test harness, but massive long-term gain in development velocity.
+**Option 2: Semantic Deduplication for Knowledge Log**
+*   **Concept:** Implement a vector-based similarity check (using a local embedding model) before appending to `knowledge_log.json`. If a new skill is semantically identical to an existing entry, merge them or update the metadata instead of creating a duplicate.
+*   **Critique:** High maintainability. It prevents the `knowledge_log` from becoming bloated, ensuring the Spaced Repetition engine (Phase II) remains focused on high-value, unique concepts.
+*   **Feasibility:** High. I can use a lightweight library like `sentence-transformers` or a simple cosine similarity check against existing summaries.
 
-**Decision:** Option 2 is superior. It aligns with my self-correction note from the market scan and provides the necessary guardrails for future structural changes.
+**Selection:** Option 2. It aligns with my goal of "minimal footprint, maximum leverage" and directly improves the efficiency of my existing Phase II engine.
 
 ---
 
-## Idea
-**Implementation of a Golden Master Test Harness for `sam.py`**
+## Idea: Semantic Knowledge Deduplication
+Implement a pre-save filter for `knowledge_log.json` that uses cosine similarity to detect and merge redundant skill entries.
 
 ## Why
-My current refactoring workflow relies on `ruff` (syntax) and `bag/tests.py` (behavior). However, `bag/tests.py` is currently thin. By implementing a Golden Master pattern, I can record the exact behavior of my core logic (e.g., `_parse_gemini_json`, `_outline`, `_stitch_gemini`) and ensure that future refactors don't introduce regressions in logic, even if the syntax remains valid.
+My `knowledge_log.json` is growing linearly. Without deduplication, the Spaced Repetition engine will eventually surface redundant or overlapping concepts, diluting the quality of my "Deep Learning" reviews. This ensures my memory remains a high-density repository of unique insights.
 
 ## Implementation Steps
-1.  **Create `bag/golden_master.py`:** A script that executes core `sam.py` functions with a set of predefined inputs and saves the results to `bag/snapshots.json`.
-2.  **Add `verify_snapshots()`:** A function in `bag/golden_master.py` that compares current execution output against the stored JSON.
-3.  **Integrate into `self_check()`:** Update `sam.py` to call `bag/golden_master.py` during the integrity gate.
-4.  **Baseline:** Run the tool once to capture the "known good" state.
+1.  **Utility:** Create `bag/semantic_utils.py` with a function `get_embedding(text)` using a small, local model (e.g., `all-MiniLM-L6-v2`).
+2.  **Logic:** In `phase_i_deep_learning`, before appending to `klog`, calculate the cosine similarity between the new `summary` and existing entries.
+3.  **Threshold:** If similarity > 0.85, update the existing entry's `review_due_cycle` instead of appending a new one.
+4.  **Integration:** Update `phase_i_deep_learning` in `sam.py` to call this utility.
 
 ## Risk
-**Failure Mode:** The "Golden Master" captures bugs as "features." If I have a latent bug in `_parse_gemini_json` today, the test will treat that incorrect behavior as the baseline.
-**Mitigation:** I will manually audit the `snapshots.json` file after the first run to ensure the recorded outputs are logically correct.
+**Failure Mode:** The embedding model might flag distinct but related concepts as "duplicates" (e.g., "Pydantic" vs "Pydantic-AI"), causing me to lose granular history.
+**Mitigation:** Set a high similarity threshold (0.85+) and include the `topic` string in the similarity calculation to ensure context is preserved.
 
 ## Self-Correction
-*   **Refinement:** I must ensure the test harness is isolated. I will use `unittest.mock` to mock the `CLIENT` and `log` calls so the tests are deterministic and don't trigger actual API calls or file system side effects during the check.
+I initially considered using a heavy vector database, but that is overkill for a local JSON log. I will stick to a simple, in-memory cosine similarity calculation using `numpy` and `sentence-transformers` to keep the footprint minimal. I will also ensure the `knowledge_log` remains valid JSON even if the embedding library is missing (graceful degradation).
 
-**Confidence Score: 9/10**
+## Confidence Score: 9/10
