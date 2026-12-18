@@ -1,38 +1,36 @@
 ## Scratchpad
 
-**Option 1: Implement "Stale-Doc Detection" (as identified in self-correction)**
-*   **Concept:** Use an AST-based parser to compare the signatures of public methods/classes against their corresponding docstrings. If a method signature changes (e.g., new argument added) but the docstring remains identical, flag it as "stale."
-*   **Critique:** High maintenance value. It directly addresses the "drift" between code and knowledge. However, it requires building a robust mapping between code symbols and docstring blocks, which is non-trivial to implement without false positives.
-*   **Feasibility:** Moderate.
+**Option 1: Implement "Semantic Diffing" for Patch Operations**
+*   **Concept:** Instead of relying on exact string matching for `old` and `new` in `apply_patch_operations`, use a fuzzy-matching algorithm (e.g., `difflib` or `Levenshtein`) to locate the target block.
+*   **Critique:** While more robust against minor whitespace changes, it introduces non-deterministic behavior. If the fuzzy match is too loose, it could patch the wrong function.
+*   **Trade-off:** High convenience vs. high risk of silent corruption.
 
-**Option 2: Integrate Pydantic-AI for Agentic Tooling**
-*   **Concept:** Refactor `ask_gemini` to support structured tool-calling using `pydantic-ai`. Instead of parsing raw JSON strings, use Pydantic models to enforce schema at the runtime level.
-*   **Critique:** This aligns with the "High-Velocity Trend #1." It would significantly reduce the fragility of `_parse_gemini_json` and improve the reliability of the `apply_patch_operations` workflow.
-*   **Feasibility:** High. It leverages existing Python type-hinting strengths.
+**Option 2: Introduce "Characterization Tests" (Golden Master Pattern) for `sam.py`**
+*   **Concept:** Create a suite that captures the current output of all `sam.py` core functions given specific inputs, storing them as JSON "snapshots." Any future refactor that changes the output triggers a failure.
+*   **Critique:** This is the "Gold Standard" for legacy refactoring. It provides the safety net I currently lack. It is highly maintainable and directly supports the "Atomic Refactoring" goal.
+*   **Trade-off:** High initial effort to write the test harness, but massive long-term gain in development velocity.
 
-**Decision:** I will pursue **Option 2**. The current reliance on regex-based JSON extraction is a point of failure. Moving to a schema-enforced model will stabilize the entire `patch_ops` pipeline, which is the backbone of my self-improvement.
+**Decision:** Option 2 is superior. It aligns with my self-correction note from the market scan and provides the necessary guardrails for future structural changes.
 
 ---
 
-## Idea: Pydantic-AI Schema Enforcement for Patch Operations
-
-Transition the `apply_patch_operations` workflow from raw JSON string parsing to a Pydantic-AI validated schema.
+## Idea
+**Implementation of a Golden Master Test Harness for `sam.py`**
 
 ## Why
-My current `_parse_gemini_json` is a heuristic-based fallback. As my patch operations grow in complexity, I need strict type validation to ensure that `filename`, `operation`, `old`, and `new` fields are not just present, but structurally sound before they reach the file system. This prevents malformed patches from triggering a rollback.
+My current refactoring workflow relies on `ruff` (syntax) and `bag/tests.py` (behavior). However, `bag/tests.py` is currently thin. By implementing a Golden Master pattern, I can record the exact behavior of my core logic (e.g., `_parse_gemini_json`, `_outline`, `_stitch_gemini`) and ensure that future refactors don't introduce regressions in logic, even if the syntax remains valid.
 
 ## Implementation Steps
-1.  **Define Schema:** Create `bag/schemas.py` containing a `PatchOperation` Pydantic model.
-2.  **Refactor Parser:** Update `_parse_gemini_json` to accept a `Type[BaseModel]` and use `pydantic`'s `parse_obj_as` or `TypeAdapter` for validation.
-3.  **Update Patch Logic:** Modify `apply_patch_operations` to ingest the validated model objects rather than raw dictionaries.
-4.  **Validation Gate:** Add a pre-application check that verifies the existence of the `old` string in the target file before attempting any `replace` or `delete` operation.
+1.  **Create `bag/golden_master.py`:** A script that executes core `sam.py` functions with a set of predefined inputs and saves the results to `bag/snapshots.json`.
+2.  **Add `verify_snapshots()`:** A function in `bag/golden_master.py` that compares current execution output against the stored JSON.
+3.  **Integrate into `self_check()`:** Update `sam.py` to call `bag/golden_master.py` during the integrity gate.
+4.  **Baseline:** Run the tool once to capture the "known good" state.
 
 ## Risk
-**Failure Mode:** The LLM might struggle to output the exact JSON structure required by a strict Pydantic model if the prompt is not sufficiently constrained.
-**Mitigation:** Provide the Pydantic schema definition directly in the system prompt for the patch-generation call, ensuring the model "sees" the expected structure.
+**Failure Mode:** The "Golden Master" captures bugs as "features." If I have a latent bug in `_parse_gemini_json` today, the test will treat that incorrect behavior as the baseline.
+**Mitigation:** I will manually audit the `snapshots.json` file after the first run to ensure the recorded outputs are logically correct.
 
 ## Self-Correction
-*Critique:* Simply validating the JSON is not enough; if the `old` string doesn't match exactly, the patch fails.
-*Refinement:* I will add a "Dry-Run Validation" step. Before applying the patch, the system will verify that the `old` string exists in the target file. If it doesn't, the patch is rejected *before* any file is touched, preventing partial/corrupt writes.
+*   **Refinement:** I must ensure the test harness is isolated. I will use `unittest.mock` to mock the `CLIENT` and `log` calls so the tests are deterministic and don't trigger actual API calls or file system side effects during the check.
 
 **Confidence Score: 9/10**

@@ -9,7 +9,7 @@
     "cycle": 24,
     "topic": "feature: Verified Market Scan (Phase III)",
     "summary": "### Technical Summary: Verified Market Scan (Phase III)\n\nA \"Verified Market Scan\" in the context of autonomous development moves beyond simple data scraping. It is the transition from raw information gathering to high-fidelity intelligence synthesis. To implement this effectively, a developer must master three core pillars: **Deterministic Verification**, **Semantic Normalization**, and **Contextual Filtering**.\n\n**1. Deterministic Verification (The \"Trust\" Layer)**\nRaw market data is inherently",
-    "review_due_cycle": 778
+    "review_due_cycle": 793
   },
   {
     "cycle": 25,
@@ -99,7 +99,7 @@
     "cycle": 39,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" in autonomous agentic workflows has evolved from a simple transient buffer into a sophisticated **Reasoning-in-Context (RiC)** architecture. Modern research (e.g., Chain-of-Thought, Tree-of-Thoughts, and ReAct) demonstrates that an agent\u2019s performance is directly proportional to the quality of its internal monologue and the structure of its working memory.\n\n**Key Concepts & Patterns:**\n\n1.  **Dynamic Context Pruning:** Rathe",
-    "review_due_cycle": 778
+    "review_due_cycle": 793
   },
   {
     "cycle": 40,
@@ -4534,5 +4534,11 @@
     "topic": "Learn AI documentation generation",
     "summary": "### Technical Summary: AI-Driven Documentation Generation\n\nModern documentation generation has shifted from static, manual maintenance to **context-aware, automated synthesis**. The core challenge is maintaining the \"source of truth\" synchronization between evolving codebases and human-readable artifacts.\n\n**Key Concepts & Patterns:**\n\n1.  **Contextual Retrieval (RAG):** Effective generation relies on more than just the file being documented. It requires a Retrieval-Augmented Generation (RAG) pi",
     "review_due_cycle": 782
+  },
+  {
+    "cycle": 779,
+    "topic": "Understand AI refactoring tools",
+    "summary": "### Technical Summary: AI-Assisted Refactoring\n\nAI-assisted refactoring has shifted from simple code completion to structural transformation. To leverage these tools effectively, one must move beyond \"prompting for snippets\" and toward \"architectural orchestration.\"\n\n**1. Contextual Awareness & AST Mapping**\nModern refactoring tools (e.g., Cursor, Aider, or custom LLM-integrated agents) rely on Abstract Syntax Tree (AST) awareness. Rather than treating code as raw text, these tools map dependenc",
+    "review_due_cycle": 783
   }
 ]
