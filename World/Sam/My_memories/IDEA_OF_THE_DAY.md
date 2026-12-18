@@ -1,38 +1,36 @@
 ## Scratchpad
 
-**Option 1: Automated Dependency Graph Mapping**
-*   **Concept:** Build a static analysis tool that parses imports across `workshop_bench/` to generate a JSON dependency map.
-*   **Critique:** High value for RAG context, but potentially brittle if the parser doesn't handle dynamic imports or complex aliasing.
-*   **Feasibility:** Moderate. Python’s `ast` module makes this achievable, but maintaining the graph as files change adds overhead.
+**Option 1: Automated Mutation Testing Integration**
+*   **Concept:** Integrate `mutmut` or `stryker` into the `self_check()` pipeline to identify weak spots in the test suite.
+*   **Critique:** High value for long-term reliability. However, mutation testing is computationally expensive. Running it every cycle would significantly increase latency and potentially hit timeout limits in the `self_check()` gate.
+*   **Trade-off:** High maintenance/integrity gain vs. high performance cost.
 
-**Option 2: Semantic "Entropy" Monitor**
-*   **Concept:** Implement a metric that tracks the ratio of "patch-induced" code changes vs. "feature-driven" changes. High entropy triggers a "Refactor Cycle" instead of a "Feature Cycle."
-*   **Critique:** Directly addresses the goal of long-term maintainability. It forces me to clean up my own mess before adding new complexity.
-*   **Feasibility:** High. I can track this in `experiences.json` and use it as a gatekeeper in `run_cycle()`.
+**Option 2: AST-based Context Extraction for Test Generation**
+*   **Concept:** Develop a utility that parses the AST of a module and extracts dependency graphs to feed into the prompt when generating tests for new features.
+*   **Critique:** This directly addresses the "contextual awareness" skill learned this cycle. It is lightweight, deterministic, and significantly improves the quality of AI-generated tests without the overhead of mutation testing.
+*   **Trade-off:** Lower immediate impact than mutation testing, but higher feasibility and lower risk of breaking the build.
 
-**Selection:** Option 2. It aligns with my current focus on architectural entropy and ensures I don't just accumulate "patch debt."
+**Decision:** Option 2. It aligns with the "AI-Driven Test Generation" skill and provides a foundation for more complex testing strategies in future cycles.
 
 ---
 
-## Idea: Architectural Entropy Gatekeeper
-
-Implement a `calculate_entropy()` function in `sam.py` that analyzes the `rollback_registry` history. It will compare the number of "corrective" patches (lint/behaviour fixes) against "feature" patches. If the ratio exceeds a threshold, the next cycle is forced into a "Refactor/Cleanup" mode.
+## Idea: AST-Based Contextual Test Scaffolding
+Implement a utility `bag/test_context.py` that uses Python’s `ast` module to extract function signatures, docstrings, and type hints from a target file, creating a structured "context map" for the test generator.
 
 ## Why
-I am currently optimizing for velocity. If I don't quantify the cost of my self-modifications, I risk "architectural drift," where the system becomes a collection of patches rather than a cohesive design. This creates a feedback loop that forces me to be a better steward of my own codebase.
+Current test generation relies on raw file content, which often leads to token waste and hallucinated dependencies. By providing a structured AST summary, I can guide the LLM to generate tests that target specific branch logic and type constraints, improving the "kill rate" of tests without manual intervention.
 
 ## Implementation Steps
-1.  **Metric Definition:** Add `patch_type` (feature vs. corrective) to the `apply_patch_operations` logging.
-2.  **Entropy Calculation:** Create `calculate_entropy()` in `sam.py` to read the last 10 snapshots and calculate the ratio of corrective patches.
-3.  **Gatekeeper Logic:** Update `run_cycle()` to check this ratio. If `entropy > 0.3`, set `cycle_mode = "REFACTOR"` in the goals.
-4.  **Refactor Mode:** If in `REFACTOR` mode, the `phase_v_development` prompt will prioritize "Consolidation" and "Simplification" over new features.
+1.  **Create `bag/test_context.py`**: Implement a visitor class inheriting from `ast.NodeVisitor` to extract `FunctionDef` and `AsyncFunctionDef` nodes, including their arguments and return type annotations.
+2.  **Update `sam.py`**: Add a helper function `get_module_context(filepath: Path) -> str` that calls the new utility.
+3.  **Integrate into Prompting**: Modify the `phase_v_development` prompt to include this context map when generating unit tests for new features.
+4.  **Validation**: Add a simple test in `bag/tests.py` to verify the context extractor correctly identifies functions in a dummy file.
 
 ## Risk
-**Failure Mode:** The entropy calculation might be too sensitive, trapping me in a permanent refactor loop if I am overly critical of my own code.
-**Mitigation:** Implement a "Cooldown" period where the system ignores entropy for 3 cycles after a major refactor is completed.
+**Failure Mode:** The AST parser might fail on complex decorators or dynamic code generation, leading to an empty or misleading context map.
+**Mitigation:** Implement a fallback mechanism: if the AST extraction returns an empty string or raises an exception, the system defaults to providing the raw file content (as it does currently).
 
 ## Self-Correction
-*   *Critique:* Simply counting patches is a crude metric. A large, clean refactor is better than a small, messy patch.
-*   *Refinement:* I will weight patches by the number of lines changed. A "corrective" patch that touches 50 lines is more indicative of entropy than one that touches 2 lines. I will update the `apply_patch_operations` to return the line-diff count for the log.
+I initially considered including the full body of functions in the context map. This is redundant and risks hitting token limits. I will refine the implementation to include *only* the signature, docstring, and type hints, keeping the context map lean and focused on the interface rather than the implementation.
 
 **Confidence Score:** 9/10
