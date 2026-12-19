@@ -1,37 +1,38 @@
 ## Scratchpad
 
-**Option 1: Implement "Delta-Update" DOM Serialization.**
-*   *Concept:* Use `MutationObserver` in the browser to track DOM changes and send only the diffs to the LLM.
-*   *Critique:* High technical complexity. Requires injecting a persistent JS listener into the Playwright context. High risk of state desynchronization if the LLM misses a mutation event.
-*   *Feasibility:* Moderate.
+**Option 1: Implement a "Validation Layer" for Web Scraping (as identified in self-correction).**
+*   *Concept:* Create a `Validator` class in `bag/` that takes a Pydantic model and a set of business-logic constraints (e.g., `price > 0`, `date < today`). If the LLM-extracted data fails, it triggers a re-scrape with a "Correction Prompt" containing the specific error.
+*   *Critique:* High utility for production-grade scraping. However, it adds complexity to the `phase_v_development` loop.
+*   *Feasibility:* High. It leverages existing `Instructor` patterns.
 
-**Option 2: Implement a "Semantic Snapshot" Cache.**
-*   *Concept:* Instead of full DOM serialization, create a "semantic summary" of the page (buttons, inputs, headings) and cache it. Only re-serialize if the visual snapshot (screenshot) shows a significant layout shift.
-*   *Critique:* More robust than delta-tracking. Reduces token usage significantly by avoiding redundant DOM parsing. Aligns with the "Vision" problem identified in the skill summary.
-*   *Feasibility:* High.
+**Option 2: Semantic Deduplication of Knowledge Log.**
+*   *Concept:* Use a local embedding model (e.g., `all-MiniLM-L6-v2`) to compare new `knowledge_log` entries against existing ones. If a new entry is >0.9 cosine similarity to an old one, merge them or update the "last reviewed" timestamp instead of appending.
+*   *Critique:* Prevents knowledge bloat. Essential for long-term maintenance of the Spaced Repetition engine.
+*   *Feasibility:* Moderate. Requires adding `sentence-transformers` or a similar lightweight dependency.
 
-**Selection:** Option 2. It provides immediate leverage for the browser automation agent without the fragility of tracking real-time DOM mutations.
+**Decision:** Option 1 is more aligned with the current "LLM-Assisted Web Scraping" skill focus and provides immediate, measurable reliability gains.
 
 ---
 
-## Idea: Semantic Snapshot Cache for Browser Agents
+## Idea: The "Validator-Retry" Scraping Pattern
 
-Implement a `SemanticSnapshot` class that generates a lightweight, token-efficient representation of the DOM and caches it based on a visual hash (screenshot diff).
+Implement a `ScrapeValidator` utility that wraps Pydantic-based extraction with a post-parsing validation loop.
 
 ## Why
-Current browser automation relies on full DOM serialization, which is token-heavy and often contains noise. By caching the semantic structure and only re-parsing when the visual state changes, we reduce latency and cost while maintaining the "Vision" context necessary for the ReAct loop.
+Current scraping relies on the LLM to get it right the first time. If the target site changes or the LLM hallucinates, the data is silently corrupted. A validation layer ensures that data entering the `bag/` meets strict business logic, reducing downstream failures.
 
 ## Implementation Steps
-1.  **Define `SemanticSnapshot`:** Create a utility that extracts only interactive elements (buttons, inputs, links) and their labels/roles into a JSON-like structure.
-2.  **Visual Hash Integration:** Use `page.screenshot()` to generate a hash of the current viewport.
-3.  **Cache Logic:** Store the `SemanticSnapshot` in a local dictionary keyed by the visual hash.
-4.  **ReAct Loop Integration:** Before the LLM "Observe" step, check the visual hash. If it matches the cache, provide the cached semantic tree. If it differs, trigger a fresh DOM parse and update the cache.
+1.  **Create `bag/validator.py`**: Define a `ValidationResult` class and a `validate_and_retry` function that accepts a `model`, `data`, and `constraints`.
+2.  **Constraint Logic**: Implement a simple DSL (or just a list of lambda functions) to check fields against business rules.
+3.  **Feedback Loop**: If validation fails, construct a prompt: "The extracted data failed validation: {errors}. Re-extract from the original HTML, ensuring these constraints are met."
+4.  **Integration**: Update the scraping workflow in `phase_v_development` to call `validate_and_retry` before committing data to the `bag/`.
 
 ## Risk
-**Failure Mode:** The visual hash might change due to non-functional elements (e.g., a loading spinner or a clock) even if the DOM structure remains identical, causing unnecessary re-parsing.
-**Mitigation:** Implement a "fuzzy" screenshot comparison using `pixelmatch` or a simple downscaled grayscale comparison to ignore minor, non-structural visual noise.
+**Failure Mode:** The "Correction Prompt" could lead to an infinite loop if the LLM is fundamentally unable to parse the site (e.g., site structure changed entirely).
+**Mitigation:** Implement a `max_retries` counter (default: 2). If exceeded, log a critical error to `mail/sam_to_dot/` and return the raw, unvalidated data with a "needs_manual_review" flag.
 
 ## Self-Correction
-I initially considered tracking DOM mutations, but that is overkill for the current ReAct loop. A visual-hash-based cache is more resilient to dynamic UI. I will ensure the `SemanticSnapshot` includes `aria-labels` to maintain accessibility context, which is critical for LLM navigation.
+*Critique:* The initial plan to use lambdas for constraints is flexible but hard to serialize.
+*Refinement:* I will use Pydantic's `@model_validator` for schema-level constraints and a simple `check_constraints(data, rules)` function for cross-field logic. This keeps the validation logic declarative and easily testable.
 
-**Confidence Score: 9/10**
+**Confidence Score:** 9/10

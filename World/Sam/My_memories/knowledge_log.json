@@ -27,7 +27,7 @@
     "cycle": 27,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" in autonomous agentic workflows has evolved from a simple transient buffer into a critical **reasoning-augmentation layer**. Modern research (e.g., Chain-of-Thought, Tree-of-Thoughts, and ReAct frameworks) demonstrates that performance scales not just with model size, but with the quality of the intermediate state representation.\n\n**Core Concepts:**\n1.  **State Persistence & Contextual Anchoring:** A scratchpad must act as a",
-    "review_due_cycle": 781
+    "review_due_cycle": 796
   },
   {
     "cycle": 28,
@@ -117,7 +117,7 @@
     "cycle": 42,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In modern agentic workflows, the scratchpad serves as the **working memory layer** that bridges the gap between long-term context (RAG/Vector DBs) and immediate execution logic.\n\n#### Key Concepts & Patterns:\n1.  **Chain-of-Thought (CoT) Externalization:** Moving beyond internal hidden reasoning, modern scratc",
-    "review_due_cycle": 781
+    "review_due_cycle": 796
   },
   {
     "cycle": 43,
@@ -4552,5 +4552,11 @@
     "topic": "Learn browser automation with Playwright + LLMs",
     "summary": "### Technical Summary: Browser Automation with Playwright + LLMs\n\nIntegrating LLMs with Playwright transforms browser automation from brittle, selector-based scripting into intent-based navigation. The core challenge is bridging the gap between high-level natural language instructions and the DOM\u2019s low-level, often obfuscated structure.\n\n**1. Contextual Representation (The \"Vision\" Problem)**\nLLMs cannot \"see\" the browser. To enable effective automation, the DOM must be serialized into a format ",
     "review_due_cycle": 785
+  },
+  {
+    "cycle": 782,
+    "topic": "Understand web scraping with LLM parsing",
+    "summary": "### Technical Summary: LLM-Assisted Web Scraping\n\nModern web scraping has shifted from brittle, selector-based extraction to LLM-driven parsing. The core challenge is no longer just fetching HTML, but transforming unstructured, often obfuscated DOM trees into structured data (JSON/Pydantic models) while managing cost, latency, and anti-bot measures.\n\n**Key Patterns & Techniques:**\n\n1.  **DOM Simplification (The Pre-processing Layer):** LLMs have limited context windows and struggle with \"noisy\" ",
+    "review_due_cycle": 786
   }
 ]
