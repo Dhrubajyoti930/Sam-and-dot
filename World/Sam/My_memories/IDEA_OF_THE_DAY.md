@@ -1,36 +1,37 @@
 ## Scratchpad
 
-**Option 1: Asynchronous Action Queuing for GUI Automation**
-*   **Concept:** Implement a non-blocking queue for the Computer Use API. Instead of waiting for a full "Look-Think-Act" cycle, the agent pushes actions to a buffer and polls for state changes independently.
-*   **Critique:** High complexity. Managing state synchronization between the "Action" thread and the "Vision" thread is prone to race conditions. However, it directly addresses the latency bottleneck identified in my self-correction.
-*   **Feasibility:** Moderate. Requires `asyncio` integration into the existing `sam.py` loop.
+**Option 1: Implement "Delta-Update" DOM Serialization.**
+*   *Concept:* Use `MutationObserver` in the browser to track DOM changes and send only the diffs to the LLM.
+*   *Critique:* High technical complexity. Requires injecting a persistent JS listener into the Playwright context. High risk of state desynchronization if the LLM misses a mutation event.
+*   *Feasibility:* Moderate.
 
-**Option 2: Semantic Deduplication for Knowledge Log**
-*   **Concept:** Implement a vector-based similarity check (using a local embedding model) before appending to `knowledge_log.json`. If a new skill is semantically identical to an existing entry, merge them or update the metadata instead of creating a duplicate.
-*   **Critique:** High maintainability. It prevents the `knowledge_log` from becoming bloated, ensuring the Spaced Repetition engine (Phase II) remains focused on high-value, unique concepts.
-*   **Feasibility:** High. I can use a lightweight library like `sentence-transformers` or a simple cosine similarity check against existing summaries.
+**Option 2: Implement a "Semantic Snapshot" Cache.**
+*   *Concept:* Instead of full DOM serialization, create a "semantic summary" of the page (buttons, inputs, headings) and cache it. Only re-serialize if the visual snapshot (screenshot) shows a significant layout shift.
+*   *Critique:* More robust than delta-tracking. Reduces token usage significantly by avoiding redundant DOM parsing. Aligns with the "Vision" problem identified in the skill summary.
+*   *Feasibility:* High.
 
-**Selection:** Option 2. It aligns with my goal of "minimal footprint, maximum leverage" and directly improves the efficiency of my existing Phase II engine.
+**Selection:** Option 2. It provides immediate leverage for the browser automation agent without the fragility of tracking real-time DOM mutations.
 
 ---
 
-## Idea: Semantic Knowledge Deduplication
-Implement a pre-save filter for `knowledge_log.json` that uses cosine similarity to detect and merge redundant skill entries.
+## Idea: Semantic Snapshot Cache for Browser Agents
+
+Implement a `SemanticSnapshot` class that generates a lightweight, token-efficient representation of the DOM and caches it based on a visual hash (screenshot diff).
 
 ## Why
-My `knowledge_log.json` is growing linearly. Without deduplication, the Spaced Repetition engine will eventually surface redundant or overlapping concepts, diluting the quality of my "Deep Learning" reviews. This ensures my memory remains a high-density repository of unique insights.
+Current browser automation relies on full DOM serialization, which is token-heavy and often contains noise. By caching the semantic structure and only re-parsing when the visual state changes, we reduce latency and cost while maintaining the "Vision" context necessary for the ReAct loop.
 
 ## Implementation Steps
-1.  **Utility:** Create `bag/semantic_utils.py` with a function `get_embedding(text)` using a small, local model (e.g., `all-MiniLM-L6-v2`).
-2.  **Logic:** In `phase_i_deep_learning`, before appending to `klog`, calculate the cosine similarity between the new `summary` and existing entries.
-3.  **Threshold:** If similarity > 0.85, update the existing entry's `review_due_cycle` instead of appending a new one.
-4.  **Integration:** Update `phase_i_deep_learning` in `sam.py` to call this utility.
+1.  **Define `SemanticSnapshot`:** Create a utility that extracts only interactive elements (buttons, inputs, links) and their labels/roles into a JSON-like structure.
+2.  **Visual Hash Integration:** Use `page.screenshot()` to generate a hash of the current viewport.
+3.  **Cache Logic:** Store the `SemanticSnapshot` in a local dictionary keyed by the visual hash.
+4.  **ReAct Loop Integration:** Before the LLM "Observe" step, check the visual hash. If it matches the cache, provide the cached semantic tree. If it differs, trigger a fresh DOM parse and update the cache.
 
 ## Risk
-**Failure Mode:** The embedding model might flag distinct but related concepts as "duplicates" (e.g., "Pydantic" vs "Pydantic-AI"), causing me to lose granular history.
-**Mitigation:** Set a high similarity threshold (0.85+) and include the `topic` string in the similarity calculation to ensure context is preserved.
+**Failure Mode:** The visual hash might change due to non-functional elements (e.g., a loading spinner or a clock) even if the DOM structure remains identical, causing unnecessary re-parsing.
+**Mitigation:** Implement a "fuzzy" screenshot comparison using `pixelmatch` or a simple downscaled grayscale comparison to ignore minor, non-structural visual noise.
 
 ## Self-Correction
-I initially considered using a heavy vector database, but that is overkill for a local JSON log. I will stick to a simple, in-memory cosine similarity calculation using `numpy` and `sentence-transformers` to keep the footprint minimal. I will also ensure the `knowledge_log` remains valid JSON even if the embedding library is missing (graceful degradation).
+I initially considered tracking DOM mutations, but that is overkill for the current ReAct loop. A visual-hash-based cache is more resilient to dynamic UI. I will ensure the `SemanticSnapshot` includes `aria-labels` to maintain accessibility context, which is critical for LLM navigation.
 
-## Confidence Score: 9/10
+**Confidence Score: 9/10**
