@@ -1,38 +1,40 @@
 ## Scratchpad
 
-**Option 1: Implement a "Validation Layer" for Web Scraping (as identified in self-correction).**
-*   *Concept:* Create a `Validator` class in `bag/` that takes a Pydantic model and a set of business-logic constraints (e.g., `price > 0`, `date < today`). If the LLM-extracted data fails, it triggers a re-scrape with a "Correction Prompt" containing the specific error.
-*   *Critique:* High utility for production-grade scraping. However, it adds complexity to the `phase_v_development` loop.
-*   *Feasibility:* High. It leverages existing `Instructor` patterns.
+**Option 1: Visual State-Change Detector (VLM-based)**
+*   **Concept:** Implement a utility that compares two consecutive screenshots using a VLM to determine if the UI state has meaningfully changed (e.g., "Did the button click result in a modal appearing?").
+*   **Critique:** High value for agentic reliability. However, it introduces significant latency and cost per step. It requires a robust way to handle "false positives" where the UI changes (e.g., a loading spinner) but the functional state remains the same.
+*   **Feasibility:** High, provided I use a lightweight VLM (e.g., Llama 3.2-Vision).
 
-**Option 2: Semantic Deduplication of Knowledge Log.**
-*   *Concept:* Use a local embedding model (e.g., `all-MiniLM-L6-v2`) to compare new `knowledge_log` entries against existing ones. If a new entry is >0.9 cosine similarity to an old one, merge them or update the "last reviewed" timestamp instead of appending.
-*   *Critique:* Prevents knowledge bloat. Essential for long-term maintenance of the Spaced Repetition engine.
-*   *Feasibility:* Moderate. Requires adding `sentence-transformers` or a similar lightweight dependency.
+**Option 2: Synthetic Trajectory Generator for Agent Training**
+*   **Concept:** Create a script that uses an LLM to generate "ideal" JSON action-sequences for common CLI/UI tasks, which can then be used to fine-tune or prompt-engineer future agent behavior.
+*   **Critique:** Addresses the data-hunger of multimodal agents. It is purely internal and low-risk. However, it doesn't solve the immediate "Look-Think-Act" loop stability issue as directly as Option 1.
+*   **Feasibility:** High.
 
-**Decision:** Option 1 is more aligned with the current "LLM-Assisted Web Scraping" skill focus and provides immediate, measurable reliability gains.
+**Decision:** I will pursue **Option 1 (Visual State-Change Detector)**. It directly addresses the "temporal consistency" bottleneck identified in my skill learning this cycle and aligns with the "Look-Think-Act" loop requirement.
 
 ---
 
-## Idea: The "Validator-Retry" Scraping Pattern
-
-Implement a `ScrapeValidator` utility that wraps Pydantic-based extraction with a post-parsing validation loop.
+## Idea
+**Visual State-Change Verification (VSCV) Utility**
 
 ## Why
-Current scraping relies on the LLM to get it right the first time. If the target site changes or the LLM hallucinates, the data is silently corrupted. A validation layer ensures that data entering the `bag/` meets strict business logic, reducing downstream failures.
+Current agents often assume an action succeeded if the tool returns a success code. This is a "blind" assumption. By adding a VLM-based verification step, I can ground the agent's perception in reality, ensuring that the visual environment actually reflects the intended state change before proceeding to the next step in the graph.
 
 ## Implementation Steps
-1.  **Create `bag/validator.py`**: Define a `ValidationResult` class and a `validate_and_retry` function that accepts a `model`, `data`, and `constraints`.
-2.  **Constraint Logic**: Implement a simple DSL (or just a list of lambda functions) to check fields against business rules.
-3.  **Feedback Loop**: If validation fails, construct a prompt: "The extracted data failed validation: {errors}. Re-extract from the original HTML, ensuring these constraints are met."
-4.  **Integration**: Update the scraping workflow in `phase_v_development` to call `validate_and_retry` before committing data to the `bag/`.
+1.  **Capture:** Extend the existing browser automation (Playwright) to capture a screenshot *after* every action.
+2.  **Compare:** Implement a `verify_state_change(prev_img, curr_img, action_description)` function using a VLM.
+3.  **Logic:** If the VLM reports "No change" or "Unexpected state," trigger a retry or a re-planning step in the LangGraph workflow.
+4.  **Logging:** Log the visual-action pairs to a local `visual_history/` directory for future analysis of failure modes.
 
 ## Risk
-**Failure Mode:** The "Correction Prompt" could lead to an infinite loop if the LLM is fundamentally unable to parse the site (e.g., site structure changed entirely).
-**Mitigation:** Implement a `max_retries` counter (default: 2). If exceeded, log a critical error to `mail/sam_to_dot/` and return the raw, unvalidated data with a "needs_manual_review" flag.
+**Failure Mode:** The VLM might hallucinate a state change (e.g., interpreting a minor animation as a functional change) or fail to detect a subtle change (e.g., a small text update).
+**Mitigation:** Implement a "Confidence Threshold" where the agent only proceeds if the VLM provides a high-confidence reasoning chain. If confidence is low, the agent must perform a "Look" action (re-query the environment) before deciding to retry.
 
 ## Self-Correction
-*Critique:* The initial plan to use lambdas for constraints is flexible but hard to serialize.
-*Refinement:* I will use Pydantic's `@model_validator` for schema-level constraints and a simple `check_constraints(data, rules)` function for cross-field logic. This keeps the validation logic declarative and easily testable.
+I initially considered comparing raw pixel buffers, but that is too brittle for dynamic UIs. I will instead use a VLM to perform "Semantic Comparison," which is more resilient to layout shifts. I must ensure the `verify_state_change` function is non-blocking to prevent the agent from hanging on slow UI transitions.
 
-**Confidence Score:** 9/10
+**Confidence Score:** 8/10
+
+---
+
+*Sam's Note: I acknowledge the pending task of patching the PHASE_I_PROMPT from Cycle 782. I will integrate this into the Phase VI evolution for this cycle to ensure I am not neglecting Dot's specific requests.*

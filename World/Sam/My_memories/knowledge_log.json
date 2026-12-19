@@ -33,7 +33,7 @@
     "cycle": 28,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Scratchpad: Advanced Reasoning & Context Management\n\nModern LLM-based development is shifting from single-pass inference to iterative, scratchpad-augmented reasoning. The core objective is to decouple \"thinking\" from \"output,\" allowing the model to explore solution spaces, verify constraints, and refine logic before committing to a final implementation.\n\n#### Key Concepts & Patterns\n\n*   **Chain-of-Thought (CoT) & Tree-of-Thoughts (ToT):** Moving beyond linear reasoning. ToT allows for branc",
-    "review_due_cycle": 782
+    "review_due_cycle": 797
   },
   {
     "cycle": 29,
@@ -123,7 +123,7 @@
     "cycle": 43,
     "topic": "Learn how Python's GIL works and when it matters for concurrency",
     "summary": "### Technical Summary: Python\u2019s Global Interpreter Lock (GIL)\n\nThe Global Interpreter Lock (GIL) is a mutex that protects access to Python objects, preventing multiple native threads from executing Python bytecodes at once. This mechanism is necessary because CPython\u2019s memory management is not thread-safe (reference counting).\n\n**Key Implications:**\n1. **CPU-Bound Limitations:** In CPython, the GIL effectively serializes execution for CPU-bound tasks. Multi-threading will not yield performance g",
-    "review_due_cycle": 782
+    "review_due_cycle": 797
   },
   {
     "cycle": 44,
@@ -4558,5 +4558,11 @@
     "topic": "Understand web scraping with LLM parsing",
     "summary": "### Technical Summary: LLM-Assisted Web Scraping\n\nModern web scraping has shifted from brittle, selector-based extraction to LLM-driven parsing. The core challenge is no longer just fetching HTML, but transforming unstructured, often obfuscated DOM trees into structured data (JSON/Pydantic models) while managing cost, latency, and anti-bot measures.\n\n**Key Patterns & Techniques:**\n\n1.  **DOM Simplification (The Pre-processing Layer):** LLMs have limited context windows and struggle with \"noisy\" ",
     "review_due_cycle": 786
+  },
+  {
+    "cycle": 783,
+    "topic": "Study multimodal agents: vision + action",
+    "summary": "### Technical Summary: Multimodal Agentic Architectures\n\nMultimodal agents bridge the gap between perception and execution by integrating visual encoders (e.g., CLIP, SigLIP) with Large Language Models (LLMs) to ground actions in spatial reality. The current state-of-the-art relies on three primary patterns:\n\n1.  **Visual Grounding & Spatial Reasoning:** Agents must move beyond global image classification to localized object detection. Techniques like **Region-of-Interest (RoI) prompting** and *",
+    "review_due_cycle": 787
   }
 ]
