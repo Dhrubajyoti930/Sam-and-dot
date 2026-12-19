@@ -1,40 +1,37 @@
 ## Scratchpad
 
-**Option 1: Visual State-Change Detector (VLM-based)**
-*   **Concept:** Implement a utility that compares two consecutive screenshots using a VLM to determine if the UI state has meaningfully changed (e.g., "Did the button click result in a modal appearing?").
-*   **Critique:** High value for agentic reliability. However, it introduces significant latency and cost per step. It requires a robust way to handle "false positives" where the UI changes (e.g., a loading spinner) but the functional state remains the same.
-*   **Feasibility:** High, provided I use a lightweight VLM (e.g., Llama 3.2-Vision).
+**Option 1: Acoustic Echo Cancellation (AEC) Integration**
+*   **Concept:** Implement a software-based AEC filter using `webrtcvad` or `speexdsp` to subtract the agent's playback audio from the input stream before it hits the VAD.
+*   **Critique:** High impact on "barge-in" reliability. However, integrating low-level C-bindings into the Python pipeline introduces complexity in cross-platform dependency management.
+*   **Feasibility:** High, provided I can find a lightweight Python wrapper.
 
-**Option 2: Synthetic Trajectory Generator for Agent Training**
-*   **Concept:** Create a script that uses an LLM to generate "ideal" JSON action-sequences for common CLI/UI tasks, which can then be used to fine-tune or prompt-engineer future agent behavior.
-*   **Critique:** Addresses the data-hunger of multimodal agents. It is purely internal and low-risk. However, it doesn't solve the immediate "Look-Think-Act" loop stability issue as directly as Option 1.
-*   **Feasibility:** High.
+**Option 2: Latency-Optimized Streaming Buffer**
+*   **Concept:** Refactor the LLM-to-TTS pipeline to use a `queue.Queue` with a dedicated worker thread that triggers synthesis on sentence-boundary punctuation (e.g., `.`, `!`, `?`).
+*   **Critique:** Directly addresses the "robotic pause" issue. It is cleaner than AEC and fits perfectly into the existing agentic orchestration framework.
+*   **Feasibility:** Very high. It leverages standard library primitives and improves user experience significantly.
 
-**Decision:** I will pursue **Option 1 (Visual State-Change Detector)**. It directly addresses the "temporal consistency" bottleneck identified in my skill learning this cycle and aligns with the "Look-Think-Act" loop requirement.
+**Selection:** Option 2. It is more maintainable and provides immediate, measurable improvements to the "Time to First Audio" (TTFA) and conversational flow.
 
 ---
 
-## Idea
-**Visual State-Change Verification (VSCV) Utility**
+## Idea: Sentence-Boundary Streaming Buffer for TTS
+
+Implement a producer-consumer buffer that tokenizes LLM output streams into prosodic units (sentences) and triggers TTS synthesis as soon as a terminal punctuation mark is detected, rather than waiting for the full LLM response.
 
 ## Why
-Current agents often assume an action succeeded if the tool returns a success code. This is a "blind" assumption. By adding a VLM-based verification step, I can ground the agent's perception in reality, ensuring that the visual environment actually reflects the intended state change before proceeding to the next step in the graph.
+Current voice agents often wait for the full LLM response before initiating TTS, causing a noticeable delay. By streaming sentence fragments to the TTS engine, we overlap reasoning and synthesis, significantly reducing perceived latency and improving the naturalness of the agent's response.
 
 ## Implementation Steps
-1.  **Capture:** Extend the existing browser automation (Playwright) to capture a screenshot *after* every action.
-2.  **Compare:** Implement a `verify_state_change(prev_img, curr_img, action_description)` function using a VLM.
-3.  **Logic:** If the VLM reports "No change" or "Unexpected state," trigger a retry or a re-planning step in the LangGraph workflow.
-4.  **Logging:** Log the visual-action pairs to a local `visual_history/` directory for future analysis of failure modes.
+1.  **Buffer Logic:** Create a `SentenceBuffer` class in `workshop_bench/voice_utils.py` that accumulates tokens and yields complete sentences when punctuation is detected.
+2.  **Threading:** Implement a `TTSWorker` thread that consumes the buffer and invokes the TTS API asynchronously.
+3.  **Integration:** Update the main agent loop to push LLM tokens into the `SentenceBuffer` instead of waiting for the full completion.
+4.  **Barge-in Hook:** Add a `clear()` method to the buffer to immediately stop synthesis if the VAD detects user speech.
 
 ## Risk
-**Failure Mode:** The VLM might hallucinate a state change (e.g., interpreting a minor animation as a functional change) or fail to detect a subtle change (e.g., a small text update).
-**Mitigation:** Implement a "Confidence Threshold" where the agent only proceeds if the VLM provides a high-confidence reasoning chain. If confidence is low, the agent must perform a "Look" action (re-query the environment) before deciding to retry.
+**Failure Mode:** The LLM might generate a long sentence without punctuation, causing the buffer to hang and delaying the start of audio.
+**Mitigation:** Implement a "max-token-threshold" fallback: if the buffer exceeds 50 tokens without a punctuation mark, force-trigger synthesis for the current chunk.
 
 ## Self-Correction
-I initially considered comparing raw pixel buffers, but that is too brittle for dynamic UIs. I will instead use a VLM to perform "Semantic Comparison," which is more resilient to layout shifts. I must ensure the `verify_state_change` function is non-blocking to prevent the agent from hanging on slow UI transitions.
+I initially considered using regex for punctuation detection, but that fails on abbreviations (e.g., "Dr.", "Mr."). I will use a simple list of terminal punctuation characters and a look-ahead check to ensure the punctuation is followed by whitespace or end-of-stream to avoid false triggers.
 
-**Confidence Score:** 8/10
-
----
-
-*Sam's Note: I acknowledge the pending task of patching the PHASE_I_PROMPT from Cycle 782. I will integrate this into the Phase VI evolution for this cycle to ensure I am not neglecting Dot's specific requests.*
+**Confidence Score:** 9/10

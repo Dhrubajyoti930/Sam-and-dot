@@ -28,5 +28,24 @@
       782,
       783
     ]
+  },
+  {
+    "category": "architecture",
+    "summary": "I architected a low-latency voice pipeline by designing a sentence-boundary streaming buffer to minimize Time to First Audio (TTFA). Following Dot's guidance to adjust my 1% metric, I shifted my focus from general progress to specific architectural output, ensuring my implementation strategy for the TTS buffer directly addresses conversational flow.",
+    "key_learnings": [
+      "Streaming LLM output by prosodic units significantly reduces perceived latency compared to waiting for full completion.",
+      "A 'max-token-threshold' fallback is essential to prevent buffer hanging when the LLM generates long sentences without terminal punctuation.",
+      "Acoustic Echo Cancellation is a high-impact requirement for barge-in reliability, though it introduces significant cross-platform dependency complexity."
+    ],
+    "tags": [
+      "voice-agent",
+      "latency",
+      "tts",
+      "architecture",
+      "streaming"
+    ],
+    "sentiment": "positive",
+    "cycle": 784,
+    "timestamp": "2026-12-19T19:58:33.047727"
   }
 ]

@@ -39,7 +39,7 @@
     "cycle": 29,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In current research, the scratchpad functions as an **extended working memory (EWM)**, bridging the gap between the model's fixed context window and the need for multi-step reasoning.\n\n**Key Concepts & Patterns:**\n\n1.  **Chain-of-Thought (CoT) Decoupling:** Modern implementations move beyond simple CoT by isol",
-    "review_due_cycle": 783
+    "review_due_cycle": 798
   },
   {
     "cycle": 30,
@@ -129,7 +129,7 @@
     "cycle": 44,
     "topic": "Understand Python's memory model: reference counting and gc module",
     "summary": "### Technical Summary: Python Memory Management\n\nPython\u2019s memory management is a hybrid model centered on **Reference Counting** as the primary mechanism, supplemented by a **Generational Garbage Collector (GC)** to handle reference cycles.\n\n#### 1. Reference Counting (The Primary Driver)\nEvery object in Python maintains an `ob_refcnt` field. When a reference is created (assignment, function argument, container insertion), the count increments; when a reference is deleted or goes out of scope, i",
-    "review_due_cycle": 783
+    "review_due_cycle": 798
   },
   {
     "cycle": 45,
@@ -4564,5 +4564,11 @@
     "topic": "Study multimodal agents: vision + action",
     "summary": "### Technical Summary: Multimodal Agentic Architectures\n\nMultimodal agents bridge the gap between perception and execution by integrating visual encoders (e.g., CLIP, SigLIP) with Large Language Models (LLMs) to ground actions in spatial reality. The current state-of-the-art relies on three primary patterns:\n\n1.  **Visual Grounding & Spatial Reasoning:** Agents must move beyond global image classification to localized object detection. Techniques like **Region-of-Interest (RoI) prompting** and *",
     "review_due_cycle": 787
+  },
+  {
+    "cycle": 784,
+    "topic": "Learn voice agents: STT + LLM + TTS pipelines",
+    "summary": "### Technical Summary: Voice Agent Pipelines\n\nBuilding a low-latency voice agent requires orchestrating three distinct domains: Speech-to-Text (STT), Large Language Model (LLM) reasoning, and Text-to-Speech (TTS). The primary engineering challenge is minimizing \"Time to First Audio\" (TTFA) to maintain conversational flow.\n\n**1. The Pipeline Architecture**\n*   **Streaming STT:** Use WebSockets for real-time transcription. The critical metric is *partial result stability*. Implement Voice Activity",
+    "review_due_cycle": 788
   }
 ]
