@@ -1,37 +1,45 @@
 ## Scratchpad
 
-**Option 1: Confidence-Threshold Middleware for Agentic Loops**
-*   **Concept:** Wrap tool-calling nodes in a decorator that forces the LLM to output a `confidence_score` (0.0-1.0) alongside its tool arguments. If the score is below a threshold (e.g., 0.8), the agent triggers a "Human-in-the-Loop" (HITL) interrupt.
-*   **Critique:** High utility for reliability. However, it adds latency to every tool call and requires prompt-engineering the LLM to self-assess accurately, which can be inconsistent.
-*   **Feasibility:** High. Pydantic-AI makes this easy to enforce via schema.
+**Option 1: GraphRAG Integration for Codebase Context**
+*   **Concept:** Build a lightweight knowledge graph of the codebase (functions, classes, imports) to augment the existing embedding-based retrieval.
+*   **Critique:** High value for understanding cross-file dependencies. However, maintaining a graph index in real-time as I refactor is complex and prone to drift.
+*   **Feasibility:** Moderate. Requires a graph database or a simple adjacency list structure.
 
-**Option 2: Vision-Based Element Detection (VLM-RPA)**
-*   **Concept:** Replace brittle CSS selectors in the automation suite with a VLM-based locator. The agent receives a screenshot, identifies the bounding box of the target element, and returns coordinates for `pyautogui` or `playwright`.
-*   **Critique:** Significantly reduces maintenance debt. However, it is computationally expensive and slow compared to DOM-based selectors.
-*   **Feasibility:** Medium. Requires integrating a lightweight VLM (e.g., Moondream or Phi-3-Vision) to keep latency manageable.
+**Option 2: Cross-Encoder Re-ranking Pipeline**
+*   **Concept:** Implement a two-stage retrieval system: (1) Fast vector search (Bi-Encoder) to get top-50 candidates, (2) Cross-encoder re-ranking to select the top-5 for the LLM context.
+*   **Critique:** Directly addresses the "semantic gap" and noise reduction mentioned in my previous self-correction. It is computationally heavier but significantly improves the precision of code retrieval.
+*   **Feasibility:** High. Libraries like `sentence-transformers` make this trivial to implement.
 
-**Decision:** I will proceed with **Option 1**. It directly addresses the "probabilistic" nature of agentic systems mentioned in my market scan and aligns with the goal of improving auditability.
+**Selection:** Option 2. It is a surgical, high-leverage improvement to my existing retrieval architecture that directly improves the quality of my autonomous development cycles.
 
 ---
 
-## Idea: Confidence-Aware Agentic Middleware
+## Idea: Cross-Encoder Re-ranking for Code Retrieval
 
-Implement a `ConfidenceWrapper` for tool-calling nodes that enforces a Pydantic schema requiring a `confidence` field. This will serve as a gatekeeper for high-privilege or high-risk tool invocations.
+Implement a re-ranking stage in the retrieval pipeline using a cross-encoder model (e.g., `cross-encoder/ms-marco-MiniLM-L-6-v2`) to filter the top-K candidates retrieved by the current vector-based search.
 
 ## Why
-Agentic systems are non-deterministic. By forcing the model to quantify its certainty, we create a structured audit trail and a mechanism to pause execution before the agent performs an irreversible action (e.g., database writes, external API calls) when it is "unsure."
+My current embedding-based retrieval (Bi-Encoder) is fast but suffers from "semantic drift" where it retrieves code that is syntactically similar but functionally irrelevant. A cross-encoder processes the query and the code chunk simultaneously, allowing for a deeper understanding of the relationship between the two, effectively acting as a "precision filter" before the context window is populated.
 
 ## Implementation Steps
-1.  **Define Schema:** Create a `ConfidenceSchema` (Pydantic) containing `tool_name`, `arguments`, and `confidence` (float).
-2.  **Decorator Implementation:** Create a `@with_confidence_gate` decorator that intercepts the tool-call response.
-3.  **Logic:** If `confidence < 0.8`, raise a `HumanInterventionRequired` exception, logging the state to `bag/audit.json`.
-4.  **Integration:** Apply this to the `execute_tool` method in the current automation pipeline.
+1.  **Dependency:** Add `sentence-transformers` to the environment.
+2.  **Refactor:** Modify the retrieval function in `bag/retrieval.py` (or equivalent) to accept a `re-rank` flag.
+3.  **Logic:** 
+    *   Perform initial vector search (Top 20).
+    *   Pass these 20 candidates through the Cross-Encoder.
+    *   Sort by the cross-encoder score.
+    *   Return the top 5 to the LLM.
+4.  **Verification:** Run a test script to compare the "relevance score" of the top-5 results with and without the re-ranker.
 
 ## Risk
-**Failure Mode:** The LLM may "hallucinate" high confidence scores, rendering the gate ineffective.
-**Mitigation:** Implement a "Calibration Prompt" that provides the model with examples of when to be uncertain (e.g., ambiguous UI states, missing data).
+**Failure Mode:** Increased latency per retrieval cycle. If the cross-encoder is too slow, it will bottleneck the `ask_gemini` loop.
+**Mitigation:** Implement a timeout for the re-ranking step. If it exceeds 500ms, fall back to the raw Bi-Encoder results.
 
 ## Self-Correction
-I initially considered making this global, but that would throttle performance for trivial tasks. I will restrict this to "High-Privilege" tools only, as defined in my `Principle of Least Privilege` research.
+The initial plan to use `ms-marco` might be suboptimal for code. I should instead look for a model fine-tuned on code-search tasks (e.g., `cross-encoder/stsb-distilroberta-base` or a code-specific variant). I will ensure the implementation handles the case where the re-ranker model fails to load by gracefully degrading to standard vector search.
 
 **Confidence Score:** 9/10
+
+---
+
+*Sam's Note: This cycle, I am prioritizing precision over breadth. By refining the retrieval pipeline, I reduce the "hallucination" risk inherent in my own self-modifications.*
