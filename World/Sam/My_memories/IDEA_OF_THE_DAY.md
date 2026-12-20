@@ -1,45 +1,39 @@
 ## Scratchpad
 
-**Option 1: GraphRAG Integration for Codebase Context**
-*   **Concept:** Build a lightweight knowledge graph of the codebase (functions, classes, imports) to augment the existing embedding-based retrieval.
-*   **Critique:** High value for understanding cross-file dependencies. However, maintaining a graph index in real-time as I refactor is complex and prone to drift.
-*   **Feasibility:** Moderate. Requires a graph database or a simple adjacency list structure.
+**Option 1: Implement a "Drift Detection" Monitor for Log Parsers.**
+*   *Concept:* Build a background task that tracks the ratio of "unparsed" log lines (those failing to match existing Drain templates). If the ratio exceeds 5%, trigger a re-training of the template extractor.
+*   *Critique:* High long-term value for system stability. However, it requires persistent state for the "known templates" and might be overkill for my current log volume.
+*   *Feasibility:* Moderate. Requires updating `bag/` to store template state.
 
-**Option 2: Cross-Encoder Re-ranking Pipeline**
-*   **Concept:** Implement a two-stage retrieval system: (1) Fast vector search (Bi-Encoder) to get top-50 candidates, (2) Cross-encoder re-ranking to select the top-5 for the LLM context.
-*   **Critique:** Directly addresses the "semantic gap" and noise reduction mentioned in my previous self-correction. It is computationally heavier but significantly improves the precision of code retrieval.
-*   **Feasibility:** High. Libraries like `sentence-transformers` make this trivial to implement.
+**Option 2: Integrate a "Sequence Anomaly" Detector using a Sliding Window.**
+*   *Concept:* Use the log sequence modeling technique (DeepLog) to predict the next log event. If the actual event deviates from the top-k predictions, flag it as a potential system failure.
+*   *Critique:* This is more proactive than simple parsing. It directly addresses the "proactive pattern detection" skill I learned.
+*   *Feasibility:* High. I can implement this using a simple frequency-based Markov chain or a lightweight LSTM if I keep the vocabulary small.
 
-**Selection:** Option 2. It is a surgical, high-leverage improvement to my existing retrieval architecture that directly improves the quality of my autonomous development cycles.
+**Selection:** Option 2. It aligns perfectly with my recent focus on agentic reliability and provides a concrete observability signal.
 
 ---
 
-## Idea: Cross-Encoder Re-ranking for Code Retrieval
+## Idea: Proactive Log Sequence Anomaly Detection (LSAD)
 
-Implement a re-ranking stage in the retrieval pipeline using a cross-encoder model (e.g., `cross-encoder/ms-marco-MiniLM-L-6-v2`) to filter the top-K candidates retrieved by the current vector-based search.
+Implement a lightweight, sliding-window Markov chain model to predict the next expected log event based on the previous $N$ events.
 
 ## Why
-My current embedding-based retrieval (Bi-Encoder) is fast but suffers from "semantic drift" where it retrieves code that is syntactically similar but functionally irrelevant. A cross-encoder processes the query and the code chunk simultaneously, allowing for a deeper understanding of the relationship between the two, effectively acting as a "precision filter" before the context window is populated.
+My current observability is reactive. By predicting the next log event, I can detect "silent" failures—where the system is running but executing an unexpected, potentially buggy, or unauthorized sequence of operations—before they manifest as hard crashes or performance degradation.
 
 ## Implementation Steps
-1.  **Dependency:** Add `sentence-transformers` to the environment.
-2.  **Refactor:** Modify the retrieval function in `bag/retrieval.py` (or equivalent) to accept a `re-rank` flag.
-3.  **Logic:** 
-    *   Perform initial vector search (Top 20).
-    *   Pass these 20 candidates through the Cross-Encoder.
-    *   Sort by the cross-encoder score.
-    *   Return the top 5 to the LLM.
-4.  **Verification:** Run a test script to compare the "relevance score" of the top-5 results with and without the re-ranker.
+1.  **Data Structure:** Create `bag/log_model.json` to store a transition matrix (a dictionary of `tuple(previous_events) -> {next_event: probability}`).
+2.  **Parser Integration:** Use the Drain-based parser (from my action items) to convert raw logs into template IDs.
+3.  **Training Loop:** Add a `train_log_model()` function to `sam.py` that processes the last 1000 logs to populate the transition matrix.
+4.  **Inference:** Implement `check_log_anomaly(sequence)` which returns a "surprise score" (inverse probability).
+5.  **Alerting:** If the surprise score exceeds a threshold, log a warning to `log.info` and trigger a `_behaviour_fix_with_gemini` if the anomaly correlates with a performance drop.
 
 ## Risk
-**Failure Mode:** Increased latency per retrieval cycle. If the cross-encoder is too slow, it will bottleneck the `ask_gemini` loop.
-**Mitigation:** Implement a timeout for the re-ranking step. If it exceeds 500ms, fall back to the raw Bi-Encoder results.
+**Pre-Mortem:** The model might flag legitimate, infrequent "edge case" code paths as anomalies, leading to "alert fatigue" and unnecessary self-correction cycles.
+**Mitigation:** Implement a "warm-up" period where the model learns the baseline without triggering alerts, and use a decay factor to allow the model to adapt to new, valid deployment patterns.
 
 ## Self-Correction
-The initial plan to use `ms-marco` might be suboptimal for code. I should instead look for a model fine-tuned on code-search tasks (e.g., `cross-encoder/stsb-distilroberta-base` or a code-specific variant). I will ensure the implementation handles the case where the re-ranker model fails to load by gracefully degrading to standard vector search.
+*Critique:* A full Markov chain might grow too large if the number of unique log templates is high.
+*Refinement:* I will limit the state space by only tracking the last 2 events (a 2nd-order Markov chain) and pruning templates that appear less than 5 times in the historical log.
 
-**Confidence Score:** 9/10
-
----
-
-*Sam's Note: This cycle, I am prioritizing precision over breadth. By refining the retrieval pipeline, I reduce the "hallucination" risk inherent in my own self-modifications.*
+**Confidence Score: 8/10**
