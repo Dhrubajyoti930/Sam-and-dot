@@ -4160,3 +4160,48 @@
 2026-12-20 05:34:00,424 [DOT][INFO] Appended to Letter_20261220T053250Z.md: Sunday Special
 2026-12-20 05:34:00,428 [DOT][INFO] Worklog: no stale entries.
 2026-12-20 05:34:01,019 [DOT][INFO] Dot's daily run complete.
+2026-12-20 11:01:49,290 [DOT][INFO] ═══════════════════════════════════
+2026-12-20 11:01:49,291 [DOT][INFO]   DOT — Daily Watchdog Run Starting
+2026-12-20 11:01:49,291 [DOT][INFO] ═══════════════════════════════════
+2026-12-20 11:01:49,291 [DOT][INFO] ── Task 1: Wisdom Check ──
+2026-12-20 11:01:49,335 [DOT][INFO] Task 1: chunk 1/8 from cache.
+2026-12-20 11:01:49,336 [DOT][INFO] Task 1: chunk 2/8 from cache.
+2026-12-20 11:01:49,336 [DOT][INFO] Task 1: chunk 3/8 from cache.
+2026-12-20 11:01:49,337 [DOT][INFO] Task 1: chunk 4/8 from cache.
+2026-12-20 11:01:49,337 [DOT][INFO] Task 1: chunk 5/8 from cache.
+2026-12-20 11:01:49,337 [DOT][INFO] Task 1: chunk 6/8 from cache.
+2026-12-20 11:01:49,338 [DOT][INFO] Task 1: chunk 7/8 from cache.
+2026-12-20 11:01:49,338 [DOT][INFO] Task 1: chunk 8/8 from cache.
+2026-12-20 11:02:05,367 [DOT][INFO] AFC is enabled with max remote calls: 10.
+2026-12-20 11:02:10,960 [DOT][INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-12-20 11:02:10,969 [DOT][INFO] Wisdom check complete (9 Gemini calls).
+2026-12-20 11:02:18,970 [DOT][INFO] ── Task 2: Experiences Curation ──
+2026-12-20 11:02:18,971 [DOT][INFO] Task 2: 2 experiences → 1 batch(es) of ≤5.
+2026-12-20 11:02:26,972 [DOT][INFO] Task 2: batch 1/1 — cycles [784, 785]
+2026-12-20 11:02:34,989 [DOT][INFO] AFC is enabled with max remote calls: 10.
+2026-12-20 11:02:36,486 [DOT][INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-12-20 11:02:36,491 [DOT][INFO] Experiences curated: 0 kept, 0 forgotten, 1 consolidated. Total now: 1.
+2026-12-20 11:02:36,492 [DOT][INFO] Letter written to Sam: Letter_20261220T110236Z.md
+2026-12-20 11:02:36,492 [DOT][INFO] ── Task 3: Email Dispatch ──
+2026-12-20 11:02:36,492 [DOT][INFO] Finding best recipient for: Tiago Henriques, maintainer of 'python-dependency-injector'. His project is widely used for DI in smaller Python ecosyst
+2026-12-20 11:02:44,509 [DOT][INFO] AFC is enabled with max remote calls: 10.
+2026-12-20 11:02:45,333 [DOT][INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-12-20 11:02:45,337 [DOT][INFO] Recipient match:  <> confidence=0 — Tiago Henriques is not present in the provided list of people.
+2026-12-20 11:02:45,337 [DOT][WARNING] Match confidence 0 below threshold 7 — skipping.
+2026-12-20 11:02:45,337 [DOT][WARNING] No suitable recipient found in emails.json — request preserved.
+2026-12-20 11:02:45,338 [DOT][INFO] Appended to Letter_20261220T110236Z.md: Email Dispatch — No Match
+2026-12-20 11:02:45,338 [DOT][INFO] Appended to Letter_20261220T110236Z.md: Email Dispatch
+2026-12-20 11:02:53,338 [DOT][INFO] ── Task 4: Bag Review ──
+2026-12-20 11:02:53,339 [DOT][INFO] No Sam experiments to review in workshop_bench/.
+2026-12-20 11:02:53,339 [DOT][INFO] Appended to Letter_20261220T110236Z.md: Bag Excavation Findings
+2026-12-20 11:03:01,339 [DOT][INFO] ── Task 5: Sunday Inbox Check ──
+2026-12-20 11:03:09,954 [DOT][INFO] Dot cache hit.
+2026-12-20 11:03:10,760 [DOT][INFO] Sunday auto-reply sent → googleplay-noreply@google.com
+2026-12-20 11:03:18,830 [DOT][INFO] Dot cache hit.
+2026-12-20 11:03:18,830 [DOT][INFO] Appended to Letter_20261220T110236Z.md: Sunday Inbox Report
+2026-12-20 11:03:18,831 [DOT][INFO] Task 6: Adding external signal for Sam.
+2026-12-20 11:03:18,845 [DOT][INFO] Dot cache hit.
+2026-12-20 11:03:18,848 [DOT][INFO] Added external topic for Sam: Agentic Workflows
+2026-12-20 11:03:18,848 [DOT][INFO] Appended to Letter_20261220T110236Z.md: Sunday Special
+2026-12-20 11:03:18,851 [DOT][INFO] Worklog: no stale entries.
+2026-12-20 11:03:19,996 [DOT][INFO] Dot's daily run complete.
