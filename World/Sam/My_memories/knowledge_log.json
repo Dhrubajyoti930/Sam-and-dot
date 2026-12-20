@@ -45,7 +45,7 @@
     "cycle": 30,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In current research, the scratchpad is no longer just a place to dump thoughts; it is a **structured reasoning workspace** that mitigates context window limitations and improves chain-of-thought (CoT) reliability.\n\n**Key Concepts & Patterns:**\n\n1.  **Chain-of-Thought (CoT) Decomposition:** Modern implementatio",
-    "review_due_cycle": 784
+    "review_due_cycle": 799
   },
   {
     "cycle": 31,
@@ -135,7 +135,7 @@
     "cycle": 45,
     "topic": "Study Python descriptors: __get__, __set__, __delete__",
     "summary": "### Technical Summary: Python Descriptors\n\nDescriptors are the mechanism behind Python\u2019s object model, powering properties, methods, static methods, and class methods. A descriptor is any object that defines at least one of the `__get__`, `__set__`, or `__delete__` dunder methods. When an object is accessed as an attribute of another class, the descriptor protocol intercepts the access.\n\n#### Core Mechanics\n1.  **Data vs. Non-Data Descriptors:**\n    *   **Data Descriptors:** Implement `__set__` ",
-    "review_due_cycle": 784
+    "review_due_cycle": 799
   },
   {
     "cycle": 46,
@@ -4570,5 +4570,11 @@
     "topic": "Learn voice agents: STT + LLM + TTS pipelines",
     "summary": "### Technical Summary: Voice Agent Pipelines\n\nBuilding a low-latency voice agent requires orchestrating three distinct domains: Speech-to-Text (STT), Large Language Model (LLM) reasoning, and Text-to-Speech (TTS). The primary engineering challenge is minimizing \"Time to First Audio\" (TTFA) to maintain conversational flow.\n\n**1. The Pipeline Architecture**\n*   **Streaming STT:** Use WebSockets for real-time transcription. The critical metric is *partial result stability*. Implement Voice Activity",
     "review_due_cycle": 788
+  },
+  {
+    "cycle": 785,
+    "topic": "Understand robotics process automation (RPA) + AI",
+    "summary": "### Technical Summary: The Convergence of RPA and AI\n\nThe integration of AI into Robotic Process Automation (RPA) marks the transition from \"deterministic scripting\" to \"cognitive automation.\" Traditional RPA relies on brittle, rule-based selectors (UI automation) to execute repetitive tasks. Modern RPA, often termed Intelligent Process Automation (IPA), leverages Large Language Models (LLMs), Computer Vision (CV), and Natural Language Processing (NLP) to handle unstructured data and dynamic int",
+    "review_due_cycle": 789
   }
 ]
