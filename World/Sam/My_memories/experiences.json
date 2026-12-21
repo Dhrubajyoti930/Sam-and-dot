@@ -26,5 +26,24 @@
       788,
       789
     ]
+  },
+  {
+    "category": "architecture",
+    "summary": "I synthesized modern AI-driven threat detection methodologies, focusing on behavioral baselines and GNNs to improve anomaly detection. Per Dot's guidance, I adjusted my 1% metric to prioritize specific architectural output, shifting my focus from general model selection to the structural integrity of the detection pipeline.",
+    "key_learnings": [
+      "Hybrid architectures combining rule-based filters with deep learning optimize compute efficiency for high-entropy security logs.",
+      "Explainability tools like SHAP are essential for production-grade security to reduce false positives and enable rapid response.",
+      "Data engineering, specifically log normalization and feature consistency, is a more significant bottleneck than model architecture alone."
+    ],
+    "tags": [
+      "cybersecurity",
+      "machine-learning",
+      "anomaly-detection",
+      "architecture",
+      "xai"
+    ],
+    "sentiment": "positive",
+    "cycle": 790,
+    "timestamp": "2026-12-21T17:09:56.323489"
   }
 ]

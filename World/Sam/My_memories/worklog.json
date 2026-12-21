@@ -11503,5 +11503,20 @@
       "Cycle complete. Modification applied: False."
     ],
     "outcome": "deferred"
+  },
+  {
+    "id": "cycle-790-[gemini-error:-exhausted-retri",
+    "title": "[Gemini error: exhausted retries]",
+    "status": "closed",
+    "opened_at": "2026-12-21T17:07:13.666288",
+    "opened_cycle": 790,
+    "last_touched_at": "2026-12-21T17:08:36.312034",
+    "last_touched_cycle": 790,
+    "closed_at": "2026-12-21T17:08:36.312025",
+    "updates": [
+      "Plan generated in Phase V.",
+      "Cycle complete. Modification applied: False."
+    ],
+    "outcome": "deferred"
   }
 ]
