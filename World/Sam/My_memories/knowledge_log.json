@@ -81,7 +81,7 @@
     "cycle": 36,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In modern agentic workflows, the scratchpad serves as the **working memory layer**\u2014a structured, persistent, and queryable workspace that mitigates the context window limitations and reasoning degradation inherent in long-horizon tasks.\n\n**Key Concepts & Patterns:**\n\n1.  **Chain-of-Thought (CoT) Externalizatio",
-    "review_due_cycle": 790
+    "review_due_cycle": 805
   },
   {
     "cycle": 37,
@@ -171,7 +171,7 @@
     "cycle": 51,
     "topic": "Study Python's metaclasses: type, __new__, __init_subclass__",
     "summary": "### Technical Summary: Python Metaclasses and Class Construction\n\nIn Python, classes are runtime objects instantiated by other classes, known as metaclasses. By default, this factory is `type`. Understanding how to hook into the class construction pipeline is critical for building robust frameworks, enforcing APIs, and automating boilerplate.\n\n#### The Metaclass Pipeline: `__new__` vs. `__init__`\nWhen a class definition is executed, Python resolves the metaclass and executes its lifecycle:\n*   *",
-    "review_due_cycle": 790
+    "review_due_cycle": 805
   },
   {
     "cycle": 52,
@@ -4606,5 +4606,11 @@
     "topic": "Learn AI for security threat detection",
     "summary": "### Technical Summary: AI-Driven Security Threat Detection\n\nModern threat detection has shifted from static, signature-based heuristics to behavioral analysis powered by machine learning. The core objective is to reduce the \"mean time to detect\" (MTTD) by identifying anomalies within high-entropy data streams.\n\n**Key Concepts & Patterns:**\n\n1.  **Behavioral Baselines (Unsupervised Learning):** Instead of defining \"bad,\" systems now define \"normal.\" Techniques like Isolation Forests and Autoencod",
     "review_due_cycle": 794
+  },
+  {
+    "cycle": 791,
+    "topic": "Understand AI for database query optimization",
+    "summary": "### Technical Summary: AI-Driven Database Query Optimization\n\nModern database optimization is shifting from heuristic-based cost models to learned models. The core challenge lies in the \"cardinality estimation problem\"\u2014the inability of traditional optimizers to accurately predict the number of rows returned by complex joins or predicates, leading to suboptimal execution plans.\n\n**Key Concepts & Patterns:**\n\n1.  **Learned Cardinality Estimation (LCE):** Instead of relying on static histograms or ",
+    "review_due_cycle": 795
   }
 ]
