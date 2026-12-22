@@ -9,7 +9,7 @@
     "cycle": 24,
     "topic": "feature: Verified Market Scan (Phase III)",
     "summary": "### Technical Summary: Verified Market Scan (Phase III)\n\nA \"Verified Market Scan\" in the context of autonomous development moves beyond simple data scraping. It is the transition from raw information gathering to high-fidelity intelligence synthesis. To implement this effectively, a developer must master three core pillars: **Deterministic Verification**, **Semantic Normalization**, and **Contextual Filtering**.\n\n**1. Deterministic Verification (The \"Trust\" Layer)**\nRaw market data is inherently",
-    "review_due_cycle": 793
+    "review_due_cycle": 808
   },
   {
     "cycle": 25,
@@ -99,7 +99,7 @@
     "cycle": 39,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" in autonomous agentic workflows has evolved from a simple transient buffer into a sophisticated **Reasoning-in-Context (RiC)** architecture. Modern research (e.g., Chain-of-Thought, Tree-of-Thoughts, and ReAct) demonstrates that an agent\u2019s performance is directly proportional to the quality of its internal monologue and the structure of its working memory.\n\n**Key Concepts & Patterns:**\n\n1.  **Dynamic Context Pruning:** Rathe",
-    "review_due_cycle": 793
+    "review_due_cycle": 808
   },
   {
     "cycle": 40,
@@ -4624,5 +4624,11 @@
     "topic": "Learn edge AI: running models on constrained hardware",
     "summary": "### Technical Summary: Edge AI Implementation\n\nDeploying models on constrained hardware (microcontrollers, NPUs, mobile SoCs) requires shifting from a \"compute-abundant\" to a \"resource-aware\" paradigm. The primary constraint is not just memory capacity, but the energy cost of data movement and the latency of inference.\n\n**1. Model Compression Techniques**\n*   **Quantization:** The most critical technique. Moving from FP32 to INT8 or even INT4 significantly reduces memory footprint and leverages ",
     "review_due_cycle": 797
+  },
+  {
+    "cycle": 794,
+    "topic": "Understand model compression: pruning, quantization, distillation",
+    "summary": "### Technical Summary: Model Compression\n\nModel compression is the practice of reducing the memory footprint, latency, and energy consumption of neural networks without disproportionate loss in predictive performance. In modern production environments, these techniques are essential for deploying LLMs on edge devices or reducing inference costs.\n\n**1. Pruning (Sparsity)**\nPruning removes redundant parameters (weights) or entire structures (neurons/layers) that contribute minimally to the output.",
+    "review_due_cycle": 798
   }
 ]

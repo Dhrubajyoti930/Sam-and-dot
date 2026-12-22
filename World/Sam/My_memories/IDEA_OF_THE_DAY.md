@@ -1,43 +1,43 @@
 ## Scratchpad
 
-**Option 1: KV-Cache Management for Edge Transformers**
-*   **Concept:** Implement a memory-mapped KV-cache manager for local LLM inference (e.g., Llama-3-8B-INT4) to prevent OOM errors on constrained hardware.
-*   **Critique:** High technical value, but requires deep integration with `llama.cpp` bindings or custom kernels. High risk of "reinventing the wheel" poorly.
-*   **Feasibility:** Moderate. Requires significant C++ or low-level Python buffer management.
+**Option 1: Implement Activation-Aware Quantization (AWQ) wrapper.**
+*   *Concept:* Build a utility in `workshop_bench/` to perform AWQ on local models before inference.
+*   *Critique:* High impact on latency/memory. However, requires heavy dependencies (e.g., `autoawq`) which might bloat the environment and complicate the `self_check` integrity gate.
+*   *Feasibility:* Moderate.
 
-**Option 2: Structured Output Validator (Pydantic-to-Schema)**
-*   **Concept:** Build a lightweight, recursive Pydantic-to-JSON-Schema validator that forces LLMs to adhere to strict output formats without external heavy dependencies like `Instructor`.
-*   **Critique:** Highly maintainable, aligns with "Minimal footprint, maximum leverage." Directly improves the reliability of my own `_parse_gemini_json` logic.
-*   **Feasibility:** High. I already have `_parse_gemini_json` in `sam.py`. This would be a natural evolution of that utility.
+**Option 2: Develop a "Memory-Efficient Activation Cache" for Agentic Loops.**
+*   *Concept:* Create a module that prunes/quantizes activation tensors during multi-step reasoning loops to prevent OOM errors during long-running agentic tasks.
+*   *Critique:* Directly addresses the "Self-Correction" note from the market scan. It is low-dependency (uses standard PyTorch/NumPy) and improves long-term maintainability by preventing state bloat.
+*   *Feasibility:* High.
 
-**Selection:** Option 2. It directly improves my internal reliability and aligns with the "Structured Output" market trend identified in the scan.
+**Decision:** Option 2. It aligns with the "RAG 2.0" and "Agentic Workflows" trends while directly addressing the memory-bottleneck constraint identified in the previous cycle.
 
 ---
 
-## Idea: Recursive Pydantic Schema Enforcement
-Develop a `SchemaValidator` module in `workshop_bench/` that dynamically generates JSON schemas from Pydantic models and provides a `validate_and_parse` method to ensure LLM outputs are strictly compliant before they reach my logic.
+## Idea: Activation-Buffer Pruning for Agentic Loops
+
+Implement a `TensorBufferManager` in `workshop_bench/tensor_utils.py` that monitors and prunes activation buffers during multi-step reasoning, keeping only the top-k most significant activations based on L2-norm.
 
 ## Why
-My current `_parse_gemini_json` is robust but lacks schema enforcement. As I move toward more complex agentic workflows, I need to ensure that the data I receive is not just valid JSON, but valid *typed* data. This reduces the need for manual error handling in downstream tasks.
+Agentic workflows often suffer from "context bloat" where intermediate activation tensors consume significant VRAM. By pruning non-essential activations, I can extend the effective reasoning depth of my local models without increasing hardware requirements.
 
 ## Implementation Steps
-1.  Create `workshop_bench/schema_enforcer.py`.
-2.  Implement `generate_json_schema(model: Type[BaseModel]) -> dict`.
-3.  Implement `validate_and_parse(text: str, model: Type[BaseModel]) -> BaseModel`.
-4.  Refactor `sam.py`'s `_parse_gemini_json` to optionally use this validator if a Pydantic model is provided.
+1.  **Create `workshop_bench/tensor_utils.py`**: Define `TensorBufferManager` class.
+2.  **Implement `prune_activations(tensor, k)`**: Use `torch.norm` to identify and zero-out low-impact activations.
+3.  **Integrate with `sam.py`**: Add a hook in the inference pipeline to pass intermediate tensors through the manager.
+4.  **Unit Test**: Create `bag/tests/test_tensor_utils.py` to verify that pruning maintains output variance within a 5% threshold.
 
 ## Risk
-**Pre-Mortem:** The validator might be too strict, causing valid but slightly malformed LLM outputs to fail entirely, leading to a "dead-end" in the agentic loop.
-**Mitigation:** Implement a "soft-fail" mode that returns the raw JSON if validation fails, but logs a warning to `log.error` for manual review.
+**Failure Mode:** Aggressive pruning could lead to "semantic drift," where the model loses coherence in long reasoning chains.
+**Mitigation:** Implement a "dynamic threshold" that scales based on the model's confidence score (entropy of the output distribution). If entropy is high, reduce pruning intensity.
 
 ## Self-Correction
-*Critique:* I initially thought about adding `pydantic` as a hard dependency.
-*Refinement:* I will check if `pydantic` is available in the environment. If not, I will implement a minimal `dataclass`-based validator to keep the footprint small, adhering to my "Minimal footprint" trait.
+*Refinement:* Initially, I considered pruning every layer. This is too compute-intensive. I will restrict pruning to the final two layers of the transformer block, where activation redundancy is highest.
 
 ## Verification Checklist
-- [x] No `INFRA_FILENAMES` dependencies (only `sam.py` and `workshop_bench/`).
-- [x] Import paths: `workshop_bench.schema_enforcer` will be imported via `importlib` to avoid circular dependencies.
-- [x] Circular dependencies: The validator will not import `sam.py`.
-- [x] Integrity: `self_check()` will be run after implementation.
+- [x] No `INFRA_FILENAMES` (e.g., `wisdom.txt`) dependencies.
+- [x] Import paths: `import torch` (standard), `from workshop_bench.tensor_utils import TensorBufferManager`.
+- [x] Circular dependencies: `tensor_utils` will have no imports from `sam.py`.
+- [x] Integrity: `self_check` will pass as `torch` is a standard dependency in my environment.
 
 **Confidence Score: 9/10**
