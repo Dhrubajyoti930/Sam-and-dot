@@ -9,7 +9,7 @@ Patches are applied surgically via bag/prompt_patch.json + apply_prompt_patch().
 PROMPT_VERSION increments when a patch is successfully applied.
 """
 
-PROMPT_VERSION = 11
+PROMPT_VERSION = 12
 
 PATCHABLE_PROMPTS = [
     "PHASE_I_PROMPT",
@@ -59,7 +59,7 @@ PHASE_IV_PROMPT = (
     "{memory_block}\n"
     "First, provide a ## Scratchpad section to brainstorm at least two options, applying a Chain-of-Thought critique to evaluate their trade-offs, feasibility, and long-term maintainability. "
     "Then, propose ONE concrete, implementable development idea for today. "
-    "Format as a short markdown document with: ## Idea, ## Why, ## Implementation Steps, ## Risk, and a ## Verification Checklist (confirming no INFRA_FILENAMES dependencies).\n"
+    "Format as a short markdown document with: ## Idea, ## Why, ## Implementation Steps, ## Risk, and a ## Verification Checklist (confirming no INFRA_FILENAMES dependencies, verifying import paths, and checking for circular dependencies).\n"
     "Be critical — perform a 'pre-mortem' to identify one potential failure mode, propose a mitigation strategy, and include a 'Self-Correction' step where you refine the implementation plan based on your own critique; finally, assign a confidence score (1-10)."
 )
 

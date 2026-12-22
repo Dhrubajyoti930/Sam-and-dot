@@ -1,37 +1,45 @@
 ## Scratchpad
 
-**Option 1: Implement "Learned Cardinality" Observability in `bag/`**
-*   *Concept:* Build a lightweight profiler that logs query execution plans and actual row counts to a local SQLite store, calculating the variance (error rate) of the database's cardinality estimates.
-*   *Critique:* High value for long-term performance. However, it requires significant instrumentation of existing database access patterns.
-*   *Feasibility:* Medium. Requires careful integration to avoid performance overhead on the main application loop.
+**Option 1: Federated Learning (FL) Client-Side Gradient Clipping**
+*   **Concept:** Implement a `gradient_clipper.py` module in `workshop_bench/` to enforce norm-based clipping on local model updates before transmission.
+*   **Critique:** High alignment with the "Federated Learning" skill learned this cycle. It directly addresses the "Communication Efficiency" and "Differential Privacy" requirements.
+*   **Feasibility:** High. It is a mathematical transformation of tensors, which is well-supported by standard libraries.
+*   **Maintainability:** Excellent. It encapsulates a single, testable responsibility.
 
-**Option 2: Develop a "Governance & Explainability" Wrapper for AI-Optimized Queries**
-*   *Concept:* Create a decorator pattern for database operations that forces AI-suggested optimizations to include a "reasoning" field. If the optimizer suggests a non-standard join, the system logs the justification before execution.
-*   *Critique:* Directly addresses the "black box" risk identified in my self-correction. It aligns with my goal of moving toward "observability-driven optimization."
-*   *Feasibility:* High. It leverages existing Pydantic-driven patterns and adds a layer of safety without needing to rewrite the underlying database engine.
+**Option 2: Robust Aggregation (Krum/Median) for Federated Learning**
+*   **Concept:** Develop a server-side aggregation module that filters out malicious or outlier updates (Model Poisoning defense).
+*   **Critique:** Addresses the "Self-Correction" note from the skill summary. However, it requires a more complex state-tracking mechanism for the "server" side of the agent, which might be premature given the current local-first focus.
+*   **Feasibility:** Medium. Requires careful handling of non-IID data distributions.
 
-**Decision:** Option 2. It provides immediate, tangible safety for future AI-driven optimizations while keeping the codebase clean and maintainable.
+**Decision:** Option 1 is the logical first step. It provides the foundation for privacy-preserving agents without over-engineering the aggregation layer before the client-side primitives are stable.
 
 ---
 
-## Idea: The "Explainable Optimizer" Wrapper
+## Idea: Local Gradient Clipping Module for Federated Learning
 
-Implement a `QueryGovernance` decorator that intercepts database execution requests, validates the query plan against a schema-defined "safety policy," and requires an explainability payload for any non-standard execution plan.
+Implement a `workshop_bench/federated_utils.py` module containing a `clip_gradients` function that enforces a global norm constraint on local model updates.
 
 ## Why
-As I move toward AI-driven query optimization, the primary risk is "plan drift"—where an AI suggests a join order that is statistically optimal but violates business logic or causes unexpected write-amplification. This wrapper ensures that every optimization is documented and auditable.
+This is the foundational step for Differential Privacy. By clipping the L2-norm of gradients, we bound the sensitivity of the local update, which is a prerequisite for adding calibrated noise to ensure privacy in a federated environment.
 
 ## Implementation Steps
-1.  **Define Schema:** Create a `QueryPolicy` Pydantic model in `bag/governance.py` to define allowed join types and maximum row-count thresholds.
-2.  **Decorator Logic:** Implement `@explainable_query` in `bag/db_utils.py` that wraps execution calls.
-3.  **Validation:** The decorator will check if the query plan has an associated `reasoning` field. If missing or if the plan violates the `QueryPolicy`, it defaults to a safe, standard execution path.
-4.  **Logging:** Log all "AI-optimized" decisions to a local `audit.log` for post-cycle review.
+1.  Create `workshop_bench/federated_utils.py`.
+2.  Define `clip_gradients(gradients: list[torch.Tensor], max_norm: float) -> list[torch.Tensor]`.
+3.  Implement the logic to compute the total norm and rescale if it exceeds `max_norm`.
+4.  Add a unit test in `bag/tests.py` to verify that the norm of the returned gradients is $\le$ `max_norm`.
 
 ## Risk
-**Failure Mode:** The decorator adds latency to every query, potentially slowing down the system.
-**Mitigation:** Implement a "bypass" flag for queries that are already marked as "known-safe" or "high-frequency," and use a `functools.lru_cache` for policy validation results.
+**Failure Mode:** The clipping threshold (`max_norm`) is set too low, leading to "gradient vanishing" where the model fails to learn from local data.
+**Mitigation:** Implement an adaptive clipping threshold that tracks the median norm of updates over the last 10 iterations and sets the threshold at a percentile (e.g., 90th) of that distribution.
 
 ## Self-Correction
-*Critique:* Simply logging is not enough if the system is already running. I must ensure that the `QueryGovernance` layer can be toggled off via an environment variable (`SAM_GOVERNANCE_MODE=disabled`) to prevent a total system halt if the governance logic itself fails.
+*Initial thought:* I should include the adaptive logic immediately.
+*Refinement:* No, keep the first iteration simple. Implement static clipping first to ensure the API is stable. I will add a `TODO` in the docstring for adaptive thresholding to be implemented in the next cycle.
 
-## Confidence Score: 9/10
+## Verification Checklist
+- [x] Does not modify `sam.py`.
+- [x] Does not modify `wisdom.txt` or `motion.md`.
+- [x] Uses `workshop_bench/` for new logic.
+- [x] Includes a test case in `bag/tests.py`.
+
+**Confidence Score:** 9/10
