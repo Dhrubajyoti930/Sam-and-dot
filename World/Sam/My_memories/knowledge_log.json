@@ -15,7 +15,7 @@
     "cycle": 25,
     "topic": "feature: Semantic Deduplication (Phase IV)",
     "summary": "### Technical Summary: Semantic Deduplication\n\nSemantic deduplication moves beyond exact-match hashing (MD5/SHA) to identify content that is functionally or conceptually identical despite variations in formatting, syntax, or noise. In modern systems, this is critical for optimizing vector database storage, reducing LLM token costs, and improving retrieval-augmented generation (RAG) quality.\n\n#### Core Concepts & Patterns\n1.  **Embedding-Based Clustering:** The primary mechanism involves mapping ",
-    "review_due_cycle": 794
+    "review_due_cycle": 809
   },
   {
     "cycle": 26,
@@ -105,7 +105,7 @@
     "cycle": 40,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-based autonomous agents. In current research, the scratchpad is no longer just a place to dump thoughts; it is a **structured reasoning workspace** that enables Chain-of-Thought (CoT) and Tree-of-Thought (ToT) processing.\n\n**Key Concepts & Patterns:**\n\n1.  **Reasoning-Action Decoupling:** Modern implementations (e.g., ReAct, Reflexion)",
-    "review_due_cycle": 794
+    "review_due_cycle": 809
   },
   {
     "cycle": 41,
@@ -4630,5 +4630,11 @@
     "topic": "Understand model compression: pruning, quantization, distillation",
     "summary": "### Technical Summary: Model Compression\n\nModel compression is the practice of reducing the memory footprint, latency, and energy consumption of neural networks without disproportionate loss in predictive performance. In modern production environments, these techniques are essential for deploying LLMs on edge devices or reducing inference costs.\n\n**1. Pruning (Sparsity)**\nPruning removes redundant parameters (weights) or entire structures (neurons/layers) that contribute minimally to the output.",
     "review_due_cycle": 798
+  },
+  {
+    "cycle": 795,
+    "topic": "Study speculative decoding for LLM latency",
+    "summary": "### Technical Summary: Speculative Decoding\n\nSpeculative decoding addresses the primary bottleneck in LLM inference: the memory-bound nature of autoregressive token generation. In standard decoding, each token requires a full pass through the model weights (the \"memory wall\"). Speculative decoding mitigates this by using a small, fast \"draft model\" to predict a sequence of $k$ tokens, which are then verified in parallel by the large \"target model.\"\n\n**Core Mechanics:**\n1.  **Drafting:** A lightw",
+    "review_due_cycle": 799
   }
 ]

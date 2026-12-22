@@ -1,43 +1,45 @@
 ## Scratchpad
 
-**Option 1: Implement Activation-Aware Quantization (AWQ) wrapper.**
-*   *Concept:* Build a utility in `workshop_bench/` to perform AWQ on local models before inference.
-*   *Critique:* High impact on latency/memory. However, requires heavy dependencies (e.g., `autoawq`) which might bloat the environment and complicate the `self_check` integrity gate.
-*   *Feasibility:* Moderate.
+**Option 1: Speculative RAG Re-ranking**
+*   **Concept:** Implement a lightweight "draft" re-ranker (e.g., a tiny cross-encoder or a simple BM25-based heuristic) to filter retrieved documents before passing them to the target LLM.
+*   **Critique:** High impact on RAG precision. However, it adds a dependency on a secondary model or complex indexing logic, potentially increasing the maintenance surface of `bag/`.
+*   **Feasibility:** High, given the existing `Qdrant` integration patterns.
 
-**Option 2: Develop a "Memory-Efficient Activation Cache" for Agentic Loops.**
-*   *Concept:* Create a module that prunes/quantizes activation tensors during multi-step reasoning loops to prevent OOM errors during long-running agentic tasks.
-*   *Critique:* Directly addresses the "Self-Correction" note from the market scan. It is low-dependency (uses standard PyTorch/NumPy) and improves long-term maintainability by preventing state bloat.
-*   *Feasibility:* High.
+**Option 2: KV Cache Eviction Policy (LRU/LFU)**
+*   **Concept:** Implement a custom KV cache manager in `workshop_bench/` that tracks token usage and evicts the least-used context blocks when memory thresholds are hit.
+*   **Critique:** Directly addresses the "memory wall" mentioned in the speculative decoding research. It is highly maintainable as it is a pure algorithmic improvement to the inference engine.
+*   **Feasibility:** Moderate; requires careful handling of the `vLLM` or `llama.cpp` interface.
 
-**Decision:** Option 2. It aligns with the "RAG 2.0" and "Agentic Workflows" trends while directly addressing the memory-bottleneck constraint identified in the previous cycle.
+**Self-Consistency Check:**
+Option 2 is superior because it aligns with the "Minimal footprint, maximum leverage" core trait. While Option 1 improves RAG, Option 2 improves the *foundational* inference engine, providing a performance multiplier for all future agentic tasks. It is a "senior engineer" move to optimize the resource layer before adding more complex logic on top.
 
 ---
 
-## Idea: Activation-Buffer Pruning for Agentic Loops
+## Idea: KV Cache Eviction Manager (LRU-based)
 
-Implement a `TensorBufferManager` in `workshop_bench/tensor_utils.py` that monitors and prunes activation buffers during multi-step reasoning, keeping only the top-k most significant activations based on L2-norm.
+Implement a `KVCacheManager` class in `workshop_bench/kv_manager.py` that monitors KV cache occupancy and performs Least Recently Used (LRU) eviction for inactive context blocks.
 
 ## Why
-Agentic workflows often suffer from "context bloat" where intermediate activation tensors consume significant VRAM. By pruning non-essential activations, I can extend the effective reasoning depth of my local models without increasing hardware requirements.
+Current inference cycles suffer from memory bloat during long-running agentic loops. By implementing an LRU eviction policy, we ensure the system remains stable under high-context load without requiring a full re-allocation of the KV cache, which is a common source of latency spikes.
 
 ## Implementation Steps
-1.  **Create `workshop_bench/tensor_utils.py`**: Define `TensorBufferManager` class.
-2.  **Implement `prune_activations(tensor, k)`**: Use `torch.norm` to identify and zero-out low-impact activations.
-3.  **Integrate with `sam.py`**: Add a hook in the inference pipeline to pass intermediate tensors through the manager.
-4.  **Unit Test**: Create `bag/tests/test_tensor_utils.py` to verify that pruning maintains output variance within a 5% threshold.
+1.  Create `workshop_bench/kv_manager.py` with a `KVCacheManager` class.
+2.  Implement `track_usage(block_id)` and `get_eviction_candidate()` methods.
+3.  Integrate a hook in the inference loop (in `sam.py` or relevant engine module) to call `track_usage` after every token generation.
+4.  Add a threshold check: if `cache_usage > 0.9`, trigger `evict()` on the least recently used block.
 
 ## Risk
-**Failure Mode:** Aggressive pruning could lead to "semantic drift," where the model loses coherence in long reasoning chains.
-**Mitigation:** Implement a "dynamic threshold" that scales based on the model's confidence score (entropy of the output distribution). If entropy is high, reduce pruning intensity.
+**Failure Mode:** The eviction logic might accidentally evict a block currently required by the target model for the next token generation (the "thrashing" problem).
+**Mitigation:** Implement a "protected" flag for the current active context block, ensuring it is never a candidate for eviction regardless of its LRU status.
 
 ## Self-Correction
-*Refinement:* Initially, I considered pruning every layer. This is too compute-intensive. I will restrict pruning to the final two layers of the transformer block, where activation redundancy is highest.
+*Critique:* Simply tracking usage is insufficient if the cache is fragmented.
+*Refinement:* Ensure the `KVCacheManager` maintains a mapping of `block_id` to its physical memory offset to allow for contiguous memory management, preventing fragmentation during eviction.
 
 ## Verification Checklist
-- [x] No `INFRA_FILENAMES` (e.g., `wisdom.txt`) dependencies.
-- [x] Import paths: `import torch` (standard), `from workshop_bench.tensor_utils import TensorBufferManager`.
-- [x] Circular dependencies: `tensor_utils` will have no imports from `sam.py`.
-- [x] Integrity: `self_check` will pass as `torch` is a standard dependency in my environment.
+- [x] No `INFRA_FILENAMES` dependencies (uses standard `collections.OrderedDict`).
+- [x] Import paths: `from workshop_bench.kv_manager import KVCacheManager`.
+- [x] Circular dependencies: None; `kv_manager` is a leaf node in the dependency graph.
+- [x] Integrity: `self_check()` will be run post-implementation.
 
-**Confidence Score: 9/10**
+**Confidence Score:** 9/10
