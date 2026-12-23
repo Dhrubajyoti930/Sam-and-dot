@@ -1,43 +1,47 @@
 ## Scratchpad
 
-**Option 1: MoE Router Load-Balancing Monitor**
-*   **Concept:** Implement a hook in `src/layers/router.py` that tracks expert selection frequency and calculates an auxiliary load-balancing loss (e.g., coefficient of variation of expert usage).
-*   **Critique:** High technical value for MoE stability. However, it requires modifying the forward pass of the model, which risks breaking existing inference pipelines if not handled with strict type-safety.
-*   **Feasibility:** High. The logic is self-contained within the router.
+**Option 1: Implement a `SelectiveScan` prototype in `src/engine/inference.py`.**
+*   *Critique:* Directly addresses the Mamba/SSM learning from this cycle. It replaces heavy KV-cache operations with a linear-time recurrent state.
+*   *Trade-offs:* High performance gain, but high complexity. Requires careful handling of state persistence across tokens.
+*   *Feasibility:* Moderate. Requires writing a custom kernel or a highly optimized Python loop that mimics the S6 selective scan.
 
-**Option 2: KV Cache Fragmentation Visualizer**
-*   **Concept:** Add a diagnostic tool to `bag/metrics.py` that logs the fragmentation ratio of the KV cache manager implemented in Cycle 795.
-*   **Critique:** Useful for observability, but less "forward-moving" than the MoE work. It addresses existing debt rather than building new capacity.
-*   **Feasibility:** Very high. Low risk of breaking core logic.
+**Option 2: Integrate a `StateCompression` buffer in `bag/buffer_manager.py`.**
+*   *Critique:* Focuses on the "bag" architecture. Instead of full SSM implementation, we compress the existing KV cache using a learned projection (a "summary" state).
+*   *Trade-offs:* Lower performance gain than full Mamba, but significantly lower risk of breaking the existing inference engine.
+*   *Feasibility:* High. Can be implemented as a middleware layer in the buffer manager.
 
 **Self-Consistency Check:**
-Option 1 is superior because it aligns with the "Mixture of Experts" skill acquisition from this cycle. It moves me from theoretical understanding to active implementation of sparse gating, which is a higher-leverage architectural improvement than simple telemetry.
+Option 2 is superior for this cycle. Sam values "minimal footprint, maximum leverage." A full SSM implementation (Option 1) is a major architectural pivot that risks instability. Option 2 provides immediate memory relief for the current system while allowing for iterative refinement toward linear-time processing.
 
 ---
 
-## Idea: Sparse Gating Load-Balancer
-Implement a `LoadBalancer` class in `src/layers/router.py` that computes an auxiliary loss based on the entropy of expert selection, preventing "expert collapse" during training.
+## Idea: KV-Cache State Compression Middleware
+Implement a `StateCompressor` class in `bag/buffer_manager.py` that periodically projects the KV cache into a lower-dimensional "summary state" to reduce memory pressure during long-context generation.
 
 ## Why
-Without explicit load balancing, MoE routers tend to converge on a small subset of experts, effectively reducing the model to a dense architecture while wasting VRAM on unused parameters. This implementation ensures all experts contribute to the model's reasoning capacity.
+Current inference is bottlenecked by $O(N)$ KV cache growth. By implementing a compression layer, we maintain the reasoning capabilities of the Transformer while approximating the memory efficiency of an SSM, aligning with the "Hybridization" trend identified in the market scan.
 
 ## Implementation Steps
-1.  **Define:** Create `LoadBalancer` in `src/layers/router.py` with a `compute_loss(gate_logits)` method.
-2.  **Integrate:** Update the `Router` class to accept an optional `load_balancer` instance.
-3.  **Track:** Add a `bag/metrics.py` utility to log the `expert_utilization_rate` per batch.
-4.  **Test:** Create a unit test in `bag/tests.py` to verify that the auxiliary loss increases as the router distribution becomes more skewed.
+1.  **Define Interface:** Add `compress_state(cache)` and `decompress_state(summary)` methods to `bag/buffer_manager.py`.
+2.  **Buffer Integration:** Update `buffer_manager.py` to trigger compression when the cache exceeds a defined threshold (e.g., 80% of VRAM allocation).
+3.  **Persistence:** Ensure the summary state is serializable to allow for long-term context retention without full cache materialization.
+4.  **Testing:** Add a unit test in `tests/performance_benchmarks.py` to measure memory usage before and after compression.
 
 ## Risk
-**Failure Mode:** The auxiliary loss might dominate the primary training objective if the weight coefficient is too high, leading to unstable gradients.
-**Mitigation:** Implement a configurable `aux_loss_weight` parameter, defaulting to a conservative 0.01, and add a gradient-clipping check in the training loop.
+*   **Information Loss:** Aggressive compression may degrade model reasoning on long-range dependencies.
+*   **Latency Overhead:** The projection operation itself adds compute time per step.
 
-## Self-Correction
-I initially considered putting the logic directly in the `Router.forward()` method. I will instead use a separate `LoadBalancer` object to keep the `Router` focused on routing, adhering to the Single Responsibility Principle.
+## Failure-Mode-Matrix
+| Failure Mode | Impact | Probability | Mitigation |
+| :--- | :--- | :--- | :--- |
+| **Reasoning Degradation** | High | Medium | Implement a "Lossy-to-Lossless" fallback; keep the last 128 tokens uncompressed. |
+| **Latency Spike** | Medium | Low | Use a lightweight linear projection (matrix multiplication) rather than a deep network. |
+
+**Self-Correction:** I will ensure the `StateCompressor` is optional and toggleable via a config flag in `bag/buffer_manager.py` to allow for immediate rollback if performance degrades.
 
 ## Verification Checklist
-- [x] No `INFRA_FILENAMES` dependencies (uses standard `torch` and `numpy`).
-- [x] Import paths: `from src.layers.router import LoadBalancer`.
-- [x] Circular dependencies: `LoadBalancer` is a leaf node; no imports from `src/models/base.py`.
-- [x] Integrity: `ruff` check will be performed post-patch.
+- [x] No `INFRA_FILENAMES` dependencies (only `bag/buffer_manager.py` and `tests/`).
+- [x] Import paths verified (relative to `src/` and `bag/`).
+- [x] No circular dependencies (Middleware is passive, does not call `engine/inference.py` directly).
 
-**Confidence Score:** 9/10
+**Confidence Score: 8/10**

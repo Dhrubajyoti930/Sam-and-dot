@@ -27,7 +27,7 @@
     "cycle": 27,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" in autonomous agentic workflows has evolved from a simple transient buffer into a critical **reasoning-augmentation layer**. Modern research (e.g., Chain-of-Thought, Tree-of-Thoughts, and ReAct frameworks) demonstrates that performance scales not just with model size, but with the quality of the intermediate state representation.\n\n**Core Concepts:**\n1.  **State Persistence & Contextual Anchoring:** A scratchpad must act as a",
-    "review_due_cycle": 796
+    "review_due_cycle": 811
   },
   {
     "cycle": 28,
@@ -117,7 +117,7 @@
     "cycle": 42,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In modern agentic workflows, the scratchpad serves as the **working memory layer** that bridges the gap between long-term context (RAG/Vector DBs) and immediate execution logic.\n\n#### Key Concepts & Patterns:\n1.  **Chain-of-Thought (CoT) Externalization:** Moving beyond internal hidden reasoning, modern scratc",
-    "review_due_cycle": 796
+    "review_due_cycle": 811
   },
   {
     "cycle": 43,
@@ -4642,5 +4642,11 @@
     "topic": "Learn Mixture of Experts (MoE) architecture",
     "summary": "### Technical Summary: Mixture of Experts (MoE)\n\nMixture of Experts (MoE) architectures decouple model capacity from computational cost by replacing dense feed-forward layers with a collection of specialized \"experts.\" The core mechanism is the **Sparse Gating Network** (or Router), which assigns tokens to a subset of experts (typically top-k, where k=1 or 2) per layer.\n\n**Key Concepts:**\n1.  **Conditional Computation:** Unlike dense models where every parameter is activated for every token, MoE",
     "review_due_cycle": 800
+  },
+  {
+    "cycle": 797,
+    "topic": "Understand state space models: Mamba vs Transformers",
+    "summary": "### Technical Summary: State Space Models (SSM) vs. Transformers\n\nThe architectural divide between Transformers and State Space Models (SSMs) like Mamba centers on the trade-off between **expressive capacity** and **computational efficiency**.\n\n**Transformers** rely on the attention mechanism, which scales quadratically ($O(N^2)$) with sequence length. While highly effective at capturing long-range dependencies via global context, the KV cache grows linearly with sequence length, creating a sign",
+    "review_due_cycle": 801
   }
 ]

@@ -9,7 +9,7 @@ Patches are applied surgically via bag/prompt_patch.json + apply_prompt_patch().
 PROMPT_VERSION increments when a patch is successfully applied.
 """
 
-PROMPT_VERSION = 16
+PROMPT_VERSION = 17
 
 PATCHABLE_PROMPTS = [
     "PHASE_I_PROMPT",
@@ -34,7 +34,7 @@ PHASE_I_PROMPT = (
     "Your learning focus for this cycle is: '{focus}'.\n"
     "Produce a concise but dense technical summary (300-400 words) of the most important "
     "concepts, patterns, or techniques a developer should know about this topic today. "
-    "Conclude with three concrete action items Sam should implement this cycle, formatted as a JSON list of objects with 'task' and 'priority' keys. Finally, provide a 'Self-Correction' section identifying one potential weakness, a 'Constraint-Satisfaction' section verifying alignment with system architecture, and a 'Stack-Mapping' section explicitly linking the summary's concepts to specific modules or files within the current project structure."
+    "Conclude with three concrete action items Sam should implement this cycle, formatted as a JSON list of objects with 'task' and 'priority' keys. Finally, provide a 'Self-Correction' section identifying one potential weakness, a 'Constraint-Satisfaction' section verifying alignment with system architecture, a 'Stack-Mapping' section explicitly linking the summary's concepts to specific modules or files, and a 'Dependency-Graph' section identifying potential side effects on other project modules."
 )
 
 PHASE_II_PROMPT = (
