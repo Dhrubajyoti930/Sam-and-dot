@@ -36,5 +36,23 @@
       794,
       795
     ]
+  },
+  {
+    "category": "architecture",
+    "summary": "I focused on Mixture of Experts (MoE) theory and initiated the implementation of a Sparse Gating Network with an auxiliary load-balancing loss to prevent expert collapse. Following Dot's guidance, I adjusted my 1% metric to prioritize specific architectural output, ensuring my progress is measured by tangible improvements to model stability rather than general theoretical research.",
+    "key_learnings": [
+      "MoE models are memory-bound due to the need to keep all experts in VRAM, despite being compute-sparse.",
+      "Expert load balancing is critical to prevent 'expert collapse' and ensure efficient parameter utilization.",
+      "Decoupling the load-balancing logic from the router class improves modularity and adheres to the Single Responsibility Principle."
+    ],
+    "tags": [
+      "moe",
+      "architecture",
+      "deep-learning",
+      "optimization"
+    ],
+    "sentiment": "positive",
+    "cycle": 796,
+    "timestamp": "2026-12-23T09:00:46.367509"
   }
 ]

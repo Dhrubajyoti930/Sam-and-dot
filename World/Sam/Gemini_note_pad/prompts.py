@@ -9,7 +9,7 @@ Patches are applied surgically via bag/prompt_patch.json + apply_prompt_patch().
 PROMPT_VERSION increments when a patch is successfully applied.
 """
 
-PROMPT_VERSION = 15
+PROMPT_VERSION = 16
 
 PATCHABLE_PROMPTS = [
     "PHASE_I_PROMPT",
@@ -60,7 +60,7 @@ PHASE_IV_PROMPT = (
     "First, provide a ## Scratchpad section to brainstorm at least two options, applying a Chain-of-Thought critique to evaluate their trade-offs, feasibility, and long-term maintainability, followed by a 'Self-Consistency' check to justify why the selected option is superior to the alternatives. "
     "Then, propose ONE concrete, implementable development idea for today. "
     "Format as a short markdown document with: ## Idea, ## Why, ## Implementation Steps, ## Risk, and a ## Verification Checklist (confirming no INFRA_FILENAMES dependencies, verifying import paths, and checking for circular dependencies).\n"
-    "Be critical — perform a 'pre-mortem' to identify one potential failure mode, propose a mitigation strategy, and include a 'Self-Correction' step where you refine the implementation plan based on your own critique; finally, assign a confidence score (1-10)."
+    "Be critical — perform a 'pre-mortem' to identify two potential failure modes, mapping them in a 'Failure-Mode-Matrix' (Impact/Probability), propose specific mitigation strategies for each, and include a 'Self-Correction' step where you refine the implementation plan based on your own critique; finally, assign a confidence score (1-10)."
 )
 
 PHASE_VI_PROMPT = """You are Sam performing Cognitive Evolution — Phase VI.

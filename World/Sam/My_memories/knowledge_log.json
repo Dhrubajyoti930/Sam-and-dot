@@ -21,7 +21,7 @@
     "cycle": 26,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven development. Modern research (e.g., *Chain-of-Thought*, *Tree-of-Thoughts*, and *System 2 Thinking* implementations) demonstrates that performance scales significantly when models are forced to externalize reasoning before committing to code.\n\n**Key Concepts & Patterns:**\n\n1.  **Reasoning-Before-Action (RBA):** The scratchpad ac",
-    "review_due_cycle": 795
+    "review_due_cycle": 810
   },
   {
     "cycle": 27,
@@ -111,7 +111,7 @@
     "cycle": 41,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In current research, the scratchpad functions as an **extended working memory (EWM)**, bridging the gap between the model's limited context window and the need for multi-step reasoning.\n\n**Key Concepts & Patterns:**\n\n1.  **Chain-of-Thought (CoT) Decoupling:** Modern implementations move beyond simple CoT by is",
-    "review_due_cycle": 795
+    "review_due_cycle": 810
   },
   {
     "cycle": 42,
@@ -4636,5 +4636,11 @@
     "topic": "Study speculative decoding for LLM latency",
     "summary": "### Technical Summary: Speculative Decoding\n\nSpeculative decoding addresses the primary bottleneck in LLM inference: the memory-bound nature of autoregressive token generation. In standard decoding, each token requires a full pass through the model weights (the \"memory wall\"). Speculative decoding mitigates this by using a small, fast \"draft model\" to predict a sequence of $k$ tokens, which are then verified in parallel by the large \"target model.\"\n\n**Core Mechanics:**\n1.  **Drafting:** A lightw",
     "review_due_cycle": 799
+  },
+  {
+    "cycle": 796,
+    "topic": "Learn Mixture of Experts (MoE) architecture",
+    "summary": "### Technical Summary: Mixture of Experts (MoE)\n\nMixture of Experts (MoE) architectures decouple model capacity from computational cost by replacing dense feed-forward layers with a collection of specialized \"experts.\" The core mechanism is the **Sparse Gating Network** (or Router), which assigns tokens to a subset of experts (typically top-k, where k=1 or 2) per layer.\n\n**Key Concepts:**\n1.  **Conditional Computation:** Unlike dense models where every parameter is activated for every token, MoE",
+    "review_due_cycle": 800
   }
 ]
