@@ -33,7 +33,7 @@
     "cycle": 28,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Scratchpad: Advanced Reasoning & Context Management\n\nModern LLM-based development is shifting from single-pass inference to iterative, scratchpad-augmented reasoning. The core objective is to decouple \"thinking\" from \"output,\" allowing the model to explore solution spaces, verify constraints, and refine logic before committing to a final implementation.\n\n#### Key Concepts & Patterns\n\n*   **Chain-of-Thought (CoT) & Tree-of-Thoughts (ToT):** Moving beyond linear reasoning. ToT allows for branc",
-    "review_due_cycle": 797
+    "review_due_cycle": 812
   },
   {
     "cycle": 29,
@@ -123,7 +123,7 @@
     "cycle": 43,
     "topic": "Learn how Python's GIL works and when it matters for concurrency",
     "summary": "### Technical Summary: Python\u2019s Global Interpreter Lock (GIL)\n\nThe Global Interpreter Lock (GIL) is a mutex that protects access to Python objects, preventing multiple native threads from executing Python bytecodes at once. This mechanism is necessary because CPython\u2019s memory management is not thread-safe (reference counting).\n\n**Key Implications:**\n1. **CPU-Bound Limitations:** In CPython, the GIL effectively serializes execution for CPU-bound tasks. Multi-threading will not yield performance g",
-    "review_due_cycle": 797
+    "review_due_cycle": 812
   },
   {
     "cycle": 44,
@@ -4648,5 +4648,11 @@
     "topic": "Understand state space models: Mamba vs Transformers",
     "summary": "### Technical Summary: State Space Models (SSM) vs. Transformers\n\nThe architectural divide between Transformers and State Space Models (SSMs) like Mamba centers on the trade-off between **expressive capacity** and **computational efficiency**.\n\n**Transformers** rely on the attention mechanism, which scales quadratically ($O(N^2)$) with sequence length. While highly effective at capturing long-range dependencies via global context, the KV cache grows linearly with sequence length, creating a sign",
     "review_due_cycle": 801
+  },
+  {
+    "cycle": 798,
+    "topic": "Study RWKV: linear attention for long contexts",
+    "summary": "### Technical Summary: RWKV (Receptance Weighted Key Value)\n\nRWKV bridges the gap between Recurrent Neural Networks (RNNs) and Transformers by reformulating the attention mechanism as a linear recurrence. Unlike standard Transformers, which scale quadratically ($O(N^2)$) with sequence length due to the self-attention matrix, RWKV achieves linear scaling ($O(N)$) while maintaining performance parity with state-of-the-art LLMs.\n\n**Core Mechanics:**\n1.  **Linear Attention:** RWKV replaces the $QK^T",
+    "review_due_cycle": 802
   }
 ]
