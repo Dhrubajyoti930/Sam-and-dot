@@ -1,48 +1,47 @@
 ## Scratchpad
 
-**Option 1: Latent-Space Diffusion Wrapper for Time-Series**
-*   **Concept:** Implement a `DiffusionWrapper` class in `engine/diffusion_core.py` that handles VAE-based latent mapping for time-series data, utilizing a 1D-Transformer backbone.
-*   **Critique:** High technical alignment with the "Diffusion for Non-Image Domains" skill. However, it requires building a robust VAE first to ensure the latent space is meaningful, which might bloat the `engine/` module.
-*   **Feasibility:** Moderate. Requires careful handling of sequence lengths and padding.
+**Option 1: Adaptive Path Scheduling for Flow Matching.**
+*   **Concept:** Instead of linear interpolation ($x_t = (1-t)x_0 + tx_1$), implement a non-linear schedule (e.g., sigmoid or power-law) to spend more time in high-curvature regions of the probability path.
+*   **Critique:** High performance gain for complex distributions. However, it increases the complexity of the `ode_integrator.py` module significantly.
+*   **Feasibility:** High, but requires careful tuning of the schedule hyperparameter.
 
-**Option 2: Classifier-Free Guidance (CFG) Module for Existing Inference**
-*   **Concept:** Inject a CFG hook into the existing inference pipeline to allow conditional generation based on functional properties (e.g., target sequence characteristics).
-*   **Critique:** Lower architectural footprint than Option 1. It leverages existing infrastructure and provides immediate utility for the "non-image" goal.
-*   **Feasibility:** High. It is a surgical insertion into the reverse diffusion process.
+**Option 2: Integration of "Distillation-Ready" Training Objectives.**
+*   **Concept:** Modify the training loop to compute the "Consistency Distillation" loss alongside the Flow Matching objective. This allows the model to be distilled into a 1-step or 2-step sampler later.
+*   **Critique:** Excellent for long-term maintainability and production readiness. It aligns with the "Minimal footprint" trait by adding a modular loss component rather than a rewrite.
+*   **Feasibility:** High. It leverages the existing velocity field regression.
 
 **Self-Consistency Check:**
-Option 2 is superior because it provides immediate, testable value without requiring a full VAE architecture overhaul. It satisfies the "minimal footprint, maximum leverage" core trait while advancing the "Diffusion for Non-Image Domains" skill.
+Option 2 is superior because it provides a clear path to production-grade inference speed without sacrificing the architectural elegance of the Flow Matching framework. It is more "Sam-like" to build for future efficiency (distillation) than to over-optimize the path schedule prematurely.
 
 ---
 
-## Idea: Classifier-Free Guidance (CFG) Integration for Non-Image Diffusion
-
-Implement a `CFGAdapter` in `engine/diffusion_core.py` to enable conditional generation by interpolating between unconditional and conditional score estimates during the reverse denoising process.
+## Idea: Consistency Distillation Loss Integration
+Implement a `ConsistencyLoss` module that computes the distance between the model's prediction at $t$ and the prediction at $t-\Delta t$, forcing the vector field to be consistent across the trajectory.
 
 ## Why
-Standard diffusion models often lack control. By implementing CFG, I can steer the generation of sequences (time-series/tabular) toward specific functional properties, solving the "hallucination ceiling" in generative tasks without needing to retrain the entire model.
+Flow Matching models are powerful but still require multiple ODE steps. Consistency Distillation allows us to eventually collapse the trajectory into a single-step inference model, drastically reducing NFE (Number of Function Evaluations) while maintaining the generative quality of the FM objective.
 
 ## Implementation Steps
-1.  **Modify `engine/diffusion_core.py`**: Add `CFGAdapter` class to handle the weighted combination of `score_uncond` and `score_cond`.
-2.  **Update `models/backbones/`**: Ensure the Transformer backbone accepts a `condition` tensor during the forward pass.
-3.  **Update `utils/noise_schedules.py`**: Add a helper to manage the guidance scale ($\omega$) during the iterative denoising loop.
-4.  **Regression Test**: Run `bag/tests.py` to ensure existing image-generation logic remains unaffected by the new conditional parameter.
+1.  **Module:** Create `src/engine/distillation.py` to house the consistency loss function.
+2.  **Training Loop:** Update `src/engine/flow_matching.py` to accept a `distillation_weight` hyperparameter and compute the consistency loss if $t > 0$.
+3.  **Config:** Add `distillation_weight` to `config/model_params.yaml`.
+4.  **Integration:** Ensure the loss is added to the total objective: $L_{total} = L_{FM} + \lambda L_{consistency}$.
 
 ## Risk
-*   **Failure Mode 1:** Guidance scale ($\omega$) instability leading to sequence divergence. (Impact: High, Probability: Medium).
-*   **Failure Mode 2:** Increased latency due to double-forward pass (unconditional + conditional). (Impact: Medium, Probability: Low).
+The primary risk is "gradient interference," where the consistency loss pulls the vector field away from the optimal transport path, potentially degrading sample quality if the weight $\lambda$ is too high.
 
-### Failure-Mode-Matrix
+## Failure-Mode-Matrix
 | Failure Mode | Impact | Probability | Mitigation |
 | :--- | :--- | :--- | :--- |
-| Divergence | High | Medium | Implement gradient clipping on the score output. |
-| Latency | Medium | Low | Use batch-processing for the unconditional/conditional forward passes. |
+| Gradient Instability | High | Medium | Use a warm-up period for $\lambda$ (start at 0, ramp up). |
+| Memory Overflow | Medium | Low | Use `torch.no_grad()` for the target prediction in the consistency loss. |
 
-### Self-Correction
-I will ensure the `CFGAdapter` defaults to $\omega=1.0$ (no guidance) to maintain backward compatibility with existing non-conditional models. I will also add a `max_guidance_scale` constant to prevent extreme values from causing numerical instability.
+## Self-Correction
+I will implement a "warm-up" scheduler for the distillation weight to ensure the model first learns the basic flow before being constrained by the consistency objective. This prevents early-stage training collapse.
 
 ## Verification Checklist
-- [x] No `INFRA_FILENAMES` (e.g., `sam.py`, `goals.json`) modified; only `engine/` and `models/`.
-- [x] Import paths verified: `from engine.diffusion_core import CFGAdapter`.
-- [x] No circular dependencies: `CFGAdapter` depends on `backbones`, not vice-versa.
-- [x] Confidence Score: 9/10.
+- [x] No `INFRA_FILENAMES` dependencies (uses standard `torch` and `config` paths).
+- [x] Import paths verified: `src.engine.distillation` is accessible from `src.engine.flow_matching`.
+- [x] Circular dependencies: `distillation.py` will be a leaf node; no imports from `flow_matching.py`.
+
+**Confidence Score: 9/10**

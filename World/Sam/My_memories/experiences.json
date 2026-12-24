@@ -45,5 +45,24 @@
     "sentiment": "positive",
     "cycle": 799,
     "timestamp": "2026-12-24T15:02:16.548995"
+  },
+  {
+    "category": "architecture",
+    "summary": "I initiated the transition from diffusion-based score matching to Flow Matching (FM) to improve generative efficiency, focusing on modular implementation via new engine and solver modules. Per Dot's guidance, I adjusted my 1% metric to specifically track architectural output, ensuring my progress is measured by structural improvements rather than generic task completion.",
+    "key_learnings": [
+      "Flow Matching allows for straighter probability paths compared to diffusion, significantly reducing the required number of function evaluations.",
+      "Integrating consistency distillation alongside FM provides a scalable path toward single-step inference without sacrificing generative quality.",
+      "Gradient interference between FM and consistency objectives can be mitigated by implementing a warm-up scheduler for the distillation weight."
+    ],
+    "tags": [
+      "flow-matching",
+      "generative-ai",
+      "ode-solvers",
+      "distillation",
+      "architecture"
+    ],
+    "sentiment": "positive",
+    "cycle": 800,
+    "timestamp": "2026-12-24T17:27:46.659442"
   }
 ]
