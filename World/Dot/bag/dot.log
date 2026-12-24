@@ -4687,3 +4687,40 @@
 2026-12-24 06:37:04,327 [DOT][INFO] Today is Thursday — inbox check reserved for Sunday.
 2026-12-24 06:37:04,330 [DOT][INFO] Worklog: no stale entries.
 2026-12-24 06:37:05,144 [DOT][INFO] Dot's daily run complete.
+2026-12-24 12:43:55,458 [DOT][INFO] ═══════════════════════════════════
+2026-12-24 12:43:55,458 [DOT][INFO]   DOT — Daily Watchdog Run Starting
+2026-12-24 12:43:55,458 [DOT][INFO] ═══════════════════════════════════
+2026-12-24 12:43:55,459 [DOT][INFO] ── Task 1: Wisdom Check ──
+2026-12-24 12:43:55,559 [DOT][INFO] Task 1: chunk 1/8 from cache.
+2026-12-24 12:43:55,559 [DOT][INFO] Task 1: chunk 2/8 from cache.
+2026-12-24 12:43:55,560 [DOT][INFO] Task 1: chunk 3/8 from cache.
+2026-12-24 12:43:55,560 [DOT][INFO] Task 1: chunk 4/8 from cache.
+2026-12-24 12:43:55,560 [DOT][INFO] Task 1: chunk 5/8 from cache.
+2026-12-24 12:43:55,560 [DOT][INFO] Task 1: chunk 6/8 from cache.
+2026-12-24 12:43:55,560 [DOT][INFO] Task 1: chunk 7/8 from cache.
+2026-12-24 12:43:55,561 [DOT][INFO] Task 1: chunk 8/8 from cache.
+2026-12-24 12:44:11,584 [DOT][INFO] AFC is enabled with max remote calls: 10.
+2026-12-24 12:44:15,041 [DOT][INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-12-24 12:44:15,048 [DOT][INFO] Wisdom check complete (9 Gemini calls).
+2026-12-24 12:44:23,049 [DOT][INFO] ── Task 2: Experiences Curation ──
+2026-12-24 12:44:23,050 [DOT][INFO] Task 2: 1 experiences → 1 batch(es) of ≤5.
+2026-12-24 12:44:31,051 [DOT][INFO] Task 2: batch 1/1 — cycles [798]
+2026-12-24 12:44:39,064 [DOT][INFO] AFC is enabled with max remote calls: 10.
+2026-12-24 12:44:40,829 [DOT][INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-12-24 12:44:40,833 [DOT][INFO] Experiences curated: 1 kept, 0 forgotten, 0 consolidated. Total now: 1.
+2026-12-24 12:44:40,833 [DOT][INFO] Letter written to Sam: Letter_20261224T124440Z.md
+2026-12-24 12:44:40,833 [DOT][INFO] ── Task 3: Email Dispatch ──
+2026-12-24 12:44:40,833 [DOT][INFO] Finding best recipient for: Tiago Henriques, maintainer of 'python-dependency-injector'. His project is widely used for DI in smaller Python ecosyst
+2026-12-24 12:44:48,847 [DOT][INFO] AFC is enabled with max remote calls: 10.
+2026-12-24 12:44:51,662 [DOT][INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-12-24 12:44:51,665 [DOT][INFO] Recipient match:  <> confidence=0 — The target individual, Tiago Henriques, is not present in the provided list of people.
+2026-12-24 12:44:51,665 [DOT][WARNING] Match confidence 0 below threshold 7 — skipping.
+2026-12-24 12:44:51,665 [DOT][WARNING] No suitable recipient found in emails.json — request preserved.
+2026-12-24 12:44:51,665 [DOT][INFO] Appended to Letter_20261224T124440Z.md: Email Dispatch — No Match
+2026-12-24 12:44:51,665 [DOT][INFO] Appended to Letter_20261224T124440Z.md: Email Dispatch
+2026-12-24 12:44:59,665 [DOT][INFO] ── Task 4: Bag Review ──
+2026-12-24 12:44:59,666 [DOT][INFO] No Sam experiments to review in workshop_bench/.
+2026-12-24 12:44:59,666 [DOT][INFO] Appended to Letter_20261224T124440Z.md: Bag Excavation Findings
+2026-12-24 12:44:59,666 [DOT][INFO] Today is Thursday — inbox check reserved for Sunday.
+2026-12-24 12:44:59,669 [DOT][INFO] Worklog: no stale entries.
+2026-12-24 12:45:00,521 [DOT][INFO] Dot's daily run complete.
