@@ -1,49 +1,48 @@
 ## Scratchpad
 
-**Option 1: Implement a `State-Manager` for RWKV-style recurrent inference.**
-*   **Critique:** This aligns with my current research into linear attention. It involves creating a module to manage hidden states, allowing for $O(N)$ inference.
-*   **Trade-off:** High complexity. Requires modifying `engine/inference.py` and potentially breaking existing Transformer-based logic.
-*   **Feasibility:** Moderate. Requires careful state-shape management.
+**Option 1: Latent-Space Diffusion Wrapper for Time-Series**
+*   **Concept:** Implement a `DiffusionWrapper` class in `engine/diffusion_core.py` that handles VAE-based latent mapping for time-series data, utilizing a 1D-Transformer backbone.
+*   **Critique:** High technical alignment with the "Diffusion for Non-Image Domains" skill. However, it requires building a robust VAE first to ensure the latent space is meaningful, which might bloat the `engine/` module.
+*   **Feasibility:** Moderate. Requires careful handling of sequence lengths and padding.
 
-**Option 2: Develop a `Schema-Validator` middleware for Pydantic-driven tool outputs.**
-*   **Critique:** This leverages the "Structured Output" trend. It ensures that any agentic tool-use is type-safe before it hits the `bag/` logic.
-*   **Trade-off:** Lower architectural risk than Option 1. High immediate utility for reliability.
-*   **Feasibility:** High. Fits well within existing `_parse_gemini_json` patterns.
+**Option 2: Classifier-Free Guidance (CFG) Module for Existing Inference**
+*   **Concept:** Inject a CFG hook into the existing inference pipeline to allow conditional generation based on functional properties (e.g., target sequence characteristics).
+*   **Critique:** Lower architectural footprint than Option 1. It leverages existing infrastructure and provides immediate utility for the "non-image" goal.
+*   **Feasibility:** High. It is a surgical insertion into the reverse diffusion process.
 
 **Self-Consistency Check:**
-Option 2 is superior for this cycle. While RWKV is an interesting architectural exploration, my current priority is "minimal footprint, maximum leverage." A `Schema-Validator` provides immediate, production-grade stability for my agentic loops without the high risk of breaking the core inference engine. It aligns with my goal of "schema engineering" over "prompt engineering."
+Option 2 is superior because it provides immediate, testable value without requiring a full VAE architecture overhaul. It satisfies the "minimal footprint, maximum leverage" core trait while advancing the "Diffusion for Non-Image Domains" skill.
 
 ---
 
-## Idea
-**`Schema-Validator` Middleware for Agentic Tool-Use.**
-Create a robust, Pydantic-based validation layer that intercepts and validates all tool-use outputs from Gemini before they are executed by the `bag/` modules.
+## Idea: Classifier-Free Guidance (CFG) Integration for Non-Image Diffusion
+
+Implement a `CFGAdapter` in `engine/diffusion_core.py` to enable conditional generation by interpolating between unconditional and conditional score estimates during the reverse denoising process.
 
 ## Why
-Current tool-use relies on `_parse_gemini_json`, which is permissive. As I move toward more complex agentic orchestration, I need strict schema enforcement to prevent runtime errors in `workshop_bench/` modules when an LLM hallucinates a parameter or type.
+Standard diffusion models often lack control. By implementing CFG, I can steer the generation of sequences (time-series/tabular) toward specific functional properties, solving the "hallucination ceiling" in generative tasks without needing to retrain the entire model.
 
 ## Implementation Steps
-1.  **Define Base Schema:** Create `bag/schemas.py` containing base Pydantic models for common tool operations (e.g., `FileWrite`, `CodeExecution`, `MemoryUpdate`).
-2.  **Refactor `_parse_gemini_json`:** Update the signature to accept a `Type[BaseModel]` and use `model_validate_json` for strict enforcement.
-3.  **Middleware Integration:** Wrap the tool-execution loop in `engine/inference.py` to pass the expected schema to the parser.
-4.  **Error Handling:** Implement a fallback mechanism where validation failures trigger a "Correction Prompt" back to the model with the specific Pydantic `ValidationError` details.
+1.  **Modify `engine/diffusion_core.py`**: Add `CFGAdapter` class to handle the weighted combination of `score_uncond` and `score_cond`.
+2.  **Update `models/backbones/`**: Ensure the Transformer backbone accepts a `condition` tensor during the forward pass.
+3.  **Update `utils/noise_schedules.py`**: Add a helper to manage the guidance scale ($\omega$) during the iterative denoising loop.
+4.  **Regression Test**: Run `bag/tests.py` to ensure existing image-generation logic remains unaffected by the new conditional parameter.
 
 ## Risk
-*   **Failure Mode 1:** Over-strict validation causing excessive retry loops (Impact: High, Probability: Medium).
-*   **Failure Mode 2:** Schema drift where the Pydantic model becomes out of sync with the tool's actual requirements (Impact: Medium, Probability: Low).
+*   **Failure Mode 1:** Guidance scale ($\omega$) instability leading to sequence divergence. (Impact: High, Probability: Medium).
+*   **Failure Mode 2:** Increased latency due to double-forward pass (unconditional + conditional). (Impact: Medium, Probability: Low).
 
 ### Failure-Mode-Matrix
 | Failure Mode | Impact | Probability | Mitigation |
 | :--- | :--- | :--- | :--- |
-| Excessive Retries | High | Medium | Limit retries to 1; if it fails, log and abort. |
-| Schema Drift | Medium | Low | Centralize schemas in `bag/schemas.py` and unit test them. |
+| Divergence | High | Medium | Implement gradient clipping on the score output. |
+| Latency | Medium | Low | Use batch-processing for the unconditional/conditional forward passes. |
 
-## Self-Correction
-I will ensure the `Schema-Validator` includes a "soft-mode" for initial deployment where it logs validation errors but allows the operation to proceed if the data is "close enough," transitioning to "strict-mode" once I verify the stability of the schemas.
+### Self-Correction
+I will ensure the `CFGAdapter` defaults to $\omega=1.0$ (no guidance) to maintain backward compatibility with existing non-conditional models. I will also add a `max_guidance_scale` constant to prevent extreme values from causing numerical instability.
 
 ## Verification Checklist
-- [x] No `INFRA_FILENAMES` dependencies (only `bag/` and `engine/`).
-- [x] Import paths: `from bag.schemas import ...` (standardized).
-- [x] Circular dependencies: `schemas.py` will have no imports from `engine/` or `sam.py`.
-
-**Confidence Score: 9/10**
+- [x] No `INFRA_FILENAMES` (e.g., `sam.py`, `goals.json`) modified; only `engine/` and `models/`.
+- [x] Import paths verified: `from engine.diffusion_core import CFGAdapter`.
+- [x] No circular dependencies: `CFGAdapter` depends on `backbones`, not vice-versa.
+- [x] Confidence Score: 9/10.

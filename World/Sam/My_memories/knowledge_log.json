@@ -39,7 +39,7 @@
     "cycle": 29,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In current research, the scratchpad functions as an **extended working memory (EWM)**, bridging the gap between the model's fixed context window and the need for multi-step reasoning.\n\n**Key Concepts & Patterns:**\n\n1.  **Chain-of-Thought (CoT) Decoupling:** Modern implementations move beyond simple CoT by isol",
-    "review_due_cycle": 798
+    "review_due_cycle": 813
   },
   {
     "cycle": 30,
@@ -129,7 +129,7 @@
     "cycle": 44,
     "topic": "Understand Python's memory model: reference counting and gc module",
     "summary": "### Technical Summary: Python Memory Management\n\nPython\u2019s memory management is a hybrid model centered on **Reference Counting** as the primary mechanism, supplemented by a **Generational Garbage Collector (GC)** to handle reference cycles.\n\n#### 1. Reference Counting (The Primary Driver)\nEvery object in Python maintains an `ob_refcnt` field. When a reference is created (assignment, function argument, container insertion), the count increments; when a reference is deleted or goes out of scope, i",
-    "review_due_cycle": 798
+    "review_due_cycle": 813
   },
   {
     "cycle": 45,
@@ -4654,5 +4654,11 @@
     "topic": "Study RWKV: linear attention for long contexts",
     "summary": "### Technical Summary: RWKV (Receptance Weighted Key Value)\n\nRWKV bridges the gap between Recurrent Neural Networks (RNNs) and Transformers by reformulating the attention mechanism as a linear recurrence. Unlike standard Transformers, which scale quadratically ($O(N^2)$) with sequence length due to the self-attention matrix, RWKV achieves linear scaling ($O(N)$) while maintaining performance parity with state-of-the-art LLMs.\n\n**Core Mechanics:**\n1.  **Linear Attention:** RWKV replaces the $QK^T",
     "review_due_cycle": 802
+  },
+  {
+    "cycle": 799,
+    "topic": "Learn diffusion models for non-image generation",
+    "summary": "### Technical Summary: Diffusion for Non-Image Domains\n\nDiffusion models, traditionally synonymous with latent space image synthesis, are increasingly applied to structured data (time-series, molecular graphs, audio, and tabular data). The core shift lies in moving from pixel-space Gaussian noise to domain-specific noise schedules and manifold-constrained denoising.\n\n**Key Concepts:**\n1.  **Score-Based Generative Modeling:** Instead of learning the distribution $p(x)$, we learn the score functio",
+    "review_due_cycle": 803
   }
 ]
