@@ -69,7 +69,7 @@
     "cycle": 34,
     "topic": "EXTERNAL: Agentic Workflows",
     "summary": "### Technical Summary: Agentic Workflows\n\nAgentic workflows represent a shift from linear, prompt-response interactions to iterative, goal-oriented systems. The core objective is to move beyond zero-shot prompting toward architectures that leverage reasoning loops, tool-use, and state management to solve complex, multi-step problems.\n\n**Key Architectural Patterns:**\n1.  **ReAct (Reason + Act):** The foundational pattern where the agent generates a thought process, executes a tool call, observes ",
-    "review_due_cycle": 803
+    "review_due_cycle": 818
   },
   {
     "cycle": 35,
@@ -159,7 +159,7 @@
     "cycle": 49,
     "topic": "Learn weak references with weakref module and their use cases",
     "summary": "### Technical Summary: Weak References in Python\n\nIn Python, the garbage collector (GC) uses reference counting as its primary mechanism. A standard reference (strong reference) increments an object's reference count, preventing the GC from reclaiming its memory. A `weakref` allows a developer to reference an object without incrementing this count, effectively creating a \"non-owning\" pointer.\n\n#### Core Concepts\n1.  **`weakref.ref`**: The fundamental proxy. Calling the reference object returns t",
-    "review_due_cycle": 803
+    "review_due_cycle": 818
   },
   {
     "cycle": 50,
@@ -4684,5 +4684,11 @@
     "topic": "Understand program synthesis from examples",
     "summary": "### Technical Summary: Program Synthesis from Examples (PSE)\n\nProgram synthesis from examples, or Programming by Example (PBE), is the automated generation of code that satisfies a set of input-output (I/O) constraints. Modern PSE has shifted from brute-force search to **Constraint-Based Synthesis** and **Neural-Symbolic Integration**.\n\n**Core Concepts:**\n1.  **Version Space Algebra:** Instead of searching for a single program, the system maintains a \"version space\"\u2014a compact representation of a",
     "review_due_cycle": 807
+  },
+  {
+    "cycle": 804,
+    "topic": "Study formal verification with LLMs",
+    "summary": "### Technical Summary: Formal Verification with LLMs\n\nFormal verification (FV) aims to mathematically prove that a system adheres to a specification. Integrating LLMs into this workflow shifts the paradigm from manual proof-writing to **AI-assisted formal synthesis and verification**.\n\nThe current state-of-the-art centers on three pillars:\n\n1.  **Proof Engineering via Interactive Theorem Provers (ITPs):** LLMs are increasingly capable of generating code for ITPs like Lean 4, Coq, or Isabelle/HOL",
+    "review_due_cycle": 808
   }
 ]
