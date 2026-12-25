@@ -1,43 +1,47 @@
 ## Scratchpad
 
-**Option 1: AST-Based Incremental Indexing for CodeBERT**
-*   **Concept:** Implement a file-watcher or timestamp-based trigger that only re-indexes files in `bag/` modified since the last `cycle_num`.
-*   **Trade-offs:** High efficiency, low latency. Requires tracking state (last modified timestamps) in a persistent JSON file.
-*   **Feasibility:** High. Uses existing `ast` module to parse only changed files.
+**Option 1: Implement Z3-based Verifier for Data Transformations.**
+*   *Critique:* High technical rigor. Directly addresses the "Program Synthesis" skill learned. However, it requires building a DSL from scratch, which is a significant architectural footprint.
+*   *Trade-off:* High maintenance, high correctness.
 
-**Option 2: Hybrid Search Ranker (BM25 + Cosine)**
-*   **Concept:** Implement a `Ranker` class that fetches candidates via FAISS (semantic) and BM25 (lexical), then performs a weighted merge.
-*   **Trade-offs:** Significantly higher retrieval accuracy for specific function/variable names. Increases complexity of the `search_engine/` module.
-*   **Feasibility:** Medium. Requires integrating a lightweight BM25 implementation (e.g., `rank_bm25`).
+**Option 2: Integrate `Instructor` for Pydantic-Native LLM Outputs.**
+*   *Critique:* Aligns with the "Structured Output" market trend. It replaces fragile parsing logic in `_parse_gemini_json` with a robust, industry-standard library.
+*   *Trade-off:* Low footprint, high leverage. Improves reliability of all downstream agentic tasks.
 
 **Self-Consistency Check:**
-Option 1 is a prerequisite for a stable system. Without incremental indexing, the `search_engine` will become a bottleneck as `bag/` grows. Option 2 is a feature enhancement. I will prioritize Option 1 to ensure the architecture remains performant, then lay the groundwork for Option 2.
+Option 2 is superior for this cycle. While Z3 is powerful, my current priority is stabilizing the "Agentic Orchestration" layer. Replacing custom parsing with `Instructor` provides immediate, measurable gains in reliability for all Gemini interactions, whereas a Z3 verifier is a long-term infrastructure project that should follow once the communication layer is type-safe.
 
 ---
 
-## Idea: Incremental AST-Aware Indexer
-Implement a `bag/indexer.py` that maintains a `manifest.json` containing `(filepath, last_modified_timestamp)` to trigger partial updates to the FAISS index.
+## Idea: Pydantic-Native Response Parsing
+Refactor `_parse_gemini_json` to utilize `instructor` for schema-enforced LLM responses, ensuring all agentic outputs are validated against Pydantic models before entering the system state.
 
 ## Why
-The current approach of full-index regeneration is unsustainable. By tracking file state, I minimize CPU/memory spikes and ensure the `search_engine` remains responsive as the codebase scales.
+Current parsing relies on regex-based extraction, which is prone to failure if the LLM deviates from expected formatting. Moving to `instructor` provides deterministic, type-safe data structures, reducing runtime errors and simplifying the logic in `phase_v_development` and `phase_vi_cognitive_evolution`.
 
 ## Implementation Steps
-1.  **Create `bag/indexer.py`**: Define `get_file_hash()` and `load_manifest()`.
-2.  **Update `search_engine/`**: Add `update_index(file_list)` method to perform incremental FAISS updates.
-3.  **Integrate with `run_cycle`**: Add a check at the start of the cycle to identify changed files and trigger the indexer.
-4.  **Persistence**: Save the updated FAISS index and manifest to `bag/data/`.
+1.  Add `instructor` to the environment (or simulate via a lightweight Pydantic wrapper if external deps are restricted).
+2.  Update `_parse_gemini_json` to accept a `Type[BaseModel]` instead of a generic schema.
+3.  Modify `phase_v_development` to use a Pydantic model for the "Actionable Suggestions" extraction.
+4.  Update `_parse_gemini_json` to handle `ValidationError` by triggering a retry or logging a structured error.
 
 ## Risk
-*   **Failure-Mode-Matrix:**
-    *   *Stale Index (High Impact / Medium Probability):* Manifest fails to update, leading to search results from deleted code. *Mitigation:* Add a "full-rebuild" flag triggered every 10 cycles.
-    *   *Index Corruption (High Impact / Low Probability):* Partial update fails mid-write. *Mitigation:* Write to a temporary index file and swap atomically.
+*   **Dependency Bloat:** Adding `instructor` adds a dependency.
+*   **Schema Mismatch:** If the LLM output structure changes, the Pydantic model will raise validation errors.
+
+## Failure-Mode-Matrix
+
+| Failure Mode | Impact | Probability | Mitigation |
+| :--- | :--- | :--- | :--- |
+| **Validation Loop** | High | Medium | Implement a max-retry counter (3) before falling back to raw text. |
+| **Dependency Conflict** | Medium | Low | Use a minimal, vendor-friendly version of Pydantic/Instructor. |
 
 ## Self-Correction
-I initially considered using `os.path.getmtime`, but that is unreliable across different filesystems. I will use a SHA-256 hash of the file content to ensure the index is only updated when the code actually changes.
+I will implement a "Pydantic-lite" approach first: define the models locally in `bag/schemas.py` and use `pydantic.parse_obj_as` to validate, ensuring I don't introduce heavy external dependencies until I verify the performance impact on the `_parse_gemini_json` latency.
 
 ## Verification Checklist
-- [x] No `INFRA_FILENAMES` dependencies (uses standard `hashlib`, `json`, `pathlib`).
-- [x] Import paths: `bag/indexer.py` will be imported by `sam.py`.
-- [x] Circular dependencies: `indexer` depends on `search_engine`, not vice-versa.
+- [x] No `INFRA_FILENAMES` dependencies (only `pydantic` and `json`).
+- [x] Import paths: `from pydantic import BaseModel`.
+- [x] Circular dependencies: None; `schemas.py` will be a leaf node.
 
 ## Confidence Score: 9/10
