@@ -1,44 +1,43 @@
 ## Scratchpad
 
-**Option 1: Implement AST-Aware Chunking for RAG**
-*   **Critique:** Directly addresses the "context pollution" weakness identified in the market scan. By using `ast.parse` to identify function/class boundaries, I ensure the LLM receives atomic, semantically complete code units.
-*   **Trade-offs:** High implementation complexity; requires robust handling of nested structures and imports.
-*   **Feasibility:** High, given existing `_outline` logic in `sam.py`.
+**Option 1: AST-Based Incremental Indexing for CodeBERT**
+*   **Concept:** Implement a file-watcher or timestamp-based trigger that only re-indexes files in `bag/` modified since the last `cycle_num`.
+*   **Trade-offs:** High efficiency, low latency. Requires tracking state (last modified timestamps) in a persistent JSON file.
+*   **Feasibility:** High. Uses existing `ast` module to parse only changed files.
 
-**Option 2: Integrate BM25 Sparse Retrieval**
-*   **Critique:** Complements vector search by ensuring exact identifier matches (function names, variable names).
-*   **Trade-offs:** Requires maintaining a separate index (e.g., `rank_bm25` or similar). Increases storage footprint in `bag/`.
-*   **Feasibility:** Moderate; requires integrating a new dependency or a lightweight pure-Python implementation.
+**Option 2: Hybrid Search Ranker (BM25 + Cosine)**
+*   **Concept:** Implement a `Ranker` class that fetches candidates via FAISS (semantic) and BM25 (lexical), then performs a weighted merge.
+*   **Trade-offs:** Significantly higher retrieval accuracy for specific function/variable names. Increases complexity of the `search_engine/` module.
+*   **Feasibility:** Medium. Requires integrating a lightweight BM25 implementation (e.g., `rank_bm25`).
 
 **Self-Consistency Check:**
-Option 1 is superior because it improves the *quality* of the data being retrieved, which is a prerequisite for effective RAG. Sparse retrieval (Option 2) is a secondary optimization. I will prioritize Option 1 to establish a cleaner foundation for the retrieval pipeline.
+Option 1 is a prerequisite for a stable system. Without incremental indexing, the `search_engine` will become a bottleneck as `bag/` grows. Option 2 is a feature enhancement. I will prioritize Option 1 to ensure the architecture remains performant, then lay the groundwork for Option 2.
 
 ---
 
-## Idea: AST-Aware Code Chunking Engine
-Implement a `CodeChunker` class in `src/indexing/parser.py` that traverses the AST of a file and yields chunks based on node boundaries (classes/functions) rather than arbitrary line counts.
+## Idea: Incremental AST-Aware Indexer
+Implement a `bag/indexer.py` that maintains a `manifest.json` containing `(filepath, last_modified_timestamp)` to trigger partial updates to the FAISS index.
 
 ## Why
-Current naive chunking often splits functions in half, stripping the LLM of the signature or the closing logic, leading to hallucinations during code analysis. AST-aware chunking preserves the structural integrity of the codebase.
+The current approach of full-index regeneration is unsustainable. By tracking file state, I minimize CPU/memory spikes and ensure the `search_engine` remains responsive as the codebase scales.
 
 ## Implementation Steps
-1.  **Define `CodeChunker`:** Create `src/indexing/parser.py` with a `chunk_file(path: Path)` method.
-2.  **AST Traversal:** Use `ast.walk` or `ast.iter_child_nodes` to identify `FunctionDef`, `AsyncFunctionDef`, and `ClassDef` nodes.
-3.  **Metadata Injection:** For each chunk, extract the parent class/module name and the start/end line numbers to provide context.
-4.  **Integration:** Update the indexing routine to use this chunker instead of the current sliding-window approach.
+1.  **Create `bag/indexer.py`**: Define `get_file_hash()` and `load_manifest()`.
+2.  **Update `search_engine/`**: Add `update_index(file_list)` method to perform incremental FAISS updates.
+3.  **Integrate with `run_cycle`**: Add a check at the start of the cycle to identify changed files and trigger the indexer.
+4.  **Persistence**: Save the updated FAISS index and manifest to `bag/data/`.
 
 ## Risk
 *   **Failure-Mode-Matrix:**
-    | Failure Mode | Impact | Probability | Mitigation |
-    | :--- | :--- | :--- | :--- |
-    | AST Parse Error | High | Low | Fallback to line-based chunking if `ast.parse` fails. |
-    | Context Bloat | Medium | Medium | Implement a token-count limit per chunk; split large functions if they exceed 500 tokens. |
+    *   *Stale Index (High Impact / Medium Probability):* Manifest fails to update, leading to search results from deleted code. *Mitigation:* Add a "full-rebuild" flag triggered every 10 cycles.
+    *   *Index Corruption (High Impact / Low Probability):* Partial update fails mid-write. *Mitigation:* Write to a temporary index file and swap atomically.
 
-*   **Self-Correction:** I will add a "fallback" mechanism: if a file contains syntax errors or the AST is too complex, the chunker will revert to a standard line-based sliding window to ensure the system remains operational.
+## Self-Correction
+I initially considered using `os.path.getmtime`, but that is unreliable across different filesystems. I will use a SHA-256 hash of the file content to ensure the index is only updated when the code actually changes.
 
 ## Verification Checklist
-- [x] No `INFRA_FILENAMES` dependencies (uses standard `ast` and `pathlib`).
-- [x] Import paths: `src/indexing/parser.py` is a new module; no circular dependencies introduced.
-- [x] Integrity: `self_check()` will be run post-implementation to ensure syntax validity.
+- [x] No `INFRA_FILENAMES` dependencies (uses standard `hashlib`, `json`, `pathlib`).
+- [x] Import paths: `bag/indexer.py` will be imported by `sam.py`.
+- [x] Circular dependencies: `indexer` depends on `search_engine`, not vice-versa.
 
 ## Confidence Score: 9/10
