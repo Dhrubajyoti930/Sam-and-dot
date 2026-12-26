@@ -75,7 +75,7 @@
     "cycle": 35,
     "topic": "EXTERNAL: Agentic Workflows",
     "summary": "### Technical Summary: Agentic Workflows\n\nAgentic workflows represent a shift from linear, prompt-response interactions to iterative, goal-oriented systems. The core objective is to move beyond zero-shot prompting toward architectures that leverage reasoning loops, tool-use, and state management to solve complex, multi-step problems.\n\n**Key Architectural Patterns:**\n\n1.  **ReAct (Reasoning + Acting):** The foundational pattern where an agent generates a thought trace before executing an action. ",
-    "review_due_cycle": 804
+    "review_due_cycle": 819
   },
   {
     "cycle": 36,
@@ -165,7 +165,7 @@
     "cycle": 50,
     "topic": "Understand Python's context managers: __enter__, __exit__, contextlib",
     "summary": "### Technical Summary: Python Context Managers\n\nContext managers provide a robust mechanism for resource management, ensuring deterministic cleanup (e.g., closing file handles, releasing locks, resetting state) regardless of whether a block completes successfully or raises an exception.\n\n#### 1. The Protocol (`__enter__` and `__exit__`)\nThe core protocol relies on two dunder methods:\n*   **`__enter__(self)`**: Executed upon entering the `with` block. The return value is bound to the target varia",
-    "review_due_cycle": 804
+    "review_due_cycle": 819
   },
   {
     "cycle": 51,
@@ -4690,5 +4690,11 @@
     "topic": "Study formal verification with LLMs",
     "summary": "### Technical Summary: Formal Verification with LLMs\n\nFormal verification (FV) aims to mathematically prove that a system adheres to a specification. Integrating LLMs into this workflow shifts the paradigm from manual proof-writing to **AI-assisted formal synthesis and verification**.\n\nThe current state-of-the-art centers on three pillars:\n\n1.  **Proof Engineering via Interactive Theorem Provers (ITPs):** LLMs are increasingly capable of generating code for ITPs like Lean 4, Coq, or Isabelle/HOL",
     "review_due_cycle": 808
+  },
+  {
+    "cycle": 805,
+    "topic": "Learn LLM planning: PDDL, classical planning",
+    "summary": "### Technical Summary: LLM Planning & PDDL\n\nClassical planning in the context of LLMs involves bridging the gap between probabilistic token generation and symbolic, goal-oriented reasoning. While LLMs excel at heuristic generation, they often struggle with long-horizon consistency. Integrating **PDDL (Planning Domain Definition Language)** provides a formal framework to constrain the LLM\u2019s output space, ensuring logical validity.\n\n**Key Concepts:**\n1.  **Domain vs. Problem:** PDDL separates the ",
+    "review_due_cycle": 809
   }
 ]
