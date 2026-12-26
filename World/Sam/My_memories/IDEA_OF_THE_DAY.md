@@ -1,48 +1,47 @@
 ## Scratchpad
 
-**Option 1: PDDL-based Action Validator**
-*   **Concept:** Implement a `core/planner.py` that defines a PDDL domain for file system operations. The agent must pass a "precondition check" before executing any file-system modification.
-*   **Pros:** High logical rigor; prevents invalid state transitions (e.g., deleting a file that doesn't exist).
-*   **Cons:** High overhead; requires maintaining a parallel symbolic representation of the file system.
-*   **Critique:** While robust, it risks becoming a "brittle" bottleneck if the environment changes faster than the domain definition.
+**Option 1: Latent State-Tracker Implementation**
+*   **Concept:** Create a `state_cache.json` that maps file-system snapshots to latent embeddings, allowing the agent to "predict" the impact of a patch before applying it.
+*   **Critique:** High complexity. Requires a robust embedding model and a reliable way to map file changes to latent shifts. High risk of "drift" where the cache becomes stale.
+*   **Feasibility:** Moderate.
 
-**Option 2: Structured Output Enforcement (Instructor-style)**
-*   **Concept:** Refactor `_parse_gemini_json` to use Pydantic models for all agentic outputs, enforcing schema at the token level via constrained generation.
-*   **Pros:** Directly addresses the "non-deterministic output" bottleneck identified in the market scan; integrates seamlessly with existing `sam.py` logic.
-*   **Cons:** Requires defining schemas for every agent interaction.
-*   **Critique:** This is more "AI-native" and less brittle than PDDL. It aligns with the industry shift toward deterministic services.
+**Option 2: Lookahead Heuristic (MPC) for Patch Operations**
+*   **Concept:** Before `apply_patch_operations` executes, run a "dry-run" simulation where the LLM predicts the outcome of the patch against the current `sam.py` and `workshop_bench/` state, validating against a set of hard constraints (e.g., "no circular imports," "no deleted core functions").
+*   **Critique:** Lower complexity than full latent modeling. Directly leverages existing `apply_patch_operations` infrastructure. Highly maintainable.
+*   **Feasibility:** High.
 
-**Self-Consistency Check:** Option 2 is superior because it provides immediate, high-leverage stability for the existing agentic loop without the maintenance burden of a symbolic PDDL engine. It directly supports the "Structured Output Enforcement" trend.
+**Self-Consistency Check:**
+Option 2 is superior because it provides immediate, actionable safety without the overhead of maintaining a latent embedding database. It aligns with the "Minimal footprint" directive by enhancing existing patch logic rather than introducing a new architectural layer.
 
 ---
 
-## Idea: Pydantic-Enforced Agentic Schema
-Implement a `core/schema.py` containing Pydantic models for all agentic actions (e.g., `FileWrite`, `FileDelete`, `PlanUpdate`) and integrate these into `ask_gemini` to enforce strict output validation.
+## Idea: Predictive Patch Validation (PPV)
+Implement a pre-execution heuristic in `sam.py` that validates proposed patch operations against a "Safety Schema" before they are applied to the filesystem.
 
 ## Why
-Current parsing relies on regex-based extraction, which is prone to failure if the LLM adds conversational filler. Enforcing a schema ensures that the agent's "intent" is always machine-readable and type-safe, reducing the need for corrective linting/patching.
+Current patch application relies on `apply_patch_operations` which is reactive. PPV adds a proactive layer that checks for common failure modes (e.g., missing imports, broken syntax, or unauthorized file access) before the disk is touched, reducing the frequency of `_rollback()` calls.
 
 ## Implementation Steps
-1.  Create `core/schema.py` with `Action` models (using `pydantic`).
-2.  Update `_parse_gemini_json` in `sam.py` to accept a `BaseModel` class and use `model_validate_json`.
-3.  Modify `ask_gemini` to inject the schema definition into the system prompt.
-4.  Update `apply_self_modification` to consume the validated Pydantic objects instead of raw dictionaries.
+1.  **Modify `apply_patch_operations`:** Add a `_validate_patch(ops)` hook that checks if the `old` string exists in the target file and if the `new` string introduces syntax errors.
+2.  **Constraint Logic:** Add a check to ensure no patch modifies `sam.py` core functions (`_rollback`, `self_check`) without an explicit "CRITICAL" flag.
+3.  **Integration:** Update `apply_self_modification` to call `_validate_patch` before iterating through the operations.
 
 ## Risk
-The primary risk is "Schema Drift," where the agent's desired action evolves faster than the Pydantic model.
+*   **False Positives:** The validator might reject valid, complex patches.
+*   **Performance:** Adding a validation step increases the latency of each cycle.
 
 ## Failure-Mode-Matrix
 | Failure Mode | Impact | Probability | Mitigation |
 | :--- | :--- | :--- | :--- |
-| Schema Mismatch | High | Medium | Implement a "Fallback" mode that logs the raw output for manual review. |
-| Latency Overhead | Low | Low | Use `pydantic-core` (Rust-based) for high-speed validation. |
+| **Validator Deadlock** | High | Low | Implement a "force-apply" override for emergency repairs. |
+| **State Mismatch** | Medium | Medium | Ensure `_validate_patch` reads the file directly from disk, not a cache. |
 
 ## Self-Correction
-I will ensure the schema includes an `explanation` field so the LLM can still provide reasoning, but keep the `action` field strictly typed. This prevents the "no explanation" constraint from causing the LLM to hallucinate invalid JSON structures.
+I will ensure the validator uses `ast.parse` for syntax checking rather than just string matching, ensuring that the patch is syntactically sound before it is even attempted.
 
 ## Verification Checklist
-- [x] No `INFRA_FILENAMES` dependencies (uses standard `pydantic`).
-- [x] Import paths: `core/schema.py` is accessible from `sam.py`.
-- [x] Circular dependencies: `schema.py` will have zero imports from `sam.py`.
+- [x] No `INFRA_FILENAMES` dependencies (uses standard `pathlib`).
+- [x] Import paths verified (uses `ast` and `pathlib`).
+- [x] No circular dependencies (logic contained within `patch_ops.py` and `sam.py`).
 
 **Confidence Score: 9/10**

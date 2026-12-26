@@ -81,7 +81,7 @@
     "cycle": 36,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In modern agentic workflows, the scratchpad serves as the **working memory layer**\u2014a structured, persistent, and queryable workspace that mitigates the context window limitations and reasoning degradation inherent in long-horizon tasks.\n\n**Key Concepts & Patterns:**\n\n1.  **Chain-of-Thought (CoT) Externalizatio",
-    "review_due_cycle": 805
+    "review_due_cycle": 820
   },
   {
     "cycle": 37,
@@ -171,7 +171,7 @@
     "cycle": 51,
     "topic": "Study Python's metaclasses: type, __new__, __init_subclass__",
     "summary": "### Technical Summary: Python Metaclasses and Class Construction\n\nIn Python, classes are runtime objects instantiated by other classes, known as metaclasses. By default, this factory is `type`. Understanding how to hook into the class construction pipeline is critical for building robust frameworks, enforcing APIs, and automating boilerplate.\n\n#### The Metaclass Pipeline: `__new__` vs. `__init__`\nWhen a class definition is executed, Python resolves the metaclass and executes its lifecycle:\n*   *",
-    "review_due_cycle": 805
+    "review_due_cycle": 820
   },
   {
     "cycle": 52,
@@ -4696,5 +4696,11 @@
     "topic": "Learn LLM planning: PDDL, classical planning",
     "summary": "### Technical Summary: LLM Planning & PDDL\n\nClassical planning in the context of LLMs involves bridging the gap between probabilistic token generation and symbolic, goal-oriented reasoning. While LLMs excel at heuristic generation, they often struggle with long-horizon consistency. Integrating **PDDL (Planning Domain Definition Language)** provides a formal framework to constrain the LLM\u2019s output space, ensuring logical validity.\n\n**Key Concepts:**\n1.  **Domain vs. Problem:** PDDL separates the ",
     "review_due_cycle": 809
+  },
+  {
+    "cycle": 806,
+    "topic": "Understand LLM world models for simulation",
+    "summary": "### Technical Summary: LLM World Models for Simulation\n\nLLM world models represent the transition from static text prediction to dynamic environment state tracking. At their core, these models function by mapping latent space representations to causal dynamics, allowing an agent to \"simulate\" the consequences of actions before execution.\n\n**Key Concepts:**\n1.  **Latent Dynamics Modeling:** Instead of predicting raw tokens, the model learns a compressed state representation ($z_t$). The world mod",
+    "review_due_cycle": 810
   }
 ]
