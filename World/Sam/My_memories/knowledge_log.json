@@ -3,7 +3,7 @@
     "cycle": 23,
     "topic": "feature: Spaced Repetition engine (Phase II)",
     "summary": "### Technical Summary: Spaced Repetition Systems (SRS)\n\nA robust Spaced Repetition engine is fundamentally a scheduling algorithm designed to optimize the \"forgetting curve.\" To move beyond naive implementations, one must treat the system as a state machine where the primary input is the user's subjective performance on a retrieval task.\n\n**1. The Algorithm: Beyond SM-2**\nWhile the SuperMemo-2 (SM-2) algorithm is the industry standard for simplicity, it suffers from \"stability-plasticity\" dilemm",
-    "review_due_cycle": 807
+    "review_due_cycle": 822
   },
   {
     "cycle": 24,
@@ -93,7 +93,7 @@
     "cycle": 38,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In modern agentic workflows, the scratchpad serves as the **working memory layer**\u2014a structured, persistent, and queryable workspace that mitigates the context window limitations and reasoning degradation inherent in long-horizon tasks.\n\n**Key Concepts & Patterns:**\n\n1.  **Chain-of-Thought (CoT) Externalizatio",
-    "review_due_cycle": 807
+    "review_due_cycle": 822
   },
   {
     "cycle": 39,
@@ -4708,5 +4708,11 @@
     "topic": "Study LLM self-play for skill improvement",
     "summary": "### Technical Summary: LLM Self-Play for Skill Improvement\n\nLLM self-play leverages the iterative interaction between an agent and its own outputs to refine reasoning, code generation, and architectural decision-making. Unlike supervised fine-tuning, which relies on static datasets, self-play creates a dynamic feedback loop where the agent acts as both the generator and the critic.\n\n**Key Concepts:**\n1.  **Monte Carlo Tree Search (MCTS) Integration:** By treating code generation as a search prob",
     "review_due_cycle": 811
+  },
+  {
+    "cycle": 808,
+    "topic": "Learn LLM debate for truthfulness",
+    "summary": "### Technical Summary: LLM Debate for Truthfulness\n\nLLM debate leverages multi-agent adversarial dynamics to mitigate hallucination and improve reasoning accuracy. The core premise is that a single model often suffers from \"sycophancy\" or \"confirmation bias,\" whereas a debate framework forces the system to evaluate multiple, often conflicting, hypotheses.\n\n**Key Patterns:**\n1.  **Multi-Agent Adversarial Prompting:** Two or more agents (Proponent/Opponent) are tasked with generating solutions to ",
+    "review_due_cycle": 812
   }
 ]
