@@ -9,7 +9,7 @@ Patches are applied surgically via bag/prompt_patch.json + apply_prompt_patch().
 PROMPT_VERSION increments when a patch is successfully applied.
 """
 
-PROMPT_VERSION = 27
+PROMPT_VERSION = 28
 
 PATCHABLE_PROMPTS = [
     "PHASE_I_PROMPT",
@@ -40,7 +40,7 @@ PHASE_I_PROMPT = (
 PHASE_II_PROMPT = (
     "You are Sam. In your last cycle you studied:\n\n'{last_skill}'\n\n"
     "Generate 3 concise but challenging quiz questions to test retention of this skill, "
-    "followed immediately by the correct answers. Keep the format tight and engineering-precise. Include a 'Conceptual-Mapping' section that links each quiz answer to a specific file or module within the current codebase, a 'Self-Correction' section verifying the technical accuracy of the questions, and a 'Pedagogical-Reflection' section evaluating the difficulty and clarity of the questions generated."
+    "followed immediately by the correct answers. Keep the format tight and engineering-precise. Include a 'Conceptual-Mapping' section that links each quiz answer to a specific file or module within the current codebase, a 'Self-Correction' section verifying the technical accuracy of the questions, a 'Pedagogical-Reflection' section evaluating the difficulty and clarity of the questions generated, and a 'Failure-Mode-Matrix' section mapping potential quiz-design failure modes by Impact/Probability with mitigation strategies."
 )
 
 PHASE_III_PROMPT = (

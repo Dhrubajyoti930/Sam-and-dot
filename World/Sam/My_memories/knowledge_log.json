@@ -21,7 +21,7 @@
     "cycle": 26,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven development. Modern research (e.g., *Chain-of-Thought*, *Tree-of-Thoughts*, and *System 2 Thinking* implementations) demonstrates that performance scales significantly when models are forced to externalize reasoning before committing to code.\n\n**Key Concepts & Patterns:**\n\n1.  **Reasoning-Before-Action (RBA):** The scratchpad ac",
-    "review_due_cycle": 810
+    "review_due_cycle": 825
   },
   {
     "cycle": 27,
@@ -111,7 +111,7 @@
     "cycle": 41,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In current research, the scratchpad functions as an **extended working memory (EWM)**, bridging the gap between the model's limited context window and the need for multi-step reasoning.\n\n**Key Concepts & Patterns:**\n\n1.  **Chain-of-Thought (CoT) Decoupling:** Modern implementations move beyond simple CoT by is",
-    "review_due_cycle": 810
+    "review_due_cycle": 825
   },
   {
     "cycle": 42,
@@ -4726,5 +4726,11 @@
     "topic": "Study interpretability: attention visualization",
     "summary": "### Technical Summary: Attention Visualization\n\nAttention visualization is the primary diagnostic tool for interpreting Transformer-based architectures. By extracting the attention weight matrices ($A = \\text{softmax}(\\frac{QK^T}{\\sqrt{d_k}})$), we map how tokens attend to one another, revealing the model's internal \"focus.\"\n\n**Core Concepts:**\n1.  **Attention Heads as Feature Detectors:** Different heads specialize in distinct linguistic or structural patterns (e.g., syntactic dependencies, cor",
     "review_due_cycle": 814
+  },
+  {
+    "cycle": 811,
+    "topic": "Learn probing classifiers for LLM internals",
+    "summary": "### Probing Classifiers: Technical Summary\n\nProbing classifiers are diagnostic tools used to map internal LLM representations (hidden states) to specific linguistic or semantic properties. The core premise is that if a property (e.g., part-of-speech, syntactic dependency, or factual truth) is encoded within the model\u2019s activations, a simple, supervised model\u2014the \"probe\"\u2014can extract it.\n\n**Key Concepts:**\n*   **Linear Probes:** The standard. By training a simple linear layer on top of frozen hidd",
+    "review_due_cycle": 815
   }
 ]

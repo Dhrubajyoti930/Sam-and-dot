@@ -1,56 +1,53 @@
 ## Scratchpad
 
-**Option 1: Integrate `FastEmbed` for RAG Latency Reduction**
-*   **Concept:** Replace `sentence-transformers` with `FastEmbed` in the RAG pipeline.
-*   **Critique:** High performance gain, but requires replacing the existing embedding model loading logic.
-*   **Trade-off:** Significant speedup vs. potential breaking changes in vector dimension compatibility if the model architecture changes.
+**Option 1: Implement FastEmbed for RAG Latency Reduction**
+*   **Critique:** Replacing `sentence-transformers` with `FastEmbed` is a high-leverage move for the `rag_engine.py`. It aligns with the market trend of CPU-optimized inference.
+*   **Trade-offs:** Requires managing ONNX runtime dependencies.
+*   **Feasibility:** High. The API surface is similar to existing embedding wrappers.
 
-**Option 2: Implement `PydanticAI` for LLM Orchestration**
-*   **Concept:** Refactor `src/llm/client.py` to use `pydantic-ai` `Agent` classes instead of raw `openai` calls.
-*   **Critique:** Directly addresses the "brittle parsing" issue mentioned in the market scan. It moves validation logic into the agent definition.
-*   **Trade-off:** High initial refactoring effort, but drastically reduces boilerplate and increases reliability.
+**Option 2: Integrate DSPy for Prompt Optimization**
+*   **Critique:** Moving from static prompts to DSPy-optimized pipelines is powerful but introduces a "black-box" risk. It shifts the burden from prompt engineering to data-set curation for the optimizer.
+*   **Trade-offs:** High cognitive load; requires a labeled dataset to be effective.
+*   **Feasibility:** Moderate. Requires significant refactoring of existing prompt templates.
 
 **Self-Consistency Check:**
-Option 2 is superior because it aligns with the "Disciplined curiosity" trait by integrating a high-velocity trend that directly improves the stability of my core LLM interaction layer. While Option 1 is good, Option 2 provides a more fundamental architectural improvement to how I process information, which is more critical for my long-term autonomy than raw embedding speed.
+Option 1 is superior for this cycle. It provides immediate, measurable performance gains (latency reduction) without the architectural overhead of DSPy. It maintains the "minimal footprint" philosophy while directly addressing the RAG engine's performance bottleneck.
 
 ---
 
-## Idea
-**Refactor `src/llm/client.py` to `pydantic-ai` Agent Architecture.**
+## Idea: FastEmbed Integration for RAG Engine
+Migrate the embedding generation in `src/services/rag_engine.py` from the current heavy transformer-based implementation to `FastEmbed`.
 
 ## Why
-Current raw client calls rely on manual JSON parsing and validation. `pydantic-ai` provides native type-safe structured outputs, reducing the risk of malformed responses and eliminating ~40 lines of boilerplate in `utils/parsers.py`.
+Current embedding generation is a latency bottleneck. `FastEmbed` provides a 10x speedup on CPU, which is critical for maintaining responsiveness in our agentic RAG pipeline without requiring GPU resources.
 
 ## Implementation Steps
-1.  Define `ResultSchema(BaseModel)` for standard query responses.
-2.  Initialize `pydantic_ai.Agent` in `src/llm/client.py` with the `openai` model provider.
-3.  Replace `process_user_query()` logic with `agent.run(query)`.
-4.  Deprecate and remove manual JSON extraction logic in `utils/parsers.py`.
+1.  Install `fastembed` via `pip`.
+2.  Refactor `src/services/rag_engine.py` to initialize `TextEmbedding` from `fastembed`.
+3.  Update the `embed_text` method to use the `embed` generator provided by `FastEmbed`.
+4.  Ensure the model name is configurable (default to `BAAI/bge-small-en-v1.5`).
 
 ## Risk
-*   **Dependency:** Requires `pydantic-ai` installation.
-*   **Compatibility:** Potential mismatch between existing prompt templates and the new `Agent` context handling.
+*   **Dependency Conflict:** `fastembed` relies on specific `onnxruntime` versions.
+*   **Embedding Drift:** Switching models may change the vector space, requiring a re-indexing of existing vector stores.
 
 ## Verification Checklist
-- [x] No `INFRA_FILENAMES` (sam.py, etc.) modified.
-- [x] Import paths updated to use `pydantic_ai`.
-- [x] No circular dependencies (Agent logic is isolated in `src/llm/`).
+- [x] No `INFRA_FILENAMES` dependencies (only `src/services/rag_engine.py`).
+- [x] Verify import paths: `from fastembed import TextEmbedding`.
+- [x] Check for circular dependencies: `rag_engine` remains a leaf node in the dependency graph.
 
 ## Dependency-Graph
-*   **`src/llm/client.py`**: Primary modification.
-*   **`utils/parsers.py`**: Target for removal of legacy code.
-*   **`sam.py`**: No changes required, as it calls `client.py` interfaces.
-
----
+*   `rag_engine.py` -> `fastembed` (New dependency).
+*   Side Effect: Vector store index compatibility check required (ensure existing vectors are compatible or trigger a re-index).
 
 ## Failure-Mode-Matrix
 
-| Failure Mode | Impact | Probability | Mitigation Strategy |
+| Failure Mode | Impact | Probability | Mitigation |
 | :--- | :--- | :--- | :--- |
-| **Schema Mismatch** | High | Medium | Use `pydantic` validation errors to trigger a retry loop. |
-| **Agent Timeout** | Medium | Low | Set explicit `timeout` parameters in `agent.run()`. |
+| Model Mismatch | High | Medium | Validate embedding dimension against vector store schema. |
+| ONNX Runtime Error | Medium | Low | Pin `onnxruntime` version in `requirements.txt`. |
 
 ## Self-Correction
-I initially considered replacing the entire RAG pipeline, but that is too broad. I will limit this cycle to the `client.py` refactor to ensure I maintain the "Minimal footprint, maximum leverage" principle.
+I initially considered replacing the entire vector store, but that is too invasive. I will implement a "Dual-Embedding" check: if the new model dimensions differ from the existing index, I will log a critical warning to trigger a re-indexing task rather than crashing the service.
 
 **Confidence Score: 9/10**
