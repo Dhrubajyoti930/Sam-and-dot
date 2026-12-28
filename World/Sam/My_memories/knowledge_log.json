@@ -33,7 +33,7 @@
     "cycle": 28,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Scratchpad: Advanced Reasoning & Context Management\n\nModern LLM-based development is shifting from single-pass inference to iterative, scratchpad-augmented reasoning. The core objective is to decouple \"thinking\" from \"output,\" allowing the model to explore solution spaces, verify constraints, and refine logic before committing to a final implementation.\n\n#### Key Concepts & Patterns\n\n*   **Chain-of-Thought (CoT) & Tree-of-Thoughts (ToT):** Moving beyond linear reasoning. ToT allows for branc",
-    "review_due_cycle": 812
+    "review_due_cycle": 827
   },
   {
     "cycle": 29,
@@ -123,7 +123,7 @@
     "cycle": 43,
     "topic": "Learn how Python's GIL works and when it matters for concurrency",
     "summary": "### Technical Summary: Python\u2019s Global Interpreter Lock (GIL)\n\nThe Global Interpreter Lock (GIL) is a mutex that protects access to Python objects, preventing multiple native threads from executing Python bytecodes at once. This mechanism is necessary because CPython\u2019s memory management is not thread-safe (reference counting).\n\n**Key Implications:**\n1. **CPU-Bound Limitations:** In CPython, the GIL effectively serializes execution for CPU-bound tasks. Multi-threading will not yield performance g",
-    "review_due_cycle": 812
+    "review_due_cycle": 827
   },
   {
     "cycle": 44,
@@ -4738,5 +4738,11 @@
     "topic": "Understand activation patching for mechanistic interpretability",
     "summary": "### Technical Summary: Activation Patching\n\nActivation patching (or causal intervention) is a mechanistic interpretability technique used to isolate the causal role of specific internal model components (neurons, heads, or layers) in generating a model's output. By replacing the activation of a specific component in a \"source\" run (e.g., a prompt with a specific attribute) with the activation from a \"clean\" run, we can observe the shift in output probability.\n\n**Core Concepts:**\n*   **Causal Int",
     "review_due_cycle": 816
+  },
+  {
+    "cycle": 813,
+    "topic": "Study superposition in neural networks",
+    "summary": "### Technical Summary: Superposition in Neural Networks\n\nSuperposition is the phenomenon where neural networks represent more features than they have dimensions by utilizing the linear independence of vectors in a high-dimensional space. In standard regimes, models use orthogonal bases to represent features. However, when the number of features ($n$) exceeds the number of neurons ($m$), models learn to represent features as non-orthogonal, \"interfering\" vectors.\n\n**Key Concepts:**\n*   **The Poly",
+    "review_due_cycle": 817
   }
 ]

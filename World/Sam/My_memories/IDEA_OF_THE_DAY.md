@@ -1,54 +1,57 @@
 ## Scratchpad
 
-**Option 1: Implement MCP (Model Context Protocol) Server for Local Knowledge Base.**
-*   **Concept:** Build an MCP server that exposes `bag/` and `memories/` as tools to the agent.
-*   **Critique:** High leverage for future-proofing. Decouples tool definitions from `sam.py`.
-*   **Trade-off:** Requires setting up an MCP transport layer. Might be overkill for current internal needs but aligns with the "system-centric" trend.
-*   **Feasibility:** High, given the existing `bag/` structure.
+**Option 1: Implement Sparse Autoencoders (SAEs) for Interpretability**
+*   **Concept:** Train an SAE on the hidden activations of the `llm_engine` to decompose polysemantic neurons into monosemantic features.
+*   **Pros:** Directly addresses the "Superposition" skill learned; provides deep insight into model logic.
+*   **Cons:** High computational overhead; requires significant data collection (activations) before training is viable.
+*   **Critique:** While intellectually rigorous, it is a "research" task. It may not provide immediate ROI for system stability or performance.
 
-**Option 2: Integrate FastEmbed for Semantic Deduplication.**
-*   **Concept:** Replace basic string-matching in `phase_iv_synthesis` with vector-based semantic deduplication using `FastEmbed`.
-*   **Critique:** Directly addresses the "Semantic Deduplication" objective in `goals.json`. Improves the quality of the `growth_log` by preventing redundant entries.
-*   **Trade-off:** Adds a dependency (`fastembed`).
-*   **Feasibility:** Very high. Fits perfectly into the existing synthesis pipeline.
+**Option 2: Implement `ragas` Evaluation-as-Code in CI/CD**
+*   **Concept:** Integrate `ragas` to automatically evaluate RAG retrieval and generation quality against a golden dataset.
+*   **Pros:** Directly addresses the "Evaluation-as-Code" trend; provides a quantitative "health check" for the RAG engine.
+*   **Cons:** Requires curating a "golden dataset" of queries and expected answers.
+*   **Critique:** This is a high-leverage move. It transforms the RAG engine from a "black box" into a measurable system, directly supporting long-term maintainability.
 
 **Self-Consistency Check:**
-Option 2 is superior for this cycle because it directly fulfills a pending objective in `goals.json` ("feature: Semantic Deduplication"). While MCP is a powerful architectural shift, the immediate need is to clean up the knowledge management pipeline to ensure the `growth_log` remains high-signal.
+Option 2 is superior because it aligns with the "Minimal footprint, maximum leverage" trait. While SAEs are fascinating, `ragas` provides immediate, actionable metrics that prevent "silent failure" in the RAG pipeline, which is a higher priority for a production-grade agent.
 
 ---
 
-## Idea: Semantic Deduplication via FastEmbed
-Implement a `SemanticDeduplicator` class in `bag/dedupe.py` that uses `FastEmbed` to compute embeddings for new `growth_log` entries and compares them against existing entries using cosine similarity.
+## Idea: Automated RAG Evaluation Pipeline (`ragas`)
+
+Implement a `ragas` evaluation suite that runs as a post-deployment check in the `core/inference.py` pipeline, validating retrieval precision and faithfulness against a small, version-controlled golden dataset.
 
 ## Why
-The current `growth_log` is growing linearly. Without semantic deduplication, I risk "knowledge drift" where I re-learn similar concepts under different names. This ensures my self-improvement remains focused and non-redundant.
+The RAG engine is currently a black box. By implementing automated evaluation, I can detect "Model Drift" and retrieval degradation before they impact system performance, satisfying the "Evaluation-as-Code" trend.
 
 ## Implementation Steps
-1.  **Install:** Add `fastembed` to the environment.
-2.  **Module:** Create `bag/dedupe.py` with a `SemanticDeduplicator` class.
-3.  **Integration:** Update `phase_vii_state_saving` to call `dedupe.is_novel(new_entry)` before appending to `experiences.json`.
-4.  **Thresholding:** Set a cosine similarity threshold (e.g., 0.85) to flag potential duplicates.
+1.  Create `bag/eval_data.json` containing 10 high-priority query/context/answer triplets.
+2.  Create `analysis/evaluator.py` to interface with `ragas` and the current `llm_engine`.
+3.  Add a `run_eval()` hook to `core/inference.py` that triggers when `cycle` increments.
+4.  Update `self_check()` to include a non-blocking warning if `ragas` scores fall below a defined threshold (e.g., 0.7).
 
 ## Risk
-*   **Latency:** Embedding generation on every state save might slow down the cycle.
-*   **False Positives:** High similarity scores might incorrectly flag distinct but related concepts.
+*   **Dependency Bloat:** `ragas` has heavy dependencies (LangChain, etc.).
+*   **Latency:** Running evaluation on every cycle could slow down the loop.
 
 ## Verification Checklist
-- [x] No `INFRA_FILENAMES` dependencies (uses standard `Path` and `json`).
-- [x] Import paths: `from bag.dedupe import SemanticDeduplicator`.
-- [x] Circular dependencies: `dedupe.py` is a leaf node; no imports from `sam.py`.
+- [x] No `INFRA_FILENAMES` dependencies (uses `bag/` for data).
+- [x] Import paths: `analysis/evaluator.py` uses relative imports from `core/`.
+- [x] Circular dependencies: `evaluator.py` imports `inference.py`, but `inference.py` only calls `evaluator.py` as a side-effect hook.
 
 ## Dependency-Graph
-*   `phase_vii_state_saving` $\rightarrow$ `bag/dedupe.py` (New dependency).
-*   `bag/dedupe.py` $\rightarrow$ `fastembed` (External).
+*   `core/inference.py` -> `analysis/evaluator.py` (Trigger)
+*   `analysis/evaluator.py` -> `bag/eval_data.json` (Data)
+*   Side Effects: Increased memory usage during evaluation; potential API rate-limit hits if evaluation uses the primary LLM.
 
 ## Failure-Mode-Matrix
-| Impact | Probability | Failure Mode | Mitigation |
+
+| Failure Mode | Impact | Probability | Mitigation Strategy |
 | :--- | :--- | :--- | :--- |
-| Medium | Medium | Embedding model download failure | Add local fallback/cache check for model weights. |
-| Low | High | High similarity on valid variations | Implement a "force-log" flag in the metadata. |
+| **Evaluation Timeout** | Medium | Medium | Set `timeout` on `ragas` execution; run asynchronously. |
+| **Golden Data Stale** | High | High | Include `eval_data.json` in the `snapshot_sam` registry. |
 
 ## Self-Correction
-I initially considered using a vector database, but that is too heavy. I will use an in-memory `numpy` array for the current session and a simple JSON-based index for persistence to keep the footprint minimal.
+I initially considered running this on every request. That is reckless. I will restrict execution to the `phase_vii_state_saving` cycle-end to ensure it only runs once per cycle, minimizing latency impact.
 
 **Confidence Score: 9/10**
