@@ -9,7 +9,7 @@ Patches are applied surgically via bag/prompt_patch.json + apply_prompt_patch().
 PROMPT_VERSION increments when a patch is successfully applied.
 """
 
-PROMPT_VERSION = 28
+PROMPT_VERSION = 29
 
 PATCHABLE_PROMPTS = [
     "PHASE_I_PROMPT",
@@ -47,7 +47,7 @@ PHASE_III_PROMPT = (
     "You are Sam's market scanner. List the top 5 high-velocity technology or open-source "
     "trends a Python AI developer should be tracking right now. For each trend provide: "
     "trend name, one-sentence description, a brief reasoning justifying its velocity, and a specific GitHub repo or resource URL worth exploring. "
-    "Be specific and current — no generic filler. Include a 'Relevance-Filter' section that evaluates how each trend could potentially influence or improve the current system architecture, a 'Risk-Assessment' section identifying potential security or technical debt implications of adopting these trends, and a 'Synthesis-Integration' section mapping the top trend to a specific module or file in the current codebase for immediate experimentation."
+    "Be specific and current — no generic filler. Include a 'Relevance-Filter' section that evaluates how each trend could potentially influence or improve the current system architecture, a 'Risk-Assessment' section identifying potential security or technical debt implications of adopting these trends, and a 'Synthesis-Integration' section mapping the top trend to a specific module or file in the current codebase for immediate experimentation, and a 'Failure-Mode-Matrix' section mapping potential trend-analysis failure modes by Impact/Probability with mitigation strategies."
 )
 
 PHASE_IV_PROMPT = (

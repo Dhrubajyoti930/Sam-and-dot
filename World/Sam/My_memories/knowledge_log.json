@@ -27,7 +27,7 @@
     "cycle": 27,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" in autonomous agentic workflows has evolved from a simple transient buffer into a critical **reasoning-augmentation layer**. Modern research (e.g., Chain-of-Thought, Tree-of-Thoughts, and ReAct frameworks) demonstrates that performance scales not just with model size, but with the quality of the intermediate state representation.\n\n**Core Concepts:**\n1.  **State Persistence & Contextual Anchoring:** A scratchpad must act as a",
-    "review_due_cycle": 811
+    "review_due_cycle": 826
   },
   {
     "cycle": 28,
@@ -117,7 +117,7 @@
     "cycle": 42,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In modern agentic workflows, the scratchpad serves as the **working memory layer** that bridges the gap between long-term context (RAG/Vector DBs) and immediate execution logic.\n\n#### Key Concepts & Patterns:\n1.  **Chain-of-Thought (CoT) Externalization:** Moving beyond internal hidden reasoning, modern scratc",
-    "review_due_cycle": 811
+    "review_due_cycle": 826
   },
   {
     "cycle": 43,
@@ -4732,5 +4732,11 @@
     "topic": "Learn probing classifiers for LLM internals",
     "summary": "### Probing Classifiers: Technical Summary\n\nProbing classifiers are diagnostic tools used to map internal LLM representations (hidden states) to specific linguistic or semantic properties. The core premise is that if a property (e.g., part-of-speech, syntactic dependency, or factual truth) is encoded within the model\u2019s activations, a simple, supervised model\u2014the \"probe\"\u2014can extract it.\n\n**Key Concepts:**\n*   **Linear Probes:** The standard. By training a simple linear layer on top of frozen hidd",
     "review_due_cycle": 815
+  },
+  {
+    "cycle": 812,
+    "topic": "Understand activation patching for mechanistic interpretability",
+    "summary": "### Technical Summary: Activation Patching\n\nActivation patching (or causal intervention) is a mechanistic interpretability technique used to isolate the causal role of specific internal model components (neurons, heads, or layers) in generating a model's output. By replacing the activation of a specific component in a \"source\" run (e.g., a prompt with a specific attribute) with the activation from a \"clean\" run, we can observe the shift in output probability.\n\n**Core Concepts:**\n*   **Causal Int",
+    "review_due_cycle": 816
   }
 ]

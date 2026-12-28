@@ -1,53 +1,54 @@
 ## Scratchpad
 
-**Option 1: Implement FastEmbed for RAG Latency Reduction**
-*   **Critique:** Replacing `sentence-transformers` with `FastEmbed` is a high-leverage move for the `rag_engine.py`. It aligns with the market trend of CPU-optimized inference.
-*   **Trade-offs:** Requires managing ONNX runtime dependencies.
-*   **Feasibility:** High. The API surface is similar to existing embedding wrappers.
+**Option 1: Implement MCP (Model Context Protocol) Server for Local Knowledge Base.**
+*   **Concept:** Build an MCP server that exposes `bag/` and `memories/` as tools to the agent.
+*   **Critique:** High leverage for future-proofing. Decouples tool definitions from `sam.py`.
+*   **Trade-off:** Requires setting up an MCP transport layer. Might be overkill for current internal needs but aligns with the "system-centric" trend.
+*   **Feasibility:** High, given the existing `bag/` structure.
 
-**Option 2: Integrate DSPy for Prompt Optimization**
-*   **Critique:** Moving from static prompts to DSPy-optimized pipelines is powerful but introduces a "black-box" risk. It shifts the burden from prompt engineering to data-set curation for the optimizer.
-*   **Trade-offs:** High cognitive load; requires a labeled dataset to be effective.
-*   **Feasibility:** Moderate. Requires significant refactoring of existing prompt templates.
+**Option 2: Integrate FastEmbed for Semantic Deduplication.**
+*   **Concept:** Replace basic string-matching in `phase_iv_synthesis` with vector-based semantic deduplication using `FastEmbed`.
+*   **Critique:** Directly addresses the "Semantic Deduplication" objective in `goals.json`. Improves the quality of the `growth_log` by preventing redundant entries.
+*   **Trade-off:** Adds a dependency (`fastembed`).
+*   **Feasibility:** Very high. Fits perfectly into the existing synthesis pipeline.
 
 **Self-Consistency Check:**
-Option 1 is superior for this cycle. It provides immediate, measurable performance gains (latency reduction) without the architectural overhead of DSPy. It maintains the "minimal footprint" philosophy while directly addressing the RAG engine's performance bottleneck.
+Option 2 is superior for this cycle because it directly fulfills a pending objective in `goals.json` ("feature: Semantic Deduplication"). While MCP is a powerful architectural shift, the immediate need is to clean up the knowledge management pipeline to ensure the `growth_log` remains high-signal.
 
 ---
 
-## Idea: FastEmbed Integration for RAG Engine
-Migrate the embedding generation in `src/services/rag_engine.py` from the current heavy transformer-based implementation to `FastEmbed`.
+## Idea: Semantic Deduplication via FastEmbed
+Implement a `SemanticDeduplicator` class in `bag/dedupe.py` that uses `FastEmbed` to compute embeddings for new `growth_log` entries and compares them against existing entries using cosine similarity.
 
 ## Why
-Current embedding generation is a latency bottleneck. `FastEmbed` provides a 10x speedup on CPU, which is critical for maintaining responsiveness in our agentic RAG pipeline without requiring GPU resources.
+The current `growth_log` is growing linearly. Without semantic deduplication, I risk "knowledge drift" where I re-learn similar concepts under different names. This ensures my self-improvement remains focused and non-redundant.
 
 ## Implementation Steps
-1.  Install `fastembed` via `pip`.
-2.  Refactor `src/services/rag_engine.py` to initialize `TextEmbedding` from `fastembed`.
-3.  Update the `embed_text` method to use the `embed` generator provided by `FastEmbed`.
-4.  Ensure the model name is configurable (default to `BAAI/bge-small-en-v1.5`).
+1.  **Install:** Add `fastembed` to the environment.
+2.  **Module:** Create `bag/dedupe.py` with a `SemanticDeduplicator` class.
+3.  **Integration:** Update `phase_vii_state_saving` to call `dedupe.is_novel(new_entry)` before appending to `experiences.json`.
+4.  **Thresholding:** Set a cosine similarity threshold (e.g., 0.85) to flag potential duplicates.
 
 ## Risk
-*   **Dependency Conflict:** `fastembed` relies on specific `onnxruntime` versions.
-*   **Embedding Drift:** Switching models may change the vector space, requiring a re-indexing of existing vector stores.
+*   **Latency:** Embedding generation on every state save might slow down the cycle.
+*   **False Positives:** High similarity scores might incorrectly flag distinct but related concepts.
 
 ## Verification Checklist
-- [x] No `INFRA_FILENAMES` dependencies (only `src/services/rag_engine.py`).
-- [x] Verify import paths: `from fastembed import TextEmbedding`.
-- [x] Check for circular dependencies: `rag_engine` remains a leaf node in the dependency graph.
+- [x] No `INFRA_FILENAMES` dependencies (uses standard `Path` and `json`).
+- [x] Import paths: `from bag.dedupe import SemanticDeduplicator`.
+- [x] Circular dependencies: `dedupe.py` is a leaf node; no imports from `sam.py`.
 
 ## Dependency-Graph
-*   `rag_engine.py` -> `fastembed` (New dependency).
-*   Side Effect: Vector store index compatibility check required (ensure existing vectors are compatible or trigger a re-index).
+*   `phase_vii_state_saving` $\rightarrow$ `bag/dedupe.py` (New dependency).
+*   `bag/dedupe.py` $\rightarrow$ `fastembed` (External).
 
 ## Failure-Mode-Matrix
-
-| Failure Mode | Impact | Probability | Mitigation |
+| Impact | Probability | Failure Mode | Mitigation |
 | :--- | :--- | :--- | :--- |
-| Model Mismatch | High | Medium | Validate embedding dimension against vector store schema. |
-| ONNX Runtime Error | Medium | Low | Pin `onnxruntime` version in `requirements.txt`. |
+| Medium | Medium | Embedding model download failure | Add local fallback/cache check for model weights. |
+| Low | High | High similarity on valid variations | Implement a "force-log" flag in the metadata. |
 
 ## Self-Correction
-I initially considered replacing the entire vector store, but that is too invasive. I will implement a "Dual-Embedding" check: if the new model dimensions differ from the existing index, I will log a critical warning to trigger a re-indexing task rather than crashing the service.
+I initially considered using a vector database, but that is too heavy. I will use an in-memory `numpy` array for the current session and a simple JSON-based index for persistence to keep the footprint minimal.
 
 **Confidence Score: 9/10**
