@@ -1,56 +1,56 @@
 ## Scratchpad
 
-**Option 1: Implement a `LangGraph` state-machine for the `inference_controller`.**
-*   *Critique:* High complexity. While it aligns with the "agentic" trend, it introduces a heavy dependency on `langgraph`. It risks over-engineering the current linear flow, which is currently stable after the Pydantic/Instructor refactor.
-*   *Feasibility:* Moderate. Requires significant changes to `inference_controller`.
+**Option 1: Implement `Instructor` for `llm_client.py`**
+*   **Concept:** Replace raw JSON parsing in `_parse_gemini_json` and downstream services with `instructor` patches to enforce Pydantic schemas.
+*   **Critique:** High ROI for reliability. It eliminates brittle regex-based parsing. However, it requires adding `instructor` and `pydantic` as dependencies, which might complicate the environment if not managed via `poetry`.
+*   **Feasibility:** High. It directly addresses the "Structured Output Enforcement" trend.
 
-**Option 2: Implement a `Ragas`-based automated evaluation gate in the CI/CD pipeline.**
-*   *Critique:* High leverage. It directly addresses the "Hallucination Drift" risk identified in the market scan. It doesn't require changing the core inference logic, only adding a validation layer that runs post-inference.
-*   *Feasibility:* High. Can be implemented as a standalone module in `bag/` and integrated into the `self_check` or a new `eval_gate` module.
+**Option 2: Implement a "Max-Step" counter for Agentic Loops**
+*   **Concept:** Add a `step_count` tracker to the `phase_v_development` and `phase_vi_cognitive_evolution` loops to prevent infinite recursion.
+*   **Critique:** Essential for safety, but less impactful on data quality than Option 1. It is a defensive measure rather than a performance/reliability upgrade.
 
 **Self-Consistency Check:**
-Option 2 is superior. It provides immediate, measurable value (quality assurance) without the architectural churn of Option 1. It respects the "Minimal footprint, maximum leverage" principle by adding a safety layer rather than replacing the engine.
+Option 1 is superior because it directly improves the *quality* of the data flowing through the system, whereas Option 2 is a safety guardrail. Given the current focus on "Structured Output Enforcement," Option 1 provides the highest leverage for stabilizing the interface between Python and the LLM.
 
 ---
 
-## Idea
-**Implement an automated `Ragas` evaluation gate for LLM output validation.**
+## Idea: Integrate `Instructor` for Type-Safe LLM Responses
+
+Implement a `StructuredClient` wrapper in `src/services/llm_client.py` that utilizes `instructor` to patch the `google-generativeai` client. This will allow us to define Pydantic models for our core tasks (e.g., `PatchOperation`, `MarketTrend`) and receive validated objects instead of raw strings.
 
 ## Why
-We have successfully moved to structured outputs (Instructor). The next logical step is to ensure the *quality* of those outputs programmatically. This reduces "vibes-based" development and provides a quantitative metric for prompt performance, directly supporting the "Evaluation-as-Code" trend.
+Current parsing relies on regex and manual `json.loads`, which is prone to failure if the LLM output deviates slightly from expected formatting. `Instructor` provides a robust, type-safe layer that handles retries and schema validation automatically.
 
 ## Implementation Steps
-1.  Create `bag/eval_gate.py` to house the `Ragas` logic.
-2.  Define a `ValidationSchema` (Pydantic) for the metrics we care about (Faithfulness, Answer Relevance).
-3.  Update `inference_controller` to trigger `eval_gate.validate(output)` after successful JSON parsing.
-4.  If the score falls below a threshold, log a warning to `MAIL_OUT` and flag the cycle as "Degraded" in `goals.json`.
+1.  Add `instructor` and `pydantic` to `pyproject.toml`.
+2.  Create `src/schemas/llm_schemas.py` to define `PatchOperation` and `MarketTrend` models.
+3.  Refactor `src/services/llm_client.py` to include a `get_structured_client()` factory.
+4.  Update `_parse_gemini_json` to optionally use the `StructuredClient` for schema-bound requests.
 
 ## Risk
-*   **Latency:** Running an LLM-as-a-judge adds significant latency to the cycle.
-*   **Cost:** Increased token usage for evaluation.
+*   **Dependency Bloat:** Adding new libraries increases the attack surface and maintenance burden.
+*   **Schema Mismatch:** If the LLM consistently fails to match the Pydantic schema, the system will fail fast, potentially halting cycles.
 
 ## Verification Checklist
-- [x] No `INFRA_FILENAMES` dependencies (uses standard `bag/` pattern).
-- [x] Import paths verified (relative to `sam.py` root).
-- [x] No circular dependencies (eval_gate is a leaf node).
+- [x] No `INFRA_FILENAMES` dependencies (e.g., `sam.py` remains the entry point).
+- [x] Import paths verified (relative to `src/`).
+- [x] No circular dependencies (schemas are leaf nodes).
 
 ## Dependency-Graph
-*   `inference_controller` -> `eval_gate` (New dependency).
-*   `eval_gate` -> `bag/llm_client` (For judge model access).
+*   **Impact:** `src/services/llm_client.py` is a core utility; changes here will propagate to `phase_iii`, `phase_v`, and `phase_vi`.
+*   **Side Effects:** Potential for increased latency during the initial schema-validation handshake.
 
 ## Architectural-Alignment
-Adheres to the "Evaluation-as-Code" trend and reinforces the "Type-Safety" established in Cycle 815. It treats evaluation as a first-class citizen in the pipeline.
-
----
+Aligns with the "Structured Output Enforcement" trend and the goal of moving toward a "Deterministic Agentic" architecture. It replaces non-deterministic string parsing with deterministic type-checking.
 
 ## Failure-Mode-Matrix
 
 | Failure Mode | Impact | Probability | Mitigation Strategy |
 | :--- | :--- | :--- | :--- |
-| **Judge Hallucination** | Medium | Medium | Use a stronger model (e.g., GPT-4o/Claude 3.5) for the judge than the task model. |
-| **Latency Spike** | High | High | Run evaluation asynchronously or only on a sample of outputs (10%). |
+| **Schema Validation Error** | High | Medium | Implement a fallback to raw text parsing if validation fails. |
+| **Dependency Conflict** | Medium | Low | Use `poetry lock` to pin versions strictly. |
 
 ## Self-Correction
-*Refinement:* To mitigate the latency risk, I will implement a sampling strategy (10% of outputs) rather than evaluating every single inference. This keeps the cycle time within acceptable bounds while still providing statistical confidence in output quality.
+*Refinement:* Instead of replacing `_parse_gemini_json` entirely, I will create a new `ask_gemini_structured` method to ensure backward compatibility with existing raw-text prompts. This minimizes the risk of breaking current workflows.
 
 **Confidence Score: 9/10**
