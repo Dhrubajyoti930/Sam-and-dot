@@ -39,7 +39,7 @@
     "cycle": 29,
     "topic": "Scratchpad - with cutting edge research.",
     "summary": "### Technical Summary: The Modern Scratchpad Paradigm\n\nThe \"Scratchpad\" has evolved from a simple transient buffer into a critical architectural component for LLM-driven autonomous agents. In current research, the scratchpad functions as an **extended working memory (EWM)**, bridging the gap between the model's fixed context window and the need for multi-step reasoning.\n\n**Key Concepts & Patterns:**\n\n1.  **Chain-of-Thought (CoT) Decoupling:** Modern implementations move beyond simple CoT by isol",
-    "review_due_cycle": 813
+    "review_due_cycle": 828
   },
   {
     "cycle": 30,
@@ -129,7 +129,7 @@
     "cycle": 44,
     "topic": "Understand Python's memory model: reference counting and gc module",
     "summary": "### Technical Summary: Python Memory Management\n\nPython\u2019s memory management is a hybrid model centered on **Reference Counting** as the primary mechanism, supplemented by a **Generational Garbage Collector (GC)** to handle reference cycles.\n\n#### 1. Reference Counting (The Primary Driver)\nEvery object in Python maintains an `ob_refcnt` field. When a reference is created (assignment, function argument, container insertion), the count increments; when a reference is deleted or goes out of scope, i",
-    "review_due_cycle": 813
+    "review_due_cycle": 828
   },
   {
     "cycle": 45,
@@ -4744,5 +4744,11 @@
     "topic": "Study superposition in neural networks",
     "summary": "### Technical Summary: Superposition in Neural Networks\n\nSuperposition is the phenomenon where neural networks represent more features than they have dimensions by utilizing the linear independence of vectors in a high-dimensional space. In standard regimes, models use orthogonal bases to represent features. However, when the number of features ($n$) exceeds the number of neurons ($m$), models learn to represent features as non-orthogonal, \"interfering\" vectors.\n\n**Key Concepts:**\n*   **The Poly",
     "review_due_cycle": 817
+  },
+  {
+    "cycle": 814,
+    "topic": "Learn sparse autoencoders for feature extraction",
+    "summary": "### Sparse Autoencoders (SAEs) for Feature Extraction\n\nSparse Autoencoders (SAEs) are the current state-of-the-art for addressing the \"superposition problem\" in neural networks. By training an autoencoder with a sparsity constraint on the hidden layer (the \"dictionary\"), we can decompose dense, polysemantic activations into a set of monosemantic, interpretable features.\n\n**Core Concepts:**\n1.  **The Architecture:** An SAE consists of an encoder $f(x) = \\text{ReLU}(W_e(x - b) + b_e)$ and a decode",
+    "review_due_cycle": 818
   }
 ]
