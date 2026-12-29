@@ -134,3 +134,56 @@
 2026-12-28 23:34:08,379 [DOT][INFO] Today is Monday — inbox check reserved for Sunday.
 2026-12-28 23:34:08,384 [DOT][INFO] Worklog: no stale entries.
 2026-12-28 23:34:09,698 [DOT][INFO] Dot's daily run complete.
+2026-12-29 13:51:20,742 [DOT][INFO] ═══════════════════════════════════
+2026-12-29 13:51:20,743 [DOT][INFO]   DOT — Daily Watchdog Run Starting
+2026-12-29 13:51:20,743 [DOT][INFO] ═══════════════════════════════════
+2026-12-29 13:51:20,743 [DOT][INFO] ── Task 1: Wisdom Check ──
+2026-12-29 13:51:36,792 [DOT][INFO] AFC is enabled with max remote calls: 10.
+2026-12-29 13:51:38,060 [DOT][INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-12-29 13:51:38,077 [DOT][INFO] Task 1: chunk 1/8 summarised.
+2026-12-29 13:51:54,095 [DOT][INFO] AFC is enabled with max remote calls: 10.
+2026-12-29 13:51:55,363 [DOT][INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-12-29 13:51:55,370 [DOT][INFO] Task 1: chunk 2/8 summarised.
+2026-12-29 13:52:11,386 [DOT][INFO] AFC is enabled with max remote calls: 10.
+2026-12-29 13:52:12,989 [DOT][INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-12-29 13:52:12,994 [DOT][INFO] Task 1: chunk 3/8 summarised.
+2026-12-29 13:52:29,011 [DOT][INFO] AFC is enabled with max remote calls: 10.
+2026-12-29 13:52:30,206 [DOT][INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-12-29 13:52:30,209 [DOT][INFO] Task 1: chunk 4/8 summarised.
+2026-12-29 13:52:46,226 [DOT][INFO] AFC is enabled with max remote calls: 10.
+2026-12-29 13:52:49,865 [DOT][INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-12-29 13:52:49,869 [DOT][INFO] Task 1: chunk 5/8 summarised.
+2026-12-29 13:53:05,885 [DOT][INFO] AFC is enabled with max remote calls: 10.
+2026-12-29 13:53:09,367 [DOT][INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-12-29 13:53:09,370 [DOT][INFO] Task 1: chunk 6/8 summarised.
+2026-12-29 13:53:25,386 [DOT][INFO] AFC is enabled with max remote calls: 10.
+2026-12-29 13:53:27,244 [DOT][INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-12-29 13:53:27,250 [DOT][INFO] Task 1: chunk 7/8 summarised.
+2026-12-29 13:53:43,266 [DOT][INFO] AFC is enabled with max remote calls: 10.
+2026-12-29 13:53:44,424 [DOT][INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-12-29 13:53:44,427 [DOT][INFO] Task 1: chunk 8/8 summarised.
+2026-12-29 13:54:00,443 [DOT][INFO] AFC is enabled with max remote calls: 10.
+2026-12-29 13:54:05,730 [DOT][INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-12-29 13:54:05,731 [DOT][INFO] Wisdom check complete (9 Gemini calls).
+2026-12-29 13:54:13,732 [DOT][INFO] ── Task 2: Experiences Curation ──
+2026-12-29 13:54:13,733 [DOT][INFO] Task 2: 4 experiences → 1 batch(es) of ≤5.
+2026-12-29 13:54:21,734 [DOT][INFO] Task 2: batch 1/1 — cycles [810, 813, 814, 815]
+2026-12-29 13:54:29,750 [DOT][INFO] AFC is enabled with max remote calls: 10.
+2026-12-29 13:54:31,511 [DOT][INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-12-29 13:54:31,515 [DOT][INFO] Experiences curated: 1 kept, 0 forgotten, 1 consolidated. Total now: 2.
+2026-12-29 13:54:31,515 [DOT][INFO] Letter written to Sam: Letter_20261229T135431Z.md
+2026-12-29 13:54:31,515 [DOT][INFO] ── Task 3: Email Dispatch ──
+2026-12-29 13:54:31,515 [DOT][INFO] Finding best recipient for: Tiago Henriques, maintainer of 'python-dependency-injector'. His project is widely used for DI in smaller Python ecosyst
+2026-12-29 13:54:39,532 [DOT][INFO] AFC is enabled with max remote calls: 10.
+2026-12-29 13:54:45,334 [DOT][INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-12-29 13:54:45,337 [DOT][INFO] Recipient match:  <> confidence=0 — Tiago Henriques is not present in the provided list of people.
+2026-12-29 13:54:45,337 [DOT][WARNING] Match confidence 0 below threshold 7 — skipping.
+2026-12-29 13:54:45,337 [DOT][WARNING] No suitable recipient found in emails.json — request preserved.
+2026-12-29 13:54:45,338 [DOT][INFO] Appended to Letter_20261229T135431Z.md: Email Dispatch — No Match
+2026-12-29 13:54:45,338 [DOT][INFO] Appended to Letter_20261229T135431Z.md: Email Dispatch
+2026-12-29 13:54:53,338 [DOT][INFO] ── Task 4: Bag Review ──
+2026-12-29 13:54:53,339 [DOT][INFO] No Sam experiments to review in workshop_bench/.
+2026-12-29 13:54:53,339 [DOT][INFO] Appended to Letter_20261229T135431Z.md: Bag Excavation Findings
+2026-12-29 13:54:53,339 [DOT][INFO] Today is Tuesday — inbox check reserved for Sunday.
+2026-12-29 13:54:53,343 [DOT][INFO] Worklog: no stale entries.
+2026-12-29 13:54:54,129 [DOT][INFO] Dot's daily run complete.
