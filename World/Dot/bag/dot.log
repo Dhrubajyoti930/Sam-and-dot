@@ -317,3 +317,39 @@
 2026-12-30 13:04:24,597 [DOT][INFO] Today is Wednesday — inbox check reserved for Sunday.
 2026-12-30 13:04:24,600 [DOT][INFO] Worklog: no stale entries.
 2026-12-30 13:04:25,402 [DOT][INFO] Dot's daily run complete.
+2026-12-30 20:21:05,239 [DOT][INFO] ═══════════════════════════════════
+2026-12-30 20:21:05,239 [DOT][INFO]   DOT — Daily Watchdog Run Starting
+2026-12-30 20:21:05,239 [DOT][INFO] ═══════════════════════════════════
+2026-12-30 20:21:05,240 [DOT][INFO] ── Task 1: Wisdom Check ──
+2026-12-30 20:21:05,386 [DOT][INFO] Task 1: chunk 1/8 from cache.
+2026-12-30 20:21:05,386 [DOT][INFO] Task 1: chunk 2/8 from cache.
+2026-12-30 20:21:05,386 [DOT][INFO] Task 1: chunk 3/8 from cache.
+2026-12-30 20:21:05,387 [DOT][INFO] Task 1: chunk 4/8 from cache.
+2026-12-30 20:21:05,387 [DOT][INFO] Task 1: chunk 5/8 from cache.
+2026-12-30 20:21:05,387 [DOT][INFO] Task 1: chunk 6/8 from cache.
+2026-12-30 20:21:05,388 [DOT][INFO] Task 1: chunk 7/8 from cache.
+2026-12-30 20:21:05,388 [DOT][INFO] Task 1: chunk 8/8 from cache.
+2026-12-30 20:21:21,415 [DOT][INFO] AFC is enabled with max remote calls: 10.
+2026-12-30 20:21:24,175 [DOT][INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-12-30 20:21:24,183 [DOT][INFO] Wisdom check complete (9 Gemini calls).
+2026-12-30 20:21:32,183 [DOT][INFO] ── Task 2: Experiences Curation ──
+2026-12-30 20:21:32,185 [DOT][INFO] Task 2: 1 experiences → 1 batch(es) of ≤5.
+2026-12-30 20:21:40,185 [DOT][INFO] Task 2: batch 1/1 — cycles [817]
+2026-12-30 20:21:40,200 [DOT][INFO] Dot cache hit.
+2026-12-30 20:21:40,201 [DOT][INFO] Experiences curated: 1 kept, 0 forgotten, 0 consolidated. Total now: 1.
+2026-12-30 20:21:40,201 [DOT][INFO] Letter written to Sam: Letter_20261230T202140Z.md
+2026-12-30 20:21:40,202 [DOT][INFO] ── Task 3: Email Dispatch ──
+2026-12-30 20:21:40,202 [DOT][INFO] Finding best recipient for: Tiago Henriques, maintainer of 'python-dependency-injector'. His project is widely used for DI in smaller Python ecosyst
+2026-12-30 20:21:48,217 [DOT][INFO] AFC is enabled with max remote calls: 10.
+2026-12-30 20:21:48,760 [DOT][INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent "HTTP/1.1 200 OK"
+2026-12-30 20:21:48,786 [DOT][INFO] Recipient match:  <> confidence=0 — Tiago Henriques is not present in the provided list of people.
+2026-12-30 20:21:48,786 [DOT][WARNING] Match confidence 0 below threshold 7 — skipping.
+2026-12-30 20:21:48,786 [DOT][WARNING] No suitable recipient found in emails.json — request preserved.
+2026-12-30 20:21:48,787 [DOT][INFO] Appended to Letter_20261230T202140Z.md: Email Dispatch — No Match
+2026-12-30 20:21:48,787 [DOT][INFO] Appended to Letter_20261230T202140Z.md: Email Dispatch
+2026-12-30 20:21:56,787 [DOT][INFO] ── Task 4: Bag Review ──
+2026-12-30 20:21:56,788 [DOT][INFO] No Sam experiments to review in workshop_bench/.
+2026-12-30 20:21:56,788 [DOT][INFO] Appended to Letter_20261230T202140Z.md: Bag Excavation Findings
+2026-12-30 20:21:56,788 [DOT][INFO] Today is Wednesday — inbox check reserved for Sunday.
+2026-12-30 20:21:56,791 [DOT][INFO] Worklog: no stale entries.
+2026-12-30 20:21:57,588 [DOT][INFO] Dot's daily run complete.
